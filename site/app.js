@@ -23,7 +23,7 @@
       periodo: function (h) { return 'last ' + h + ' h'; },
       voltar: function (nome) { return '← ' + nome; },
       paisesDaRegiao: 'Countries', regioesMaisAtivas: 'Most active regions', destaques: 'Latest stories',
-      destaquesMundo: 'Global geopolitics', nivel1: 'The country and the world', nivel2: 'At home', abaExterior: 'Abroad', abaDentro: 'At home', abasNoticias: 'Country news',
+      destaquesMundo: 'Global geopolitics', nivel1: 'The country and the world', nivel2: 'At home', abaExterior: 'Abroad', abaDentro: 'At home', abaDentroRegiao: 'In the region', abasNoticias: 'Country news',
       estado: 'State', estadosLocais: 'States · local news', estadosIrPara: function (p) { return 'States of ' + p; },
       noticiasLocais: function (n) { return n === 1 ? '1 local story' : num(n) + ' local stories'; },
       dicaEstado: 'Local news, in the original language, with no geopolitics filter.',
@@ -85,7 +85,7 @@
       periodo: function (h) { return 'últimas ' + h + ' h'; },
       voltar: function (nome) { return '← ' + nome; },
       paisesDaRegiao: 'Países', regioesMaisAtivas: 'Regiões mais ativas', destaques: 'Notícias recentes',
-      destaquesMundo: 'Geopolítica global', nivel1: 'O país e o mundo', nivel2: 'Dentro do país', abaExterior: 'Exterior', abaDentro: 'Dentro do país', abasNoticias: 'Notícias do país',
+      destaquesMundo: 'Geopolítica global', nivel1: 'O país e o mundo', nivel2: 'Dentro do país', abaExterior: 'Exterior', abaDentro: 'Dentro do país', abaDentroRegiao: 'Dentro da região', abasNoticias: 'Notícias do país',
       estado: 'Estado', estadosLocais: 'Estados · notícias locais', estadosIrPara: function (p) { return 'Estados: ' + p; },
       noticiasLocais: function (n) { return n === 1 ? '1 notícia local' : num(n) + ' notícias locais'; },
       dicaEstado: 'Notícias locais, no idioma original, sem filtro geopolítico.',
@@ -882,7 +882,7 @@
   }
   /* Cartão de notícia: o título é o único link para a matéria; numa linha só, veículo · idioma · hora,
      selos e o atalho de tradução da página. */
-  function cartao(it) {
+  function cartao(it, opc) {
     var exib = estado.l === 'pt' ? (it.titulo_pt || it.titulo_en || it.titulo_original) : (it.titulo_en || it.titulo_original);
     var link = urlSegura(it.url) ? it.url : null;
     var titulo = el('h3', { class: 'titulo' }, [link ? el('a', { href: link, target: '_blank', rel: 'noopener', text: exib }) : exib]);
@@ -895,6 +895,10 @@
       el('span', { class: 'veiculo', text: it.veiculo_nome || it.veiculo, title: it.veiculo }),
       idioma ? el('span', { class: 'ponto', text: idioma }) : null,
       el('time', { class: 'ponto', datetime: it.visto_em, title: fmtData[estado.l].format(new Date(it.visto_em)), text: relativo(it.visto_em) }),
+      (function () { // painel da região: quantos veículos deram a mesma história
+        var h = opc && opc.repercussao ? historiaDoItem(it.id) : null;
+        return h && h.nVeiculos > 1 ? el('span', { class: 'ponto repercussao', text: t('veiculosCurto')(h.nVeiculos) }) : null;
+      })(),
       it.midia_estatal ? el('span', { class: 'selo', text: t('estatal') }) : null,
       it.midia_exilio ? el('span', { class: 'selo exilio', text: t('exilio') }) : null
     ]);
@@ -922,10 +926,41 @@
       botoes.forEach(function (b, i) { b.setAttribute('aria-selected', abas[i].id === id ? 'true' : 'false'); });
       corpo.textContent = '';
       corpo.setAttribute('aria-labelledby', 'aba-' + id);
-      lista(abas.filter(function (a) { return a.id === id; })[0].itens).forEach(function (n) { corpo.appendChild(n); });
+      var aba = abas.filter(function (a) { return a.id === id; })[0];
+      lista(aba.itens, { repercussao: aba.repercussao }).forEach(function (n) { corpo.appendChild(n); });
     }
     mostrar(atual);
     return el('div', { class: 'abas-bloco' }, [el('div', { class: 'abas-noticias', role: 'tablist', 'aria-label': t('abasNoticias') }, botoes), corpo]);
+  }
+  /* Mudança 58: painel da macrorregião com as notícias mais repercutidas, em abas como no país.
+     "Dentro da região": notícias de dentro de cada país (nível 2) e as que só envolvem países da própria região
+     (ex.: Brasil × Argentina na América do Sul). "Exterior": as que envolvem algum país de fora (ou não dizem qual).
+     Ordem: repercussão da história (países e veículos que noticiaram), depois a mais recente; uma notícia por história. */
+  var indiceHist = { de: null, mapa: {} };
+  function historiaDoItem(id) {
+    var hs = historias();
+    if (indiceHist.de !== hs) { indiceHist = { de: hs, mapa: {} }; hs.forEach(function (h) { h.itens.forEach(function (i) { indiceHist.mapa[i.id] = h; }); }); }
+    return indiceHist.mapa[id] || null;
+  }
+  function topDaRegiao(itens, limite) {
+    var vistos = {}, unicos = [];
+    itens.forEach(function (i) { // os itens vêm do mais recente para o mais antigo: fica a matéria mais recente de cada história
+      var h = historiaDoItem(i.id), chave = h ? h.id : i.id;
+      if (!vistos[chave]) { vistos[chave] = 1; unicos.push({ it: i, p: h ? h.pontos : 0 }); }
+    });
+    unicos.sort(function (a, b) { return b.p - a.p || (b.it.visto_em < a.it.visto_em ? -1 : 1); });
+    return variar(unicos.map(function (x) { return x.it; }), limite, 4);
+  }
+  function abasDaRegiao(r, it) {
+    var daRegiao = {}; r.paises.forEach(function (k) { daRegiao[k] = 1; });
+    var fora = [], dentro = [];
+    it.forEach(function (i) {
+      if (i.nivel !== 1) { dentro.push(i); return; }
+      var outros = paisesCitados([i.titulo_en, i.titulo_pt, i.titulo_original].filter(Boolean).join(' | ')).filter(function (k) { return k !== i.pais; });
+      (outros.length && outros.every(function (k) { return daRegiao[k]; }) ? dentro : fora).push(i);
+    });
+    return [{ id: 'fora', rotulo: t('abaExterior'), itens: topDaRegiao(fora, 12), n: fora.length, repercussao: true },
+            { id: 'dentro', rotulo: t('abaDentroRegiao'), itens: topDaRegiao(dentro, 12), n: dentro.length, repercussao: true }];
   }
   /* Mudança 50: notícia do país que fala do exterior ganha uma etiqueta com os países citados no título
      (🌐 China · Coreia do Norte); tocar no nome abre o país. Sem país no título, mas só com lugares de fora: "Exterior". */
@@ -944,9 +979,9 @@
     if (outros.length > 3) filhos.push(el('span', { class: 'pais-citado so-texto', text: '+' + (outros.length - 3) }));
     return el('div', { class: 'citados', 'aria-label': t('sobrePaises') + ': ' + (outros.map(nomePais).join(', ') || t('exterior')) }, filhos);
   }
-  function lista(itens) {
+  function lista(itens, opc) {
     if (!itens.length) return [el('p', { class: 'vazio', text: t('semNoticias') })];
-    return itens.map(cartao);
+    return itens.map(function (it) { return cartao(it, opc); });
   }
   var PAINEL_N = null; // total de notícias do painel atual (o botão Notícias do celular mostra)
   function resumo(itens) {
@@ -991,8 +1026,7 @@
       add(el('div', { class: 'secao', text: t('paisesDaRegiao') }));
       var membros = r.paises.slice().sort(function (a, b) { return (itensDe([b]).length - itensDe([a]).length) || nomePais(a).localeCompare(nomePais(b)); });
       add(el('div', { class: 'lista-paises' }, membros.map(botaoPais)));
-      add(el('div', { class: 'secao', text: t('destaques') }));
-      lista(variar(it, 10, 3)).forEach(add);
+      add(abasNoticias(abasDaRegiao(r, it)));
     } else if (s.tipo === 'p') {
       var p = D.paises[s.id], itp = itensDe([s.id]);
       add(el('button', { type: 'button', class: 'voltar', text: t('voltar')(nomeRegiao(p.r)), on: { click: function () { selecionar({ tipo: 'r', id: p.r }, true); } } }));
