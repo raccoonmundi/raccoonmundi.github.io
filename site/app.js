@@ -12,7 +12,7 @@
       tipoConf: { guerra: 'War', conflito: 'Armed conflict', tensao: 'Tension' }, papeis: 'Countries and their role', noticiasConflito: 'News about the conflict',
       semNoticiasConflito: function (h) { return 'No news about this conflict in the last ' + h + ' h.'; }, verConflito: 'See the conflict', verOcupada: 'See the occupied area',
       regioes: 'Regions', paises: 'Countries', mundo: 'World', regiao: 'Region', pais: 'Country',
-      tema: 'In focus', emFoco: 'IN FOCUS', ultimas: 'Latest from the local press',
+      tema: 'In focus', emFoco: 'IN FOCUS', emFocoConflitos: 'IN FOCUS · CONFLICTS', focoAriaConflitos: 'Most-covered stories about wars and armed conflicts', focoConflito: 'Conflict', ultimas: 'Latest from the local press',
       focoAria: 'Most-covered world stories', focoTipo: 'Story in focus', posFoco: function (i, n) { return i + ' of ' + n; },
       veiculosCurto: function (v) { return v === 1 ? '1 outlet' : v + ' outlets'; },
       repercussao: function (v, p) { return (v === 1 ? '1 outlet' : v + ' outlets') + ' in ' + (p === 1 ? '1 country' : p + ' countries'); },
@@ -74,7 +74,7 @@
       tipoConf: { guerra: 'Guerra', conflito: 'Conflito armado', tensao: 'Tensão' }, papeis: 'Países e o papel de cada um', noticiasConflito: 'Notícias sobre o conflito',
       semNoticiasConflito: function (h) { return 'Sem notícias sobre este conflito nas últimas ' + h + ' h.'; }, verConflito: 'Ver o conflito', verOcupada: 'Ver a área ocupada',
       regioes: 'Regiões', paises: 'Países', mundo: 'Mundo', regiao: 'Região', pais: 'País',
-      tema: 'Em foco', emFoco: 'EM FOCO', ultimas: 'O mais recente da imprensa local',
+      tema: 'Em foco', emFoco: 'EM FOCO', emFocoConflitos: 'EM FOCO · CONFLITOS', focoAriaConflitos: 'Notícias mais repercutidas sobre guerras e conflitos armados', focoConflito: 'Conflito', ultimas: 'O mais recente da imprensa local',
       focoAria: 'Notícias do mundo mais repercutidas', focoTipo: 'Notícia em foco', posFoco: function (i, n) { return i + ' de ' + n; },
       veiculosCurto: function (v) { return v === 1 ? '1 veículo' : v + ' veículos'; },
       repercussao: function (v, p) { return (v === 1 ? '1 veículo' : v + ' veículos') + ' em ' + (p === 1 ? '1 país' : p + ' países'); },
@@ -436,7 +436,7 @@
     }
     var lista = grupos.map(function (g) {
       var membros = g.map(function (k) { return its[k]; }).sort(function (x, y) { return x.visto_em < y.visto_em ? 1 : -1; });
-      if (!membros.some(function (i) { return i.nivel === 1; })) return null;
+      var n1 = membros.some(function (i) { return i.nivel === 1; }); // a lente Países só usa as que têm nível 1 (Mundo)
       var fontes = {}, veiculos = {}, citados = {};
       membros.forEach(function (i) {
         fontes[i.pais] = (fontes[i.pais] || 0) + 1; veiculos[i.veiculo] = 1;
@@ -451,22 +451,81 @@
       var minimo = Math.max(1, Math.ceil(membros.length * 0.3));
       var envolvidos = Object.keys(citados).filter(function (k) { return citados[k] >= minimo; }).sort(function (a, b) { return citados[b] - citados[a]; });
       var paisesFonte = Object.keys(fontes).sort(function (a, b) { return fontes[b] - fontes[a] || nomePais(a).localeCompare(nomePais(b)); });
-      return { id: its[mk].id, manchete: its[mk], itens: membros, paisesFonte: paisesFonte, nVeiculos: Object.keys(veiculos).length,
+      return { id: its[mk].id, manchete: its[mk], itens: membros, n1: n1, paisesFonte: paisesFonte, nVeiculos: Object.keys(veiculos).length,
         envolvidos: envolvidos, pontos: 2 * paisesFonte.length + Object.keys(veiculos).length, recente: membros[0].visto_em };
     }).filter(Boolean);
     lista.sort(function (a, b) { return b.pontos - a.pontos || (a.recente < b.recente ? 1 : -1); });
     cacheFoco = { chave: chave, lista: lista };
     return lista;
   }
-  function historiasFoco() { // as 5 da esteira; sem repercussão suficiente, completa com as do Mundo mais recentes de outros países
+  function historiasFoco() { return estado.cor === 'conflitos' ? historiasConflito() : historiasMundo(); }
+  function historiasMundo() { // as 5 da esteira; sem repercussão suficiente, completa com as do Mundo mais recentes de outros países
     var top = [], vistos = {};
     historias().forEach(function (h) {
-      if (top.length >= 5) return;
+      if (top.length >= 5 || !h.n1) return;
       if (h.nVeiculos < 2 && vistos[h.paisesFonte[0]]) return;
       top.push(h); vistos[h.paisesFonte[0]] = 1;
     });
     return top;
   }
+  /* Mudança 54: na lente Conflitos, o Em foco mostra as histórias mais repercutidas sobre as guerras e os conflitos
+     armados de conflitos.json (as tensões ficam de fora), no máximo 2 por conflito, inclusive as só do nível 2
+     (ex.: ataque de bandidos noticiado pela imprensa da Nigéria). Uma matéria é do conflito quando o título cita
+     um nome próprio dele (Houthi, RSF, M23, Hamas...) ou cita o país dele junto com uma palavra de guerra;
+     a história precisa ter ao menos 30% das matérias assim, ou a manchete. Na lente Conflitos, a manchete exibida é a
+     matéria que fala do conflito, e a ordem soma à repercussão o quanto a história é do conflito (forcaConf, de 0 a 2). */
+  var RE_GUERRA = /(^|[^A-Za-z])(wars?|warfare|attack\w*|strikes?|struck|airstrikes?|missiles?|drones?|bomb\w*|shell(ing|ed|s)|rockets?|troops|soldiers?|militants?|fighters|offensive|cease-?fire|truce|invasion|invad\w*|front ?line|clash(es)?|rebels?|insurgen\w*|militias?|army|military|ambush\w*|hostages?|siege|raids?|shot down|casualties|kill(s|ed|ing)?|dead|deaths?|war crimes?|genocide|occupation|occupied|annex\w*|peace (talks|deal|plan|agreement|process)|weapons|arms|ammunition|air defen[cs]e|mobili[sz]\w*|kidnap\w*|abduct\w*|jihadis\w*|terroris\w*|explosions?|blasts?|warships?|blockade|retaliat\w*|escalat\w*)(?![A-Za-z])/i;
+  var buscaFocoConf = null;
+  function prepararFocoConf() {
+    buscaFocoConf = ((D.conf && D.conf.conflitos) || []).filter(function (cf) { return cf.tipo === 'guerra' || cf.tipo === 'conflito'; }).map(function (cf) {
+      var re = function (nome) { return new RegExp('(^|[^A-Za-zÀ-ÿ])' + nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-zÀ-ÿ])'); };
+      var proprios = [], genericos = [];
+      (cf.nomes || []).forEach(function (nome) { (paisesCitados(nome).length ? genericos : proprios).push(re(nome)); });
+      return { cf: cf, proprios: proprios, genericos: genericos };
+    });
+  }
+  function conflitoDaMateria(it) { // { id: força } dos conflitos que a matéria cita (2 = nome próprio, 1 = país + palavra de guerra)
+    if (!buscaFocoConf) prepararFocoConf();
+    var txt = (it.titulo_en || '') + ' ' + (it.titulo_original || ''), guerra = RE_GUERRA.test(it.titulo_en || it.titulo_original || ''), out = {};
+    buscaFocoConf.forEach(function (b) {
+      if (b.proprios.some(function (r) { return r.test(txt); })) out[b.cf.id] = 2;
+      else if (guerra && b.genericos.some(function (r) { return r.test(txt); })) out[b.cf.id] = 1;
+    });
+    return out;
+  }
+  function conflitoDaHistoria(h) {
+    if (h.conflito !== undefined) return h.conflito;
+    var soma = {}, qtd = {}, porItem = h.itens.map(conflitoDaMateria), daManchete = porItem[h.itens.indexOf(h.manchete)] || {};
+    porItem.forEach(function (m) { Object.keys(m).forEach(function (id) { soma[id] = (soma[id] || 0) + m[id]; qtd[id] = (qtd[id] || 0) + 1; }); });
+    var minimo = Math.max(1, Math.ceil(h.itens.length * 0.3)), melhor = null;
+    Object.keys(soma).forEach(function (id) {
+      if (qtd[id] < minimo && !daManchete[id]) return;
+      if (!melhor || soma[id] > soma[melhor]) melhor = id;
+    });
+    h.conflito = melhor ? D.confPorId[melhor] : null;
+    h.forcaConf = melhor ? soma[melhor] / h.itens.length : 0;
+    if (melhor) { // manchete do conflito: a matéria que cita o conflito com mais força (nível 1 e a manchete normal desempatam)
+      var nota = function (k) { return (porItem[k][melhor] || 0) * 4 + (h.itens[k].nivel === 1 ? 2 : 0) + (h.itens[k] === h.manchete ? 1 : 0); }, mk = 0;
+      h.itens.forEach(function (i, k) { if (nota(k) > nota(mk)) mk = k; });
+      h.mancheteConf = h.itens[mk];
+    }
+    return h.conflito;
+  }
+  function mancheteDe(h) { return estado.cor === 'conflitos' && h.mancheteConf ? h.mancheteConf : h.manchete; }
+  function historiasConflito() {
+    var top = [], porConf = {}, vistos = {};
+    var cand = historias().filter(function (h) { return conflitoDaHistoria(h); }).sort(function (a, b) {
+      return (b.pontos + 2 * b.forcaConf) - (a.pontos + 2 * a.forcaConf) || (a.recente < b.recente ? 1 : -1);
+    });
+    cand.forEach(function (h) {
+      if (top.length >= 5) return;
+      var cf = h.conflito; if ((porConf[cf.id] || 0) >= 2) return;
+      if (h.nVeiculos < 2 && vistos[cf.id + '|' + h.paisesFonte[0]]) return;
+      top.push(h); porConf[cf.id] = (porConf[cf.id] || 0) + 1; vistos[cf.id + '|' + h.paisesFonte[0]] = 1;
+    });
+    return top;
+  }
+  function nomeConflito(cf) { return estado.l === 'pt' ? cf.nome_pt : (cf.nome_en || cf.nome_pt); }
   function historiaPorId(id) {
     var hs = historias();
     for (var i = 0; i < hs.length; i++) if (hs[i].id === id || hs[i].itens.some(function (x) { return x.id === id; })) return hs[i];
@@ -1051,9 +1110,15 @@
       add(el('div', { class: 'tipo', text: t('focoTipo') + (pos >= 0 ? ' · ' + t('posFoco')(pos + 1, top.length) : '') }));
       if (!hi) { add(el('p', { class: 'vazio', text: t('focoSumiu') })); }
       else {
-        add(el('h2', { text: tituloExib(hi.manchete) }));
+        add(el('h2', { text: tituloExib(mancheteDe(hi)) }));
         add(el('p', { class: 'resumo', text: t('repercussao')(hi.nVeiculos, hi.paisesFonte.length) + ' · ' + relativo(hi.recente) }));
         add(el('p', { class: 'dica-secao', text: t('focoDica') }));
+        var cfh = conflitoDaHistoria(hi);
+        if (cfh) {
+          add(el('div', { class: 'secao', text: t('focoConflito') }));
+          add(el('div', { class: 'lista-paises' }, [el('button', { type: 'button', text: nomeConflito(cfh),
+            on: { click: function () { selecionar({ tipo: 'g', id: cfh.id }, true); } } })]));
+        }
         if (hi.envolvidos.length) {
           add(el('div', { class: 'secao', text: t('paisesEnvolvidos') }));
           add(el('div', { class: 'lista-paises' }, hi.envolvidos.filter(function (k) { return D.paises[k]; }).map(botaoPais)));
@@ -1149,7 +1214,7 @@
     r.appendChild(el('p', {}, [t('creditoTraducao'), el('a', { href: 'https://ai.meta.com/research/no-language-left-behind/', target: '_blank', rel: 'noopener', text: 'NLLB-200 (Meta)' }),
       ', CC BY-NC 4.0' + (estado.l === 'pt' ? ', e Argos Translate.' : ', and Argos Translate.')]));
   }
-  function mudarCor(m) { estado.cor = m; gravarRota(); renderLentes(); renderLegenda(); renderPainel(); restyle(); }
+  function mudarCor(m) { estado.cor = m; gravarRota(); renderLentes(); renderLegenda(); renderTemas(); renderPainel(); restyle(); }
   /* Lentes (Cor por): no alto do mapa, à direita; no celular, uma lista compacta */
   // Fase de testes (01/12/2026): só Países e Conflitos. As lentes Notícias ('volume') e Tom saíram do menu;
   // o código delas fica, para voltar se precisar: ['volume', 'corNoticias'], ['tom', 'corTom'].
@@ -1196,21 +1261,23 @@
   var chaveFoco = '';
   function renderTemas() {
     var n = document.getElementById('temas'), top = historiasFoco();
-    var chave = estado.l + '|' + top.map(function (h) { return h.id + ':' + h.nVeiculos; }).join(',');
+    var emConf = estado.cor === 'conflitos';
+    var chave = estado.l + '|' + estado.cor + '|' + top.map(function (h) { return h.id + ':' + h.nVeiculos; }).join(',');
     var marcar = function () {
       n.querySelectorAll('.manchete').forEach(function (b) { b.setAttribute('aria-pressed', estado.sel && estado.sel.tipo === 'n' && historiaPorId(estado.sel.id) && historiaPorId(estado.sel.id).id === b.dataset.id ? 'true' : 'false'); });
     };
     if (chave === chaveFoco) { marcar(); return; }
     chaveFoco = chave; n.textContent = '';
-    n.setAttribute('aria-label', t('focoAria'));
+    n.setAttribute('aria-label', t(emConf ? 'focoAriaConflitos' : 'focoAria'));
     n.hidden = !top.length;
-    n.appendChild(el('span', { class: 'rotulo', text: t('emFoco') }));
+    n.appendChild(el('span', { class: 'rotulo', text: t(emConf ? 'emFocoConflitos' : 'emFoco') }));
     var metade = function (copia) {
       return el('div', copia ? { class: 'metade', 'aria-hidden': 'true' } : { class: 'metade' }, top.map(function (h, i) {
-        var b = el('button', { type: 'button', class: 'manchete', 'data-id': h.id, title: tituloExib(h.manchete),
+        var cab = mancheteDe(h);
+        var b = el('button', { type: 'button', class: 'manchete', 'data-id': h.id, title: tituloExib(cab),
           on: { click: function () { selecionar({ tipo: 'n', id: h.id }, true); } } },
-          [el('span', { class: 'pos', text: String(i + 1) }), el('span', { class: 'txt', text: tituloExib(h.manchete) }),
-           el('span', { class: 'meta', text: t('veiculosCurto')(h.nVeiculos) })]);
+          [el('span', { class: 'pos', text: String(i + 1) }), el('span', { class: 'txt', text: tituloExib(cab) }),
+           el('span', { class: 'meta', text: emConf && h.conflito ? nomeConflito(h.conflito) + ' · ' + t('veiculosCurto')(h.nVeiculos) : t('veiculosCurto')(h.nVeiculos) })]);
         if (copia) b.tabIndex = -1;
         return b;
       }));

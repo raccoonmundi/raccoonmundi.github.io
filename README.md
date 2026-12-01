@@ -57,6 +57,12 @@ npx mapshaper -i /tmp/geo_disputadas_full.geojson -simplify 60% keep-shapes -o s
 
 Mapa: Raccoon Mundi, com dados do Natural Earth e do GDELT.
 
+## Em foco (faixa no topo)
+
+Montado no navegador, sem o Claude, a partir das notícias de nível 1 e 2 do período (12, 24 ou 48 h). Junta as matérias que contam a mesma história e ordena pela repercussão (países e veículos). Muda com o "Cor por" (mudança 54):
+- **Países:** as 5 histórias mais repercutidas no mundo, com ao menos uma matéria de nível 1.
+- **Conflitos:** as 5 mais repercutidas sobre as guerras e os conflitos armados de `site/data/conflitos.json` (sem as tensões), no máximo 2 por conflito, com o nome do conflito em cada uma. A matéria é do conflito quando o título cita um nome próprio dele (lista `nomes`: Houthi, RSF, M23, Hamas…) ou o país dele junto com uma palavra de guerra (ataque, míssil, drone, tropas, cessar-fogo…). A manchete exibida é a matéria que fala do conflito, e o painel da história leva ao painel do conflito.
+
 ## Globo
 
 Desde a mudança 53, o globo é o único mapa: `site/index.html` mostra o mundo num globo (MapLibre GL JS 6, em `site/vendor/maplibre/`, com as fontes dos nomes em `site/fonts/`). O mapa plano (Leaflet) saiu, e `site/globo.html` só leva para a página principal, mantendo o link (`#p=BR&l=pt` etc.).
