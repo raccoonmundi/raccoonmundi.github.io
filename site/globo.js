@@ -24,7 +24,7 @@
       periodo: function (h) { return 'last ' + h + ' h'; },
       voltar: function (nome) { return '← ' + nome; },
       paisesDaRegiao: 'Countries', regioesMaisAtivas: 'Most active regions', destaques: 'Latest stories',
-      destaquesMundo: 'Global geopolitics', nivel1: 'The country and the world', nivel2: 'At home',
+      destaquesMundo: 'Global geopolitics', nivel1: 'The country and the world', nivel2: 'At home', abaExterior: 'Abroad', abaDentro: 'At home', abasNoticias: 'Country news',
       estado: 'State', estadosLocais: 'States · local news', estadosIrPara: function (p) { return 'States of ' + p; },
       noticiasLocais: function (n) { return n === 1 ? '1 local story' : num(n) + ' local stories'; },
       dicaEstado: 'Local news, in the original language, with no geopolitics filter.',
@@ -85,7 +85,7 @@
       periodo: function (h) { return 'últimas ' + h + ' h'; },
       voltar: function (nome) { return '← ' + nome; },
       paisesDaRegiao: 'Países', regioesMaisAtivas: 'Regiões mais ativas', destaques: 'Notícias recentes',
-      destaquesMundo: 'Geopolítica global', nivel1: 'O país e o mundo', nivel2: 'Dentro do país',
+      destaquesMundo: 'Geopolítica global', nivel1: 'O país e o mundo', nivel2: 'Dentro do país', abaExterior: 'Exterior', abaDentro: 'Dentro do país', abasNoticias: 'Notícias do país',
       estado: 'Estado', estadosLocais: 'Estados · notícias locais', estadosIrPara: function (p) { return 'Estados: ' + p; },
       noticiasLocais: function (n) { return n === 1 ? '1 notícia local' : num(n) + ' notícias locais'; },
       dicaEstado: 'Notícias locais, no idioma original, sem filtro geopolítico.',
@@ -1170,6 +1170,26 @@
     filhos.push(meta);
     return el('article', { class: 'item' }, filhos);
   }
+  /* Mudança 51: abas "Exterior" (nível 1, envolve outro país) e "Dentro do país" (nível 2) no painel do país.
+     A aba escolhida vale para os próximos países; aba vazia cede a vez para a outra. Troca sem redesenhar o painel. */
+  function abasNoticias(abas) {
+    var atual = estado.abaPais || 'fora';
+    var achada = abas.filter(function (a) { return a.id === atual; })[0];
+    if (!achada || (!achada.n && abas.some(function (a) { return a.n; }))) atual = (abas.filter(function (a) { return a.n; })[0] || abas[0]).id;
+    var corpo = el('div', { class: 'aba-conteudo', role: 'tabpanel' });
+    var botoes = abas.map(function (a) {
+      return el('button', { type: 'button', role: 'tab', class: 'aba', id: 'aba-' + a.id, 'aria-selected': a.id === atual ? 'true' : 'false',
+        on: { click: function () { estado.abaPais = a.id; mostrar(a.id); } } }, [a.rotulo, el('span', { class: 'n', text: num(a.n) })]);
+    });
+    function mostrar(id) {
+      botoes.forEach(function (b, i) { b.setAttribute('aria-selected', abas[i].id === id ? 'true' : 'false'); });
+      corpo.textContent = '';
+      corpo.setAttribute('aria-labelledby', 'aba-' + id);
+      lista(abas.filter(function (a) { return a.id === id; })[0].itens).forEach(function (n) { corpo.appendChild(n); });
+    }
+    mostrar(atual);
+    return el('div', { class: 'abas-bloco' }, [el('div', { class: 'abas-noticias', role: 'tablist', 'aria-label': t('abasNoticias') }, botoes), corpo]);
+  }
   /* Mudança 50: notícia do país que fala do exterior ganha uma etiqueta com os países citados no título
      (🌐 China · Coreia do Norte); tocar no nome abre o país. Sem país no título, mas só com lugares de fora: "Exterior". */
   function etiquetaExterior(it) {
@@ -1279,8 +1299,8 @@
           })));
         }
         var p1 = itp.filter(function (i) { return i.nivel === 1; }), p2 = itp.filter(function (i) { return i.nivel !== 1; });
-        if (p1.length) { add(el('div', { class: 'secao', text: t('nivel1') })); lista(variar(p1, 10, 10)).forEach(add); }
-        if (p2.length || !p1.length) { add(el('div', { class: 'secao', text: t('nivel2') })); lista(variar(p2, 12, 12)).forEach(add); }
+        add(abasNoticias([{ id: 'fora', rotulo: t('abaExterior'), itens: variar(p1, 10, 10), n: p1.length },
+                          { id: 'dentro', rotulo: t('abaDentro'), itens: variar(p2, 12, 12), n: p2.length }]));
       }
     } else if (s.tipo === 'e') {
       var es = D.estadoPorId[s.id], ite = itensDoEstado(s.id);
