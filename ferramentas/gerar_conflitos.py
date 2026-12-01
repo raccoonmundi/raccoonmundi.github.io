@@ -16,8 +16,8 @@ c("russia-ucrania","guerra","Guerra Rússia × Ucrânia","Russia–Ukraine war",
   "Combate ativo; as conversas de novembro só chegaram a um acordo de princípio sobre troca de prisioneiros.","Active fighting; November talks only reached agreement in principle on prisoner exchanges.",
   {"UA":"guerra","RU":"fora"}, 70675)
 c("ira-eua-israel","guerra","Guerra do Irã","Iran war","Irã × EUA e Israel","Iran vs the US and Israel","2026-02",
-  "Começou com ataques dos EUA e de Israel ao Irã; o Irã revidou na região e travou o Estreito de Ormuz. Ataques em terra e a petroleiros voltaram em meados de novembro.",
-  "Began with US and Israeli strikes on Iran; Iran retaliated across the region and disrupted the Strait of Hormuz. Strikes on land and on tankers resumed in mid-November.",
+  "Começou com ataques dos EUA e de Israel ao Irã; o Irã revidou na região e travou o Estreito de Ormuz. Ataques em terra e a petroleiros voltaram em meados de novembro. Em 28/11 o Irã disse que Ormuz segue fechado e houve novo ataque de drone ao Kuwait; em 30/11 os EUA desencorajaram um novo ataque de Israel ao Irã.",
+  "Began with US and Israeli strikes on Iran; Iran retaliated across the region and disrupted the Strait of Hormuz. Strikes on land and on tankers resumed in mid-November. On 28 Nov Iran said Hormuz stays closed and another drone hit Kuwait; on 30 Nov the US discouraged a new Israeli strike on Iran.",
   {"IR":"guerra","US":"fora","IL":"fora","KW":"atingido","BH":"atingido","JO":"atingido"}, 3859)
 c("iemen","guerra","Guerra no Iêmen","Yemen war","Houthis × governo do Iêmen e Arábia Saudita","Houthis vs Yemen's government and Saudi Arabia","2014 (retomada em jul/2026)",
   "A luta voltou em julho de 2026; os houthis tomaram a costa do Mar Vermelho e atacam a Arábia Saudita quase todo dia.","Fighting resumed in July 2026; the Houthis took the Red Sea coast and strike Saudi Arabia almost daily.",
@@ -37,7 +37,7 @@ c("congo-m23","guerra","Guerra no leste do Congo","Eastern Congo war","Exército
 c("mianmar","guerra","Guerra civil em Mianmar","Myanmar civil war","Junta militar × resistência e grupos étnicos armados","Military junta vs resistance and ethnic armed groups","2021","Guerra civil em todo o país desde o golpe.","Nationwide civil war since the coup.", {"MM":"guerra"})
 # conflitos armados
 c("israel-hezbollah","conflito","Israel × Hezbollah (Líbano)","Israel vs Hezbollah (Lebanon)","Israel × Hezbollah","Israel vs Hezbollah","2023 (retomada em mar/2026)","Foi guerra este ano; trégua no papel desde abril, com ataques israelenses contínuos.","War-level this year; nominal truce since April, with continued Israeli strikes.", {"LB":"conflito","IL":"fora"}, 4597)
-c("israel-gaza","conflito","Israel × Hamas (Gaza)","Israel vs Hamas (Gaza)","Israel × Hamas e grupos aliados","Israel vs Hamas and allied groups","2023","Cessar-fogo desde out/2025, com operação terrestre israelense anunciada em 18/11.","Ceasefire since Oct 2025, with an Israeli ground operation announced on 18 Nov.", {"PS":"conflito","IL":"fora"}, 1302)
+c("israel-gaza","conflito","Israel × Hamas (Gaza)","Israel vs Hamas (Gaza)","Israel × Hamas e grupos aliados","Israel vs Hamas and allied groups","2023","Cessar-fogo no papel desde out/2025. Em 18/11 começou a primeira grande ofensiva terrestre israelense no centro de Gaza desde a trégua; em 30/11 o Conselho da Paz avisou na ONU que o cessar-fogo não dura muito mais sem mudança real.","Ceasefire on paper since Oct 2025. On 18 Nov Israel launched its first major ground offensive in central Gaza since the truce; on 30 Nov the Board of Peace told the UN the ceasefire cannot last much longer without real change.", {"PS":"conflito","IL":"fora"}, 1302)
 c("siria","conflito","Conflitos na Síria","Conflicts in Syria","Governo de transição × Estado Islâmico, grupos locais; posições israelenses","Transitional government vs Islamic State and local groups; Israeli positions","2011","Vários conflitos menores depois de Assad.","Several smaller conflicts after Assad.", {"SY":"conflito"})
 c("iraque","conflito","Iraque","Iraq","Forças iraquianas × forças dos EUA e de Israel (registro preliminar)","Iraqi forces vs US and Israeli forces (provisional coding)","2026","Conflito novo ligado à guerra do Irã.","New conflict linked to the Iran war.", {"IQ":"conflito"})
 c("paquistao-afeganistao","conflito","Paquistão × Afeganistão","Pakistan vs Afghanistan","Paquistão × governo talibã","Pakistan vs the Taliban government","2025","Trocas de ataques na fronteira desde fevereiro.","Cross-border strikes since February.", {"AF":"conflito","PK":"guerra"})
@@ -58,10 +58,10 @@ for id_, pais, npt, nen, ppt, pen, desde in [
     ("equador","EC","Equador","Ecuador","Forças Armadas × crime organizado","Armed forces vs organised crime","2024")]:
     c(id_, "conflito", npt, nen, ppt, pen, desde, "Combate armado abaixo do nível de guerra.", "Armed fighting below war level.", {pais: "conflito"})
 c("benin-togo","conflito","Benin e Togo (norte)","Benin and Togo (north)","Exércitos × JNIM","Armies vs JNIM","2021","O conflito do Sahel chegando ao litoral.","The Sahel conflict reaching the coast.", {"BJ":"conflito","TG":"conflito"})
+c("etiopia-eritreia","conflito","Etiópia × Eritreia","Ethiopia–Eritrea","Etiópia × Eritreia","Ethiopia vs Eritrea","2025 (combates na fronteira desde nov/2026)","Laços rompidos em out/2026. Em 12/11 a ACLED registrou drones etíopes perto de Badme e artilharia eritreia contra posições etíopes; tropas dos dois lados se concentram na fronteira. A Eritreia nega.","Ties cut in Oct 2026. On 12 Nov ACLED recorded Ethiopian drones near Badme and Eritrean artillery fire on Ethiopian positions; both sides are massing troops on the border. Eritrea denies it.", {"ER":"conflito","ET":"conflito"})
 # tensões
 c("china-taiwan","tensao","China × Taiwan","China–Taiwan","China × Taiwan","China vs Taiwan","2022","Pressão militar sem combate.","Military pressure without fighting.", {"CN":"tensao","TW":"tensao"})
 c("russia-otan","tensao","Rússia × OTAN (flanco leste)","Russia–NATO (eastern flank)","Rússia × Polônia e Bálticos","Russia vs Poland and the Baltics","2022","Ameaças e incidentes, sem combate.","Threats and incidents, no fighting.", {"PL":"tensao","LT":"tensao","LV":"tensao","EE":"tensao"})
-c("etiopia-eritreia","tensao","Etiópia × Eritreia","Ethiopia–Eritrea","Etiópia × Eritreia","Ethiopia vs Eritrea","2025","Ruptura diplomática e tensão na fronteira.","Diplomatic rupture and border tension.", {"ER":"tensao"})
 c("eua-venezuela","tensao","EUA × Venezuela","US–Venezuela","EUA × Venezuela","US vs Venezuela","2026","Operação americana em janeiro, encerrada no dia seguinte.","A US operation in January, over the next day.", {"VE":"tensao"})
 c("tailandia-camboja","tensao","Tailândia × Camboja","Thailand–Cambodia","Tailândia × Camboja","Thailand vs Cambodia","2025","Combates na fronteira terminaram com cessar-fogo.","Border fighting ended in a ceasefire.", {"KH":"tensao"})
 # palavras (em inglês, como nos títulos traduzidos) que ligam uma notícia ao conflito
@@ -119,7 +119,7 @@ for x in C:
         if ordem[sit] > ordem[p["situacao"]]: p["situacao"] = sit
         p["conflitos"].append(x["id"])
 saida = {"_comentario": "Classificação de conflitos do Raccoon Mundi (lente Conflitos). Curada: proposta pelo Claude a partir de UCDP, ACLED e Crisis Group e aprovada pelo Kauê; revista toda semana. Situação do país: guerra (no território, 1.000+ mortes no ano), fora (luta fora do território, mesmo recebendo ataques em casa), conflito (combate abaixo disso ou guerra em cessar-fogo frágil), atingido (terceiro atingido, ex.: bases dos EUA no Golfo), tensao (ameaça militar sem combate). Mortes em 2026: até 31/10, levantamento do Blackwing a partir de UCDP e ACLED.",
-         "atualizado": "2026-11-25", "conflitos": C, "paises": dict(sorted(paises.items()))}
+         "atualizado": "2026-12-01", "conflitos": C, "paises": dict(sorted(paises.items()))}
 json.dump(saida, open("site/data/conflitos.json","w",encoding="utf-8"), ensure_ascii=False, indent=1)
 from collections import Counter
 print(len(C), "conflitos;", Counter(p["situacao"] for p in paises.values()))

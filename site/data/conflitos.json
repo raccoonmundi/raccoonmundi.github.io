@@ -1,6 +1,6 @@
 {
  "_comentario": "Classificação de conflitos do Raccoon Mundi (lente Conflitos). Curada: proposta pelo Claude a partir de UCDP, ACLED e Crisis Group e aprovada pelo Kauê; revista toda semana. Situação do país: guerra (no território, 1.000+ mortes no ano), fora (luta fora do território, mesmo recebendo ataques em casa), conflito (combate abaixo disso ou guerra em cessar-fogo frágil), atingido (terceiro atingido, ex.: bases dos EUA no Golfo), tensao (ameaça militar sem combate). Mortes em 2026: até 31/10, levantamento do Blackwing a partir de UCDP e ACLED.",
- "atualizado": "2026-11-25",
+ "atualizado": "2026-12-01",
  "conflitos": [
   {
    "id": "russia-ucrania",
@@ -40,8 +40,8 @@
    "partes_pt": "Irã × EUA e Israel",
    "partes_en": "Iran vs the US and Israel",
    "desde": "2026-02",
-   "situacao_pt": "Começou com ataques dos EUA e de Israel ao Irã; o Irã revidou na região e travou o Estreito de Ormuz. Ataques em terra e a petroleiros voltaram em meados de novembro.",
-   "situacao_en": "Began with US and Israeli strikes on Iran; Iran retaliated across the region and disrupted the Strait of Hormuz. Strikes on land and on tankers resumed in mid-November.",
+   "situacao_pt": "Começou com ataques dos EUA e de Israel ao Irã; o Irã revidou na região e travou o Estreito de Ormuz. Ataques em terra e a petroleiros voltaram em meados de novembro. Em 28/11 o Irã disse que Ormuz segue fechado e houve novo ataque de drone ao Kuwait; em 30/11 os EUA desencorajaram um novo ataque de Israel ao Irã.",
+   "situacao_en": "Began with US and Israeli strikes on Iran; Iran retaliated across the region and disrupted the Strait of Hormuz. Strikes on land and on tankers resumed in mid-November. On 28 Nov Iran said Hormuz stays closed and another drone hit Kuwait; on 30 Nov the US discouraged a new Israeli strike on Iran.",
    "paises": {
     "IR": "guerra",
     "US": "fora",
@@ -358,8 +358,8 @@
    "partes_pt": "Israel × Hamas e grupos aliados",
    "partes_en": "Israel vs Hamas and allied groups",
    "desde": "2023",
-   "situacao_pt": "Cessar-fogo desde out/2025, com operação terrestre israelense anunciada em 18/11.",
-   "situacao_en": "Ceasefire since Oct 2025, with an Israeli ground operation announced on 18 Nov.",
+   "situacao_pt": "Cessar-fogo no papel desde out/2025. Em 18/11 começou a primeira grande ofensiva terrestre israelense no centro de Gaza desde a trégua; em 30/11 o Conselho da Paz avisou na ONU que o cessar-fogo não dura muito mais sem mudança real.",
+   "situacao_en": "Ceasefire on paper since Oct 2025. On 18 Nov Israel launched its first major ground offensive in central Gaza since the truce; on 30 Nov the Board of Peace told the UN the ceasefire cannot last much longer without real change.",
    "paises": {
     "PS": "conflito",
     "IL": "fora"
@@ -716,6 +716,25 @@
    ]
   },
   {
+   "id": "etiopia-eritreia",
+   "tipo": "conflito",
+   "nome_pt": "Etiópia × Eritreia",
+   "nome_en": "Ethiopia–Eritrea",
+   "partes_pt": "Etiópia × Eritreia",
+   "partes_en": "Ethiopia vs Eritrea",
+   "desde": "2025 (combates na fronteira desde nov/2026)",
+   "situacao_pt": "Laços rompidos em out/2026. Em 12/11 a ACLED registrou drones etíopes perto de Badme e artilharia eritreia contra posições etíopes; tropas dos dois lados se concentram na fronteira. A Eritreia nega.",
+   "situacao_en": "Ties cut in Oct 2026. On 12 Nov ACLED recorded Ethiopian drones near Badme and Eritrean artillery fire on Ethiopian positions; both sides are massing troops on the border. Eritrea denies it.",
+   "paises": {
+    "ER": "conflito",
+    "ET": "conflito"
+   },
+   "nomes": [
+    "Eritrea",
+    "Eritrean"
+   ]
+  },
+  {
    "id": "china-taiwan",
    "tipo": "tensao",
    "nome_pt": "China × Taiwan",
@@ -759,24 +778,6 @@
     "Lithuania",
     "Latvia",
     "Estonia"
-   ]
-  },
-  {
-   "id": "etiopia-eritreia",
-   "tipo": "tensao",
-   "nome_pt": "Etiópia × Eritreia",
-   "nome_en": "Ethiopia–Eritrea",
-   "partes_pt": "Etiópia × Eritreia",
-   "partes_en": "Ethiopia vs Eritrea",
-   "desde": "2025",
-   "situacao_pt": "Ruptura diplomática e tensão na fronteira.",
-   "situacao_en": "Diplomatic rupture and border tension.",
-   "paises": {
-    "ER": "tensao"
-   },
-   "nomes": [
-    "Eritrea",
-    "Eritrean"
    ]
   },
   {
@@ -886,7 +887,7 @@
    ]
   },
   "ER": {
-   "situacao": "tensao",
+   "situacao": "conflito",
    "conflitos": [
     "etiopia-eritreia"
    ]
@@ -895,7 +896,8 @@
    "situacao": "guerra",
    "conflitos": [
     "etiopia-fano",
-    "etiopia-tigre"
+    "etiopia-tigre",
+    "etiopia-eritreia"
    ]
   },
   "HT": {
