@@ -467,7 +467,7 @@
   function lerRota() {
     var q = new URLSearchParams(location.hash.replace(/^#/, ''));
     if (q.get('l') === 'pt' || q.get('l') === 'en') estado.l = q.get('l');
-    estado.cor = ['volume', 'tom', 'conflitos'].indexOf(q.get('c')) >= 0 ? q.get('c') : 'paises'; // ao abrir: cada país com a sua cor
+    estado.cor = q.get('c') === 'conflitos' ? 'conflitos' : 'paises'; // ao abrir: cada país com a sua cor (links antigos com c=volume/tom abrem em Países)
     if (q.get('g')) estado.cor = 'conflitos'; // conflito aberto: sempre na lente de conflitos
     if (['12', '24', '48'].indexOf(q.get('h')) >= 0) estado.h = +q.get('h');
     if (q.get('e') && D.estadoPorId[q.get('e')]) estado.sel = { tipo: 'e', id: q.get('e') };
@@ -1028,7 +1028,9 @@
   }
   function mudarCor(m) { estado.cor = m; gravarRota(); renderLentes(); renderLegenda(); renderPainel(); restyle(); }
   /* Lentes (Cor por): no alto do mapa, à direita; no celular, uma lista compacta */
-  var LENTES = [['paises', 'corPaises'], ['conflitos', 'corConflitos'], ['volume', 'corNoticias'], ['tom', 'corTom']];
+  // Fase de testes (01/12/2026): só Países e Conflitos. As lentes Notícias ('volume') e Tom saíram do menu;
+  // o código delas fica, para voltar se precisar: ['volume', 'corNoticias'], ['tom', 'corTom'].
+  var LENTES = [['paises', 'corPaises'], ['conflitos', 'corConflitos']];
   function renderLentes() {
     var bs = document.getElementById('lentes-botoes'), sl = document.getElementById('lentes-select');
     if (!bs || !sl) return;
