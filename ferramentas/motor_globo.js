@@ -60,7 +60,9 @@
     mapa.getSource('noite').setData(areaNoite(posicaoSol(agora)));
     if (!relogio) { relogio = el('div', { class: 'relogio-mapa' }); document.getElementById('mapa').appendChild(relogio); }
     var h = new Intl.DateTimeFormat(estado.l === 'pt' ? 'pt-BR' : 'en-GB', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }).format(agora);
-    relogio.textContent = (estado.l === 'pt' ? 'Dia e noite agora · ' + h + ' em Brasília' : 'Day and night now · ' + h + ' Brasília time');
+    relogio.textContent = ''; // duas partes: no celular ficam uma embaixo da outra, ao lado do botão Notícias
+    relogio.appendChild(el('span', { text: estado.l === 'pt' ? 'Dia e noite agora' : 'Day and night now' }));
+    relogio.appendChild(el('span', { class: 'hora', text: estado.l === 'pt' ? h + ' em Brasília' : h + ' Brasília time' }));
     if (typeof agendarMonumentos === 'function') agendarMonumentos(); // a luz dos monumentos segue o horário
   }
   function base() { return location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, ''); }
