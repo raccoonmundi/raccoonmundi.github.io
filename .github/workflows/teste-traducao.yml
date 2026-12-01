@@ -38,8 +38,10 @@ jobs:
           du -sh modelos/*
           nproc; free -g
 
+      # Rodada 1 (01/12): python ferramentas/teste_traducao/testar.py "NLLB 600M=modelos/nllb-600m" "NLLB 1.3B=modelos/nllb-1.3b"
+      # Rodada 2 (01/12): português direto × via inglês, com os ajustes de robo/traducao_nllb.py
       - name: Traduzir a amostra
-        run: python ferramentas/teste_traducao/testar.py "NLLB 600M=modelos/nllb-600m" "NLLB 1.3B=modelos/nllb-1.3b"
+        run: python ferramentas/teste_traducao/testar_pt.py modelos/nllb-1.3b
 
       - name: Resumo
         if: always()
