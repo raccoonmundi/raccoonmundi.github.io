@@ -78,6 +78,14 @@ CCTLD_GENERICOS = {"tv", "io", "co", "me", "ai", "fm", "cc", "ws", "to", "gg", "
 RE_TITULO = re.compile(r"<PAGE_TITLE>(.*?)</PAGE_TITLE>", re.S)
 RE_SEPARADOR = re.compile(r"(\s+[|—–-]\s+|\s*:\s+)")
 TRAD_VERSAO = 3  # mude para refazer todas as traduções
+# Conferência das traduções (mudança 46): o Argos às vezes devolve lixo ("mainstremainstre...",
+# "apre-ci-ta-se") ou deixa o texto sem traduzir. Tradução ruim é descartada: o site mostra o título
+# original e a próxima rodada tenta de novo.
+RE_REPETICAO = re.compile(r"(.{3,15}?)\1{3,}")
+RE_SILABADO = re.compile(r"(?<!\w)\w{1,4}-\w{1,4}-\w{1,4}-")
+RE_LETRA = re.compile(r"[^\W\d_]")
+RE_LATINA = re.compile(r"[A-Za-z\u00C0-\u024F]")
+IDIOMAS_COMPACTOS = {"zh", "ja", "ko"}  # escrita densa: a tradução sai bem mais longa que o original
 
 
 def limpar_titulo(titulo, dominio):
@@ -443,6 +451,25 @@ def conferir_areas_pelo_titulo(itens, prontas):
 
 
 # ---------------------------------------------------------------- tradução
+def traducao_ruim(origem, trad, de):
+    """Motivo para descartar a tradução (ou None se ela parece boa)."""
+    if not trad or not trad.strip():
+        return "vazia"
+    if RE_REPETICAO.search(trad):
+        return "repetição"
+    if RE_SILABADO.search(trad):
+        return "sílabas soltas"
+    r = len(trad) / max(1, len(origem))
+    if r > (8 if de in IDIOMAS_COMPACTOS else 2.6):
+        return "longa demais"
+    if r < 0.3 and len(origem) > 25:
+        return "curta demais"
+    letras = RE_LETRA.findall(trad)
+    if letras and sum(1 for c in letras if RE_LATINA.match(c)) / len(letras) < 0.7:
+        return "não traduziu"
+    return None
+
+
 def traduzir(itens, anteriores, log):
     for it in itens:
         if it.get("tv") != TRAD_VERSAO:  # tradução de uma versão antiga: refaz
@@ -456,6 +483,21 @@ def traduzir(itens, anteriores, log):
             it["titulo_en"] = it["titulo_original"]
         if it.get("lc") == "pt":
             it["titulo_pt"] = it["titulo_original"]
+    refeitas = 0
+    for it in itens:  # tradução reaproveitada que saiu quebrada: refaz (o português vem do inglês)
+        lc = it.get("lc")
+        if lc != "en" and it.get("titulo_en") and traducao_ruim(it["titulo_original"], it["titulo_en"], lc):
+            it["titulo_en"] = None
+            if lc != "pt":
+                it["titulo_pt"] = None
+            refeitas += 1
+        elif lc != "pt" and it.get("titulo_pt"):
+            base = it.get("titulo_en") or it["titulo_original"]
+            if traducao_ruim(base, it["titulo_pt"], "en"):
+                it["titulo_pt"] = None
+                refeitas += 1
+    if refeitas:
+        log(f"  {refeitas} traduções quebradas de rodadas anteriores serão refeitas")
     pendentes = [it for it in itens if not (it.get("titulo_en") and it.get("titulo_pt"))]
     if not pendentes:
         return {}
@@ -509,19 +551,35 @@ def traduzir(itens, anteriores, log):
             log(f"  falha ao traduzir ({de}->{para}): {e}")
             return None
 
-    cont = {"en": 0, "pt": 0, "sem_modelo": {}}
+    def tr_conferido(texto, de, para):
+        """Traduz e confere; se sair lixo, tenta o título inteiro de uma vez; se ainda sair lixo, desiste."""
+        t1 = tr(texto, de, para)
+        motivo = traducao_ruim(texto, t1, de)
+        if not motivo:
+            return t1
+        try:
+            t2 = tradutor.translate(texto, de, para).strip().rstrip(".:;") or None
+        except Exception:  # noqa: BLE001
+            t2 = None
+        if not traducao_ruim(texto, t2, de):
+            return t2
+        cont["descartadas"] += 1
+        log(f"  tradução descartada ({de}->{para}, {motivo}): {texto[:70]!r} -> {(t1 or '')[:50]!r}")
+        return None
+
+    cont = {"en": 0, "pt": 0, "sem_modelo": {}, "descartadas": 0, "refeitas": refeitas}
     for it in itens:
         it["tv"] = TRAD_VERSAO
     for it in pendentes:
         lc = it.get("lc")
         if not it.get("titulo_en") and lc and lc != "en":
             if garantir(lc, "en"):
-                it["titulo_en"] = tr(it["titulo_original"], lc, "en")
+                it["titulo_en"] = tr_conferido(it["titulo_original"], lc, "en")
                 cont["en"] += bool(it["titulo_en"])
             else:
                 cont["sem_modelo"][it["idioma"]] = cont["sem_modelo"].get(it["idioma"], 0) + 1
         if not it.get("titulo_pt") and it.get("titulo_en") and garantir("en", destino_pt):
-            it["titulo_pt"] = tr(it["titulo_en"], "en", destino_pt)
+            it["titulo_pt"] = tr_conferido(it["titulo_en"], "en", destino_pt)
             cont["pt"] += bool(it["titulo_pt"])
     return cont
 
