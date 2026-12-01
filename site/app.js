@@ -42,7 +42,7 @@
       fronteiras: 'Borders: Natural Earth (de facto status); disputed areas are hatched.',
       creditos: 'Map: Raccoon Mundi, with data from ',
       legTitulo: 'Geopolitical stories, last 24 h', menos: 'fewer', mais: 'more',
-      corPor: 'Color by', corPaises: 'Countries', corConflitos: 'Conflicts', corNoticias: 'News',
+      corPor: 'Color by', corPaises: 'World', corConflitos: 'Conflicts', corNoticias: 'News',
       sit: { guerra: 'At war on its territory', conflito: 'Armed conflict on its territory', fora: 'At war abroad', atingido: 'Hit as a third party', tensao: 'Tension, no fighting', nenhum: 'No conflict' },
       legConflitos: 'Conflict status', situacaoPais: 'Conflict status', desde: 'since', mortos26: function (n) { return n.toLocaleString('en-US') + ' killed in 2026 (to 31 Oct)'; },
       fonteConf: function (d) { return 'Raccoon Mundi classification based on UCDP, ACLED and Crisis Group, reviewed weekly. Updated ' + d + '.'; },
@@ -104,7 +104,7 @@
       fronteiras: 'Fronteiras: Natural Earth (situação de fato); áreas disputadas hachuradas.',
       creditos: 'Mapa: Raccoon Mundi, com dados do ',
       legTitulo: 'Notícias geopolíticas, últimas 24 h', menos: 'menos', mais: 'mais',
-      corPor: 'Cor por', corPaises: 'Países', corConflitos: 'Conflitos', corNoticias: 'Notícias',
+      corPor: 'Cor por', corPaises: 'Mundo', corConflitos: 'Conflitos', corNoticias: 'Notícias',
       sit: { guerra: 'Em guerra no território', conflito: 'Conflito armado no território', fora: 'Em guerra fora do território', atingido: 'Terceiro atingido', tensao: 'Tensão, sem combate', nenhum: 'Sem conflito' },
       legConflitos: 'Situação de conflito', situacaoPais: 'Situação de conflito', desde: 'desde', mortos26: function (n) { return n.toLocaleString('pt-BR') + ' mortos em 2026 (até 31/10)'; },
       fonteConf: function (d) { return 'Classificação do Raccoon Mundi com base em UCDP, ACLED e Crisis Group, revista toda semana. Atualizada em ' + d + '.'; },
@@ -1218,7 +1218,7 @@
   /* Lentes (Cor por): no alto do mapa, à direita; no celular, uma lista compacta */
   // Fase de testes (01/12/2026): só Países e Conflitos. As lentes Notícias ('volume') e Tom saíram do menu;
   // o código delas fica, para voltar se precisar: ['volume', 'corNoticias'], ['tom', 'corTom'].
-  var LENTES = [['paises', 'corPaises'], ['conflitos', 'corConflitos']];
+  var LENTES = [['paises', 'corPaises'], ['conflitos', 'corConflitos']]; // mudança 56: a lente "paises" aparece como "Mundo", para não repetir o "Países" de "Regiões | Países"
   function renderLentes() {
     // Mudança 55: só os dois botões (Países e Conflitos), sem o rótulo "Cor por", também no celular
     var bs = document.getElementById('lentes-botoes');
