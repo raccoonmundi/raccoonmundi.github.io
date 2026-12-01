@@ -23,23 +23,23 @@ ARQ_PAISES = "ne_50m_admin_0_countries.geojson"
 ARQ_DISPUTA = "ne_50m_admin_0_breakaway_disputed_areas.geojson"
 
 MACRORREGIOES = [
-    ("america-do-norte", "América do Norte", "North America"),
-    ("america-central-caribe", "América Central e Caribe", "Central America & Caribbean"),
-    ("america-do-sul", "América do Sul", "South America"),
-    ("europa-ocidental", "Europa Ocidental", "Western Europe"),
-    ("europa-central-balcas", "Europa Central e Bálcãs", "Central Europe & Balkans"),
-    ("europa-oriental", "Europa Oriental", "Eastern Europe"),
-    ("russia", "Rússia", "Russia"),
-    ("caucaso-asia-central", "Cáucaso e Ásia Central", "Caucasus & Central Asia"),
-    ("oriente-medio", "Oriente Médio", "Middle East"),
-    ("norte-da-africa", "Norte da África", "North Africa"),
-    ("sahel-africa-ocidental", "Sahel e África Ocidental", "Sahel & West Africa"),
-    ("chifre-africa-oriental", "Chifre da África e África Oriental", "Horn & East Africa"),
-    ("africa-central-austral", "África Central e Austral", "Central & Southern Africa"),
-    ("sul-da-asia", "Sul da Ásia", "South Asia"),
-    ("leste-asiatico", "Leste Asiático", "East Asia"),
-    ("sudeste-asiatico", "Sudeste Asiático", "Southeast Asia"),
-    ("oceania", "Oceania", "Oceania"),
+    ("america-do-norte", "América do Norte", "North America", "América del Norte"),
+    ("america-central-caribe", "América Central e Caribe", "Central America & Caribbean", "América Central y el Caribe"),
+    ("america-do-sul", "América do Sul", "South America", "América del Sur"),
+    ("europa-ocidental", "Europa Ocidental", "Western Europe", "Europa Occidental"),
+    ("europa-central-balcas", "Europa Central e Bálcãs", "Central Europe & Balkans", "Europa Central y los Balcanes"),
+    ("europa-oriental", "Europa Oriental", "Eastern Europe", "Europa del Este"),
+    ("russia", "Rússia", "Russia", "Rusia"),
+    ("caucaso-asia-central", "Cáucaso e Ásia Central", "Caucasus & Central Asia", "Cáucaso y Asia Central"),
+    ("oriente-medio", "Oriente Médio", "Middle East", "Oriente Medio"),
+    ("norte-da-africa", "Norte da África", "North Africa", "Norte de África"),
+    ("sahel-africa-ocidental", "Sahel e África Ocidental", "Sahel & West Africa", "Sahel y África Occidental"),
+    ("chifre-africa-oriental", "Chifre da África e África Oriental", "Horn & East Africa", "Cuerno de África y África Oriental"),
+    ("africa-central-austral", "África Central e Austral", "Central & Southern Africa", "África Central y Austral"),
+    ("sul-da-asia", "Sul da Ásia", "South Asia", "Asia del Sur"),
+    ("leste-asiatico", "Leste Asiático", "East Asia", "Asia Oriental"),
+    ("sudeste-asiatico", "Sudeste Asiático", "Southeast Asia", "Sudeste Asiático"),
+    ("oceania", "Oceania", "Oceania", "Oceanía"),
 ]
 
 # Macrorregião padrão pela sub-região da ONU que o Natural Earth traz...
@@ -102,6 +102,7 @@ NOMES_BR = {
     "KY": "Ilhas Cayman", "DJ": "Djibuti", "BY": "Belarus", "IE": "Irlanda", "US": "Estados Unidos",
     "CN": "China", "SX": "Sint Maarten", "IOA": "Territórios Australianos do Oceano Índico",
 }
+NOMES_ES = {"TW": "Taiwán", "SZ": "Esuatini", "CZ": "Chequia", "MM": "Myanmar", "VA": "Vaticano", "US": "Estados Unidos", "CN": "China", "BS": "Bahamas", "GM": "Gambia", "FM": "Micronesia", "CI": "Costa de Marfil", "MK": "Macedonia del Norte"}  # mudança 59
 NOMES_EN = {"CN": "China", "US": "United States", "BS": "Bahamas", "GM": "Gambia", "CI": "Côte d'Ivoire"}
 
 
@@ -134,6 +135,7 @@ def main():
         paises[chave] = {
             "nome_pt": NOMES_BR.get(chave, p["NAME_PT"] or p["NAME"]),
             "nome_en": NOMES_EN.get(chave, p["NAME_EN"] or p["NAME"]),
+            "nome_es": NOMES_ES.get(chave, p["NAME_ES"] or p["NAME_EN"] or p["NAME"]),
             "fips": fips,
             "r": regiao,
             "_pop": p["POP_EST"],
@@ -150,9 +152,9 @@ def main():
     print("sem macrorregião (ficam cinza, sem clique):", sem_regiao)
 
     macros = []
-    for rid, pt, en in MACRORREGIOES:
+    for rid, pt, en, es in MACRORREGIOES:
         membros = sorted(k for k, v in paises.items() if v["r"] == rid)
-        macros.append({"id": rid, "nome_pt": pt, "nome_en": en, "paises": membros})
+        macros.append({"id": rid, "nome_pt": pt, "nome_en": en, "nome_es": es, "paises": membros})
         print(f"{pt:38s} {len(membros):3d} países/territórios")
 
     dados = os.path.join(RAIZ, "site", "data")

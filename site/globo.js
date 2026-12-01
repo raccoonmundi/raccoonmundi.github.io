@@ -41,7 +41,8 @@
       aviso: 'Automatic collection (GDELT), not checked item by item. Headlines are machine-translated.',
       avisoFontes: 'Only well-known outlets from each country, from a reviewed list. Automatic collection (GDELT), not checked item by item. Headlines are machine-translated.',
       fronteiras: 'Borders: Natural Earth (de facto status); disputed areas are hatched.',
-      creditos: 'Map: Raccoon Mundi, with data from ',
+      creditos: 'Map: Raccoon Mundi, with data from ', creditosE: ' and ', creditoArgos: ', and Argos Translate.',
+      relogioDia: 'Day and night now', relogioHora: function (h) { return h + ' Brasília time'; },
       legTitulo: 'Geopolitical stories, last 24 h', menos: 'fewer', mais: 'more',
       corPor: 'Color by', corPaises: 'World', corConflitos: 'Conflicts', corNoticias: 'News',
       sit: { guerra: 'At war on its territory', conflito: 'Armed conflict on its territory', fora: 'At war abroad', atingido: 'Hit as a third party', tensao: 'Tension, no fighting', nenhum: 'No conflict' },
@@ -103,7 +104,8 @@
       aviso: 'Coleta automática da imprensa local (GDELT), sem checagem item a item. Títulos com tradução automática.',
       avisoFontes: 'Só veículos conhecidos de cada país, de uma lista revisada. Coleta automática (GDELT), sem checagem item a item. Títulos com tradução automática.',
       fronteiras: 'Fronteiras: Natural Earth (situação de fato); áreas disputadas hachuradas.',
-      creditos: 'Mapa: Raccoon Mundi, com dados do ',
+      creditos: 'Mapa: Raccoon Mundi, com dados do ', creditosE: ' e do ', creditoArgos: ', e Argos Translate.',
+      relogioDia: 'Dia e noite agora', relogioHora: function (h) { return h + ' em Brasília'; },
       legTitulo: 'Notícias geopolíticas, últimas 24 h', menos: 'menos', mais: 'mais',
       corPor: 'Cor por', corPaises: 'Mundo', corConflitos: 'Conflitos', corNoticias: 'Notícias',
       sit: { guerra: 'Em guerra no território', conflito: 'Conflito armado no território', fora: 'Em guerra fora do território', atingido: 'Terceiro atingido', tensao: 'Tensão, sem combate', nenhum: 'Sem conflito' },
@@ -130,6 +132,69 @@
       semGloboTitulo: 'Este navegador não conseguiu abrir o globo em 3D.', semGloboTexto: 'As notícias continuam todas aqui: escolha uma região ou um país nos menus do topo. No celular, toque em “Notícias”.',
       noticiasBotao: 'Notícias', voltarMundo: '← Mundo', fecharNoticias: 'Mapa ✕', creditoTraducao: 'Tradução automática: ',
       abrirNoticias: function (n) { return 'Abrir as notícias (' + n + ')'; }
+    },
+    es: {
+      mapa: 'MAPA', titulo: 'El mundo a través de su prensa local', irPara: 'Ir a', escolha: 'Ir a…', filtroRegiao: 'Región', filtroPais: 'País', escolhaRegiao: 'Región…', escolhaPais: 'País…', filtroEstado: 'Estado', escolhaEstado: 'Estado…',
+      filtroArea: 'Conflictos', escolhaArea: 'Conflictos…', grupoGuerras: 'Guerras', grupoConflitos: 'Conflictos armados', grupoTensoes: 'Tensiones', grupoDisputas: 'Disputas territoriales',
+      tipoConf: { guerra: 'Guerra', conflito: 'Conflicto armado', tensao: 'Tensión' }, papeis: 'Países y el papel de cada uno', noticiasConflito: 'Noticias sobre el conflicto',
+      semNoticiasConflito: function (h) { return 'Sin noticias sobre este conflicto en las últimas ' + h + ' h.'; }, verConflito: 'Ver el conflicto', verOcupada: 'Ver el área ocupada',
+      regioes: 'Regiones', paises: 'Países', mundo: 'Mundo', regiao: 'Región', pais: 'País',
+      tema: 'En foco', emFoco: 'EN FOCO', emFocoConflitos: 'EN FOCO · CONFLICTOS', focoAriaConflitos: 'Noticias más difundidas sobre guerras y conflictos armados', focoConflito: 'Conflicto', ultimas: 'Lo más reciente de la prensa local',
+      focoAria: 'Noticias del mundo más difundidas', focoTipo: 'Noticia en foco', posFoco: function (i, n) { return i + ' de ' + n; },
+      veiculosCurto: function (v) { return v === 1 ? '1 medio' : v + ' medios'; },
+      repercussao: function (v, p) { return (v === 1 ? '1 medio' : v + ' medios') + ' en ' + (p === 1 ? '1 país' : p + ' países'); },
+      comoCadaPais: 'Cómo informó la prensa de cada país', focoSumiu: 'Esta noticia ya no está en el período elegido.',
+      focoDica: 'La misma historia, reunida de la prensa local de varios países. Cuantos más países y medios, más arriba aparece.',
+      noticias: function (n) { return n === 1 ? '1 noticia' : num(n) + ' noticias'; },
+      dePaises: function (m) { return m === 1 ? 'de 1 país' : 'de ' + m + ' países'; },
+      periodo: function (h) { return 'últimas ' + h + ' h'; },
+      voltar: function (nome) { return '← ' + nome; },
+      paisesDaRegiao: 'Países', regioesMaisAtivas: 'Regiones más activas', destaques: 'Noticias recientes',
+      destaquesMundo: 'Geopolítica global', nivel1: 'El país y el mundo', nivel2: 'Dentro del país', abaExterior: 'Exterior', abaDentro: 'Dentro del país', abaDentroRegiao: 'Dentro de la región', abasNoticias: 'Noticias del país',
+      estado: 'Estado', estadosLocais: 'Estados · noticias locales', estadosIrPara: function (p) { return 'Estados: ' + p; },
+      noticiasLocais: function (n) { return n === 1 ? '1 noticia local' : num(n) + ' noticias locales'; },
+      dicaEstado: 'Noticias locales, en el idioma original, sin filtro geopolítico.',
+      semLocais: function (h) { return 'Ninguna noticia local de este estado en las últimas ' + h + ' h.'; },
+      nivelMundoDica: 'Noticias que involucran a más de un país.',
+      semNoticias: 'Ninguna noticia de la prensa local en este período.',
+      semColeta: 'Este país todavía no se recopila en la fase de prueba.',
+      semFonte: 'El GDELT no tiene código de fuente para este territorio.',
+      ver: 'Territorio sin recopilación propia. Vea ',
+      abrir: 'Abrir la nota ↗', lerTraduzido: 'Leer traducido', traduzir: 'Traducir', estatal: 'Medio estatal', exilio: 'Medio en el exilio', exterior: 'Exterior', sobrePaises: 'Sobre', original: 'Original',
+      atualizado: function (t) { return 'Actualizado el ' + t + ' (hora de Brasilia).'; },
+      aindaNao: 'La primera recopilación todavía no se hizo.',
+      teste: function (n) { return 'Fase de prueba: ' + n + ' países recopilados.'; },
+      aviso: 'Recopilación automática de la prensa local (GDELT), sin verificación nota por nota. Títulos con traducción automática.',
+      avisoFontes: 'Solo medios conocidos de cada país, de una lista revisada. Recopilación automática (GDELT), sin verificación nota por nota. Títulos con traducción automática.',
+      fronteiras: 'Fronteras: Natural Earth (situación de hecho); áreas en disputa rayadas.',
+      creditos: 'Mapa: Raccoon Mundi, con datos de ', creditosE: ' y del ', creditoArgos: ', y Argos Translate.',
+      relogioDia: 'Día y noche ahora', relogioHora: function (h) { return h + ' en Brasilia'; },
+      legTitulo: 'Noticias geopolíticas, últimas 24 h', menos: 'menos', mais: 'más',
+      corPor: 'Color por', corPaises: 'Mundo', corConflitos: 'Conflictos', corNoticias: 'Noticias',
+      sit: { guerra: 'En guerra en su territorio', conflito: 'Conflicto armado en su territorio', fora: 'En guerra fuera de su territorio', atingido: 'Tercero afectado', tensao: 'Tensión, sin combate', nenhum: 'Sin conflicto' },
+      legConflitos: 'Situación de conflicto', situacaoPais: 'Situación de conflicto', desde: 'desde', mortos26: function (n) { return n.toLocaleString('es-ES') + ' muertos en 2026 (hasta el 31/10)'; },
+      fonteConf: function (d) { return 'Clasificación de Raccoon Mundi basada en UCDP, ACLED y Crisis Group, revisada cada semana. Actualizada el ' + d + '.'; },
+      foraDica: 'solo el contorno', terceiroDica: 'ej.: bases de EE. UU. atacadas en el Golfo', corVolume: 'Cantidad', corTom: 'Tono', legTituloTom: 'Tono de la cobertura, últimas 24 h',
+      tomMenos: 'más negativo', tomMais: 'menos negativo', tomMedio: function (v) { return 'tono ' + v; },
+      tomPainel: function (v) { return 'Tono medio de la cobertura (24 h): ' + v + ' (escala del GDELT; negativo = lenguaje más negativo).'; },
+      legSem: 'Sin noticias', legSemColeta: 'Todavía sin recopilación', legDisputa: 'Área en disputa (Natural Earth)',
+      legOcupado: function (d) { return 'Ocupación militar (DeepStateMap, ' + d + ')'; }, legContestado: 'Zona disputada', legClique: 'Toque un área rayada para ver sus noticias',
+      areaGuerra: 'Área en guerra', areaDisputa: 'Área en disputa', areasDoPais: 'Guerras y disputas', areasIrPara: 'Guerras y disputas',
+      paisesEnvolvidos: 'Países involucrados', noticiasArea: 'Noticias sobre el área', verArea: 'Ver el área ocupada',
+      semNoticiasArea: function (h) { return 'Ninguna noticia sobre el área en las últimas ' + h + ' h, entre los países recopilados hasta ahora.'; },
+      ocupadoKm: function (km, pct) { return km + ' km² ocupados (' + pct + ' de Ucrania)'; },
+      contestadoKm: function (km) { return km + ' km² en zona disputada'; },
+      variacao: function (v, d) { return (v > 0 ? '+' : v < 0 ? '−' : '±') + num(Math.abs(v)) + ' km² ocupados desde el ' + d; },
+      fonteGuerra: function (d) { return 'DeepStateMap, ' + d + '. Incluye Crimea y las partes de Donetsk y Lugansk ocupadas desde 2014.'; },
+      dicaArea: 'toque para ver las noticias', quemDisputa: 'Quién la disputa', emGuerra: 'En guerra', quemControla: 'Quién la controla hoy', porque: 'Por qué',
+      disputasDoPais: 'Disputas territoriales que involucran al país',
+      ocupacaoUA: function (d) { return 'Parte del territorio está bajo ocupación militar rusa, según el DeepStateMap (proyecto ucraniano que mapea la línea del frente) al ' + d + '.'; },
+      creditoGuerra: 'Áreas ocupadas: ',
+      agora: 'ahora', ha: function (n, u) { return 'hace ' + n + ' ' + u; }, u: { m: 'min', h: 'h', d: 'd' },
+      erro: 'No se pudieron cargar los datos del mapa. Intente recargar la página.', expandir: 'Expandir panel', legenda: 'Leyenda', modoEscuro: 'Modo oscuro',
+      semGloboTitulo: 'Este navegador no pudo abrir el globo en 3D.', semGloboTexto: 'Todas las noticias siguen aquí: elija una región o un país en los menús de arriba. En el celular, toque “Noticias”.',
+      noticiasBotao: 'Noticias', voltarMundo: '← Mundo', fecharNoticias: 'Mapa ✕', creditoTraducao: 'Traducción automática: ',
+      abrirNoticias: function (n) { return 'Abrir las noticias (' + n + ')'; }
     }
   };
   var IDIOMAS_PT = {
@@ -140,6 +205,20 @@
     Bengali: 'Bengali', Vietnamese: 'Vietnamita', Thai: 'Tailandês', Greek: 'Grego', Romanian: 'Romeno',
     Hungarian: 'Húngaro', Czech: 'Tcheco', Swedish: 'Sueco', Hausa: 'Hauçá', Swahili: 'Suaíli'
   };
+
+  var IDIOMAS_ES = { // mudança 59
+    English: 'Inglés', Spanish: 'Español', Portuguese: 'Portugués', French: 'Francés', German: 'Alemán',
+    Russian: 'Ruso', Ukrainian: 'Ucraniano', Chinese: 'Chino', Arabic: 'Árabe', Persian: 'Persa',
+    Hebrew: 'Hebreo', Turkish: 'Turco', Hindi: 'Hindi', Japanese: 'Japonés', Korean: 'Coreano',
+    Italian: 'Italiano', Indonesian: 'Indonesio', Polish: 'Polaco', Dutch: 'Neerlandés', Urdu: 'Urdu',
+    Bengali: 'Bengalí', Vietnamese: 'Vietnamita', Thai: 'Tailandés', Greek: 'Griego', Romanian: 'Rumano',
+    Hungarian: 'Húngaro', Czech: 'Checo', Swedish: 'Sueco', Hausa: 'Hausa', Swahili: 'Suajili'
+  };
+  var IDIOMAS = { pt: IDIOMAS_PT, es: IDIOMAS_ES };
+  var LOCALE = { en: 'en-US', pt: 'pt-BR', es: 'es-ES' };
+  var IDIOMAS_SITE = ['en', 'pt', 'es'];
+  /* Campo no idioma da página: x_es, x_pt ou x_en, com o inglês (e depois o português) como reserva. */
+  function L(o, k) { if (!o) return ''; return o[k + '_' + estado.l] || o[k + '_en'] || o[k + '_pt'] || o[k] || ''; }
 
   /* Cores do mapa por tema. O significado não muda: mais notícias = laranja mais intenso, que no claro
      escurece e no escuro clareia (sempre contrastando mais com o fundo). */
@@ -200,7 +279,7 @@
   };
 
   function t(k) { return T[estado.l][k]; }
-  function num(n) { return Number(n).toLocaleString(estado.l === 'pt' ? 'pt-BR' : 'en-US'); }
+  function num(n) { return Number(n).toLocaleString(LOCALE[estado.l]); }
   function el(tag, attrs, filhos) {
     var e = document.createElement(tag);
     if (attrs) Object.keys(attrs).forEach(function (k) {
@@ -212,8 +291,8 @@
     return e;
   }
   function urlSegura(u) { return typeof u === 'string' && /^https?:\/\//i.test(u); }
-  function nomePais(iso) { var p = D.paises[iso]; return p ? (estado.l === 'pt' ? p.nome_pt : p.nome_en) : iso; }
-  function nomeRegiao(id) { var r = D.macroPorId[id]; return r ? (estado.l === 'pt' ? r.nome_pt : r.nome_en) : id; }
+  function nomePais(iso) { var p = D.paises[iso]; return p ? (L(p, 'nome') || iso) : iso; }
+  function nomeRegiao(id) { var r = D.macroPorId[id]; return r ? (L(r, 'nome') || id) : id; }
   function itensDoEstado(id) {
     return D.itens.filter(function (i) { return i.nivel === 3 && i.estado === id && noPeriodo(i); })
       .sort(function (a, b) { return b.visto_em < a.visto_em ? -1 : 1; });
@@ -223,8 +302,8 @@
     var k = s.tipo === 'p' ? s.id : s.tipo === 'e' ? D.estadoPorId[s.id].pais : null;
     return k && D.estados[k] ? k : null;
   }
-  function nomeArea(a) { return estado.l === 'pt' ? a.nome_pt : a.nome_en; }
-  function campoArea(a, k) { return estado.l === 'pt' ? a[k + '_pt'] : (a[k + '_en'] || a[k + '_pt']); }
+  function nomeArea(a) { return L(a, 'nome'); }
+  function campoArea(a, k) { return L(a, k); }
   function itensDaArea(id) { // notícias que citam o lugar e, numa guerra, as do tema em foco ligado a ela
     var tema = (D.areaPorId[id] || {}).tema;
     return D.itens.filter(function (i) { return i.nivel !== 3 && ((i.areas || []).indexOf(id) >= 0 || (tema && (i.temas || []).indexOf(tema) >= 0)) && noPeriodo(i); })
@@ -243,7 +322,7 @@
       return res.some(function (re) { return re.test(txt); });
     })).sort(function (a, b) { return b.visto_em < a.visto_em ? -1 : 1; });
   }
-  function nomeTema(tm) { return estado.l === 'pt' ? (tm.nome_pt || tm.nome_en) : (tm.nome_en || tm.nome_pt); }
+  function nomeTema(tm) { return L(tm, 'nome'); }
 
   /* ---------- dados ---------- */
   function referencia() { return D.gerado ? Date.parse(D.gerado) : Date.now(); }
@@ -307,7 +386,7 @@
     if (estado.cor === 'tom') return estado.modo === 'regioes' ? corTom(tomRegiao(r)) : corTom(coletado(k) ? D.tom[k] : null);
     return estado.modo === 'regioes' ? cor(volRegiao(r), LIMITES_REGIAO) : cor(coletado(k) ? (volPais(k) || 0) : null, LIMITES_PAIS);
   }
-  function fmtTom(v) { return (v > 0 ? '+' : '') + Number(v).toLocaleString(estado.l === 'pt' ? 'pt-BR' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+  function fmtTom(v) { return (v > 0 ? '+' : '') + Number(v).toLocaleString(LOCALE[estado.l], { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
   function calcularEscalas() {
     var ts = Object.keys(D.tom).filter(coletado).map(function (k) { return D.tom[k]; }).sort(function (a, b) { return a - b; });
     if (ts.length >= 5) LIMITES_TOM = [0.2, 0.4, 0.6, 0.8].map(function (q) { return ts[Math.floor(q * (ts.length - 1))]; });
@@ -317,11 +396,12 @@
 
   /* ---------- tempo ---------- */
   var fmtData = { en: new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
-                  pt: new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) };
+                  pt: new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+                  es: new Intl.DateTimeFormat('es-ES', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) };
   function dataCurta(d) { // '2026-11-24' -> 24/11/2026 (PT) ou 24 Nov 2026 (EN)
     if (!d || !/^\d{4}-\d{2}-\d{2}/.test(d)) return d || '';
     var dt = new Date(d.slice(0, 10) + 'T12:00:00Z');
-    return dt.toLocaleDateString(estado.l === 'pt' ? 'pt-BR' : 'en-GB', { day: '2-digit', month: estado.l === 'pt' ? '2-digit' : 'short', year: 'numeric', timeZone: 'UTC' });
+    return dt.toLocaleDateString(estado.l === 'en' ? 'en-GB' : LOCALE[estado.l], { day: '2-digit', month: estado.l === 'pt' ? '2-digit' : 'short', year: 'numeric', timeZone: 'UTC' });
   }
   function relativo(iso) {
     var min = Math.round((Date.now() - Date.parse(iso)) / 60000);
@@ -526,7 +606,7 @@
     });
     return top;
   }
-  function nomeConflito(cf) { return estado.l === 'pt' ? cf.nome_pt : (cf.nome_en || cf.nome_pt); }
+  function nomeConflito(cf) { return L(cf, 'nome'); }
   function historiaPorId(id) {
     var hs = historias();
     for (var i = 0; i < hs.length; i++) if (hs[i].id === id || hs[i].itens.some(function (x) { return x.id === id; })) return hs[i];
@@ -546,12 +626,16 @@
     }
     return paisesDoGrupo(s) || [];
   }
-  function tituloExib(it) { return estado.l === 'pt' ? (it.titulo_pt || it.titulo_en || it.titulo_original) : (it.titulo_en || it.titulo_original); }
+  function tituloExib(it) { // título no idioma da página; sem tradução para ele, o inglês (e por fim o original)
+    var l = estado.l;
+    if (l === 'en') return it.titulo_en || it.titulo_original;
+    return it['titulo_' + l] || (it.lc === l ? it.titulo_original : null) || it.titulo_en || it.titulo_original;
+  }
 
   /* ---------- rota (#r= #p= #t= #n= &l= &h=) ---------- */
   function lerRota() {
     var q = new URLSearchParams(location.hash.replace(/^#/, ''));
-    if (q.get('l') === 'pt' || q.get('l') === 'en') estado.l = q.get('l');
+    if (IDIOMAS_SITE.indexOf(q.get('l')) >= 0) estado.l = q.get('l');
     estado.cor = q.get('c') === 'conflitos' ? 'conflitos' : 'paises'; // ao abrir: cada país com a sua cor (links antigos com c=volume/tom abrem em Países)
     if (q.get('g')) estado.cor = 'conflitos'; // conflito aberto: sempre na lente de conflitos
     if (['12', '24', '48'].indexOf(q.get('h')) >= 0) estado.h = +q.get('h');
@@ -636,10 +720,10 @@
     var agora = agoraReal();
     mapa.getSource('noite').setData(areaNoite(posicaoSol(agora)));
     if (!relogio) { relogio = el('div', { class: 'relogio-mapa' }); document.getElementById('mapa').appendChild(relogio); }
-    var h = new Intl.DateTimeFormat(estado.l === 'pt' ? 'pt-BR' : 'en-GB', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }).format(agora);
+    var h = new Intl.DateTimeFormat(estado.l === 'en' ? 'en-GB' : LOCALE[estado.l], { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }).format(agora);
     relogio.textContent = ''; // duas partes: no celular ficam uma embaixo da outra, ao lado do botão Notícias
-    relogio.appendChild(el('span', { text: estado.l === 'pt' ? 'Dia e noite agora' : 'Day and night now' }));
-    relogio.appendChild(el('span', { class: 'hora', text: estado.l === 'pt' ? h + ' em Brasília' : h + ' Brasília time' }));
+    relogio.appendChild(el('span', { text: t('relogioDia') }));
+    relogio.appendChild(el('span', { class: 'hora', text: t('relogioHora')(h) }));
     if (typeof agendarMonumentos === 'function') agendarMonumentos(); // a luz dos monumentos segue o horário
   }
   function base() { return location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, ''); }
@@ -1046,7 +1130,7 @@
     return fs.length ? MON_POR_ID[fs[0].properties.m] || null : null;
   }
   function textoMonumento(m) {
-    return el('div', {}, [el('strong', { text: estado.l === 'pt' ? m.nome_pt : m.nome_en }), el('br'), estado.l === 'pt' ? m.lugar_pt : m.lugar_en]);
+    return el('div', {}, [el('strong', { text: L(m, 'nome') }), el('br'), L(m, 'lugar')]);
   }
 
   /* câmera */
@@ -1222,14 +1306,14 @@
   /* Cartão de notícia: o título é o único link para a matéria; numa linha só, veículo · idioma · hora,
      selos e o atalho de tradução da página. */
   function cartao(it, opc) {
-    var exib = estado.l === 'pt' ? (it.titulo_pt || it.titulo_en || it.titulo_original) : (it.titulo_en || it.titulo_original);
+    var exib = tituloExib(it);
     var link = urlSegura(it.url) ? it.url : null;
     var titulo = el('h3', { class: 'titulo' }, [link ? el('a', { href: link, target: '_blank', rel: 'noopener', text: exib }) : exib]);
     var filhos = [titulo];
     if (exib !== it.titulo_original) filhos.push(el('p', { class: 'original', lang: it.lc || '', text: it.titulo_original }));
     var fora = etiquetaExterior(it);
     if (fora) filhos.push(fora);
-    var idioma = estado.l === 'pt' ? (IDIOMAS_PT[it.idioma] || it.idioma) : it.idioma;
+    var idioma = (IDIOMAS[estado.l] || {})[it.idioma] || it.idioma;
     var meta = el('div', { class: 'meta' }, [
       el('span', { class: 'veiculo', text: it.veiculo_nome || it.veiculo, title: it.veiculo }),
       idioma ? el('span', { class: 'ponto', text: idioma }) : null,
@@ -1376,11 +1460,11 @@
         add(el('div', { class: 'aviso situacao sit-' + conf.situacao }, [el('div', { class: 'titulo-aviso', text: t('situacaoPais') + ': ' + t('sit')[conf.situacao] })]
           .concat(conf.conflitos.map(function (id) {
             var cf = D.confPorId[id]; if (!cf) return null;
-            var meta = [estado.l === 'pt' ? cf.partes_pt : cf.partes_en, t('desde') + ' ' + cf.desde];
+            var meta = [L(cf, 'partes'), t('desde') + ' ' + L(cf, 'desde')];
             if (cf.mortos_2026) meta.push(t('mortos26')(cf.mortos_2026));
-            return el('p', {}, [el('a', { href: '#g=' + cf.id, class: 'nome-conf', text: estado.l === 'pt' ? cf.nome_pt : cf.nome_en,
+            return el('p', {}, [el('a', { href: '#g=' + cf.id, class: 'nome-conf', text: L(cf, 'nome'),
               on: { click: function (e) { e.preventDefault(); selecionar({ tipo: 'g', id: cf.id }, true); } } }), el('br'), meta.join(' · '), el('br'),
-              el('span', { class: 'sit-texto', text: estado.l === 'pt' ? cf.situacao_pt : cf.situacao_en })]);
+              el('span', { class: 'sit-texto', text: L(cf, 'situacao') })]);
           }).filter(Boolean)).concat([el('p', { class: 'fonte-conf', text: t('fonteConf')(dataCurta(D.conf.atualizado)) })])));
       }
       if (G.guerraMeta && s.id === 'UA') add(el('p', { class: 'aviso guerra' }, [t('ocupacaoUA')(dataCurta(G.guerraMeta.data)) + ' ',
@@ -1433,7 +1517,7 @@
       ]));
       if (ar.deepstate && G.guerraMeta && G.guerraMeta.ocupado_km2) add(dadosGuerra(G.guerraMeta));
       var cfa = (D.conf && D.conf.conflitos || []).filter(function (x) { return x.area === s.id; })[0];
-      if (cfa) add(el('p', {}, [el('a', { href: '#g=' + cfa.id, text: t('verConflito') + ': ' + (estado.l === 'pt' ? cfa.nome_pt : cfa.nome_en) + ' →',
+      if (cfa) add(el('p', {}, [el('a', { href: '#g=' + cfa.id, text: t('verConflito') + ': ' + L(cfa, 'nome') + ' →',
         on: { click: function (e) { e.preventDefault(); selecionar({ tipo: 'g', id: cfa.id }, true); } } })]));
       if (campoArea(ar, 'nota')) add(el('p', { class: 'nota-area', text: campoArea(ar, 'nota') }));
       add(el('div', { class: 'secao', text: t('paisesEnvolvidos') }));
@@ -1445,11 +1529,11 @@
       var cf = D.confPorId[s.id], itg = itensDoConflito(cf);
       add(el('button', { type: 'button', class: 'voltar', text: t('voltar')(t('mundo')), on: { click: function () { selecionar(null, false); } } }));
       add(el('div', { class: 'tipo', text: t('tipoConf')[cf.tipo] }));
-      add(el('h2', { text: estado.l === 'pt' ? cf.nome_pt : cf.nome_en }));
-      var metaG = [estado.l === 'pt' ? cf.partes_pt : cf.partes_en, t('desde') + ' ' + cf.desde];
+      add(el('h2', { text: L(cf, 'nome') }));
+      var metaG = [L(cf, 'partes'), t('desde') + ' ' + L(cf, 'desde')];
       if (cf.mortos_2026) metaG.push(t('mortos26')(cf.mortos_2026));
       add(el('div', { class: 'aviso situacao sit-' + cf.tipo }, [el('p', { text: metaG.join(' · ') }),
-        el('p', { class: 'sit-texto', text: estado.l === 'pt' ? cf.situacao_pt : cf.situacao_en }),
+        el('p', { class: 'sit-texto', text: L(cf, 'situacao') }),
         el('p', { class: 'fonte-conf', text: t('fonteConf')(dataCurta(D.conf.atualizado)) })]));
       if (cf.area && D.areaPorId[cf.area]) { // guerra com área ocupada: dados do DeepStateMap e atalho para a área
         if (D.areaPorId[cf.area].deepstate && G.guerraMeta && G.guerraMeta.ocupado_km2) add(dadosGuerra(G.guerraMeta));
@@ -1472,7 +1556,7 @@
       add(el('button', { type: 'button', class: 'voltar', text: t('voltar')(t('mundo')), on: { click: function () { selecionar(null, false); } } }));
       add(el('div', { class: 'tipo', text: t('tema') }));
       add(el('h2', { text: nomeTema(tm) }));
-      var ctx = estado.l === 'pt' ? tm.contexto_pt : (tm.contexto_en || tm.contexto_pt);
+      var ctx = L(tm, 'contexto');
       if (ctx) add(el('p', { class: 'contexto', text: ctx }));
       add(el('div', { class: 'lista-paises' }, (tm.paises || []).filter(function (i) { return D.paises[i]; }).map(botaoPais)));
       add(el('p', { class: 'resumo', text: resumo(itt) }));
@@ -1582,10 +1666,10 @@
     r.appendChild(el('p', { text: t('fronteiras') }));
     if (G.guerraMeta) r.appendChild(el('p', {}, [t('creditoGuerra'), el('a', { href: 'https://deepstatemap.live', target: '_blank', rel: 'noopener', text: 'DeepStateMap' }), ', ' + dataCurta(G.guerraMeta.data) + '.']));
     r.appendChild(el('p', {}, [t('creditos'), el('a', { href: 'https://www.naturalearthdata.com', target: '_blank', rel: 'noopener', text: 'Natural Earth' }),
-      estado.l === 'pt' ? ' e do ' : ' and ', el('a', { href: 'https://www.gdeltproject.org', target: '_blank', rel: 'noopener', text: 'GDELT' }), '.']));
+      t('creditosE'), el('a', { href: 'https://www.gdeltproject.org', target: '_blank', rel: 'noopener', text: 'GDELT' }), '.']));
     // crédito pedido pela licença do NLLB (CC-BY-NC 4.0) — mudança 48
     r.appendChild(el('p', {}, [t('creditoTraducao'), el('a', { href: 'https://ai.meta.com/research/no-language-left-behind/', target: '_blank', rel: 'noopener', text: 'NLLB-200 (Meta)' }),
-      ', CC BY-NC 4.0' + (estado.l === 'pt' ? ', e Argos Translate.' : ', and Argos Translate.')]));
+      ', CC BY-NC 4.0' + t('creditoArgos')]));
   }
   function mudarCor(m) { estado.cor = m; gravarRota(); renderLentes(); renderLegenda(); renderTemas(); renderPainel(); restyle(); }
   /* Lentes (Cor por): no alto do mapa, à direita; no celular, uma lista compacta */
@@ -1677,7 +1761,7 @@
     sa.textContent = ''; sa.setAttribute('aria-label', t('filtroArea')); sa.parentNode.title = t('filtroArea');
     sa.parentNode.hidden = !D.areas.length;
     sa.appendChild(el('option', { value: '', text: t('escolhaArea') }));
-    var nomeConf = function (x) { return estado.l === 'pt' ? x.nome_pt : x.nome_en; };
+    var nomeConf = function (x) { return L(x, 'nome'); };
     [['guerra', t('grupoGuerras')], ['conflito', t('grupoConflitos')], ['tensao', t('grupoTensoes')]].forEach(function (g) {
       var cs = (D.conf && D.conf.conflitos || []).filter(function (x) { return x.tipo === g[0]; })
         .sort(function (a, b) { return (b.mortos_2026 || 0) - (a.mortos_2026 || 0) || nomeConf(a).localeCompare(nomeConf(b), estado.l); });
@@ -1720,7 +1804,8 @@
     document.querySelectorAll('#modo button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.m === estado.modo ? 'true' : 'false'); });
   }
   function traduzirInterface() {
-    document.documentElement.lang = estado.l === 'pt' ? 'pt-BR' : 'en';
+    document.documentElement.lang = { en: 'en', pt: 'pt-BR', es: 'es' }[estado.l];
+    var si = document.getElementById('idioma-select'); if (si) si.value = estado.l;
     document.querySelectorAll('[data-i18n]').forEach(function (e) { e.textContent = t(e.dataset.i18n); });
     var alca = document.getElementById('alca'); alca.setAttribute('aria-label', t('fecharNoticias')); alca.dataset.rotulo = t('fecharNoticias');
     atualizarBotaoTema();
@@ -1758,6 +1843,8 @@
     document.getElementById('idioma').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return; estado.l = b.dataset.l; gravarRota(); renderTudo();
     });
+    var idiomaSel = document.getElementById('idioma-select'); // celular: EN, PT e ES num menu compacto (mudança 59)
+    if (idiomaSel) idiomaSel.addEventListener('change', function () { estado.l = idiomaSel.value; gravarRota(); renderTudo(); });
     document.getElementById('periodo').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return; estado.h = +b.dataset.h; gravarRota(); atualizarBotoes(); renderTemas(); renderPainel(); restyle();
     });

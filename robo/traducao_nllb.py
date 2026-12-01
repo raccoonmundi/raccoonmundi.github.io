@@ -32,6 +32,7 @@ NLLB = {"en": "eng_Latn", "pt": "por_Latn", "es": "spa_Latn", "ru": "rus_Cyrl", 
 
 RE_PARTES = re.compile(r"(\s+[|—–-]\s+|\s*:\s+)")
 PT_DIRETO = {"es", "fr", "it", "ro", "ca", "gl", "pt", "en"}  # de onde o português sai direto (e não pelo inglês)
+ES_DIRETO = {"pt", "fr", "it", "ro", "ca", "gl", "en"}  # de onde o espanhol sai direto (mudança 59); das outras, do inglês
 MIN_PALAVRAS_PARTE = 3
 ASPAS = "\"“”„«»"
 RE_SITE_ZH = re.compile(r"\s*[_\-－|｜]\s*(新华网|人民网|央视网|中国新闻网)[^\s]*$")

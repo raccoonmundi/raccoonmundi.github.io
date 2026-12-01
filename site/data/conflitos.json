@@ -17,6 +17,9 @@
     "RU": "fora"
    },
    "mortos_2026": 70675,
+   "nome_es": "Guerra Rusia–Ucrania",
+   "partes_es": "Rusia × Ucrania",
+   "situacao_es": "Combates activos; las conversaciones de noviembre solo llegaron a un acuerdo de principio sobre canje de prisioneros.",
    "nomes": [
     "Ukraine",
     "Ukrainian",
@@ -51,6 +54,9 @@
     "JO": "atingido"
    },
    "mortos_2026": 3859,
+   "nome_es": "Guerra de Irán",
+   "partes_es": "Irán × EE. UU. e Israel",
+   "situacao_es": "Empezó con ataques de EE. UU. e Israel contra Irán; Irán respondió en la región y bloqueó el estrecho de Ormuz. Los ataques en tierra y contra petroleros volvieron a mediados de noviembre. El 28/11 Irán dijo que Ormuz sigue cerrado y hubo un nuevo ataque con dron contra Kuwait; el 30/11 EE. UU. desaconsejó un nuevo ataque de Israel contra Irán.",
    "nomes": [
     "Iran",
     "Iranian",
@@ -74,6 +80,11 @@
     "SA": "fora"
    },
    "mortos_2026": 6504,
+   "nome_es": "Guerra en Yemen",
+   "partes_es": "Hutíes × gobierno de Yemen y Arabia Saudita",
+   "situacao_es": "La lucha volvió en julio de 2026; los hutíes tomaron la costa del mar Rojo y atacan Arabia Saudita casi a diario.",
+   "desde_en": "2014 (resumed Jul 2026)",
+   "desde_es": "2014 (retomada en jul/2026)",
    "nomes": [
     "Yemen",
     "Yemeni",
@@ -98,6 +109,9 @@
     "SD": "guerra"
    },
    "mortos_2026": 3977,
+   "nome_es": "Guerra civil en Sudán",
+   "partes_es": "Ejército × RSF",
+   "situacao_es": "El ejército recuperó terreno en Kordofán; una misión de la ONU calificó de genocidio las atrocidades de las RSF en El Fasher.",
    "nomes": [
     "Sudan",
     "Sudanese",
@@ -122,6 +136,9 @@
     "SO": "guerra"
    },
    "mortos_2026": 3069,
+   "nome_es": "Somalia × al Shabab",
+   "partes_es": "Gobierno × al Shabab",
+   "situacao_es": "Insurgencia activa, en medio de una crisis política.",
    "nomes": [
     "Somalia",
     "Somali",
@@ -144,6 +161,9 @@
     "PK": "guerra"
    },
    "mortos_2026": 2357,
+   "nome_es": "Pakistán × talibanes paquistaníes",
+   "partes_es": "Gobierno × TTP",
+   "situacao_es": "Insurgencia en Khyber Pakhtunkhwa.",
    "nomes": [
     "TTP",
     "Pakistani Taliban",
@@ -164,6 +184,9 @@
     "PK": "guerra"
    },
    "mortos_2026": 1572,
+   "nome_es": "Pakistán × separatistas baluchis",
+   "partes_es": "Gobierno × separatistas baluchis",
+   "situacao_es": "La violencia en Baluchistán subió mucho en 2026.",
    "nomes": [
     "Balochistan",
     "Baloch"
@@ -183,6 +206,9 @@
     "ET": "guerra"
    },
    "mortos_2026": 2116,
+   "nome_es": "Etiopía × milicias Fano",
+   "partes_es": "Gobierno × Fano (Amhara)",
+   "situacao_es": "Combates activos en Amhara.",
    "nomes": [
     "Fano",
     "Amhara"
@@ -202,6 +228,11 @@
     "ET": "guerra"
    },
    "mortos_2026": 1040,
+   "nome_es": "Guerra en Tigray",
+   "partes_es": "Gobierno × TPLF y aliados",
+   "situacao_es": "Retomada en agosto de 2026; el gobierno tomó Mekelle en octubre.",
+   "desde_en": "2020 (resumed Aug 2026)",
+   "desde_es": "2020 (retomada en ago/2026)",
    "nomes": [
     "Tigray",
     "TPLF",
@@ -222,6 +253,9 @@
     "NG": "guerra"
    },
    "mortos_2026": 2033,
+   "nome_es": "Nigeria × Estado Islámico",
+   "partes_es": "Gobierno × Boko Haram e ISWAP",
+   "situacao_es": "Combates en el noreste.",
    "nomes": [
     "Boko Haram",
     "ISWAP",
@@ -242,6 +276,9 @@
     "NG": "guerra"
    },
    "mortos_2026": 1909,
+   "nome_es": "Nigeria: grupos armados en el noroeste",
+   "partes_es": "Gobierno × grupos armados",
+   "situacao_es": "Secuestros masivos y ataques a aldeas.",
    "nomes": [
     "Zamfara",
     "Katsina",
@@ -263,6 +300,9 @@
     "BF": "guerra"
    },
    "mortos_2026": 1810,
+   "nome_es": "Burkina Faso × JNIM",
+   "partes_es": "Gobierno × JNIM y Estado Islámico",
+   "situacao_es": "El país más golpeado del Sahel.",
    "nomes": [
     "Burkina Faso",
     "Burkinabe"
@@ -282,6 +322,9 @@
     "ML": "guerra"
    },
    "mortos_2026": 1007,
+   "nome_es": "Malí × JNIM",
+   "partes_es": "Gobierno × JNIM y Frente de Liberación del Azawad",
+   "situacao_es": "El JNIM declaró un bloqueo a Bamako en abril.",
    "nomes": [
     "Mali",
     "Malian",
@@ -302,6 +345,9 @@
    "paises": {
     "CD": "guerra"
    },
+   "nome_es": "Guerra en el este del Congo",
+   "partes_es": "Ejército y milicias × M23/AFC (apoyado por Ruanda)",
+   "situacao_es": "Los combates siguen en Kivu pese a los acuerdos de Doha y Washington.",
    "nomes": [
     "M23",
     "Goma",
@@ -322,6 +368,9 @@
    "paises": {
     "MM": "guerra"
    },
+   "nome_es": "Guerra civil en Myanmar",
+   "partes_es": "Junta militar × resistencia y grupos étnicos armados",
+   "situacao_es": "Guerra civil en todo el país desde el golpe.",
    "nomes": [
     "Myanmar",
     "Burma",
@@ -343,6 +392,11 @@
     "IL": "fora"
    },
    "mortos_2026": 4597,
+   "nome_es": "Israel × Hezbolá (Líbano)",
+   "partes_es": "Israel × Hezbolá",
+   "situacao_es": "Fue guerra este año; tregua en el papel desde abril, con ataques israelíes continuos.",
+   "desde_en": "2023 (resumed Mar 2026)",
+   "desde_es": "2023 (retomada en mar/2026)",
    "nomes": [
     "Hezbollah",
     "Lebanon",
@@ -365,6 +419,9 @@
     "IL": "fora"
    },
    "mortos_2026": 1302,
+   "nome_es": "Israel × Hamás (Gaza)",
+   "partes_es": "Israel × Hamás y grupos aliados",
+   "situacao_es": "Alto el fuego en el papel desde oct/2025. El 18/11 empezó la primera gran ofensiva terrestre israelí en el centro de Gaza desde la tregua; el 30/11 la Junta de Paz advirtió en la ONU que el alto el fuego no durará mucho más sin un cambio real.",
    "nomes": [
     "Gaza",
     "Hamas",
@@ -386,6 +443,9 @@
    "paises": {
     "SY": "conflito"
    },
+   "nome_es": "Conflictos en Siria",
+   "partes_es": "Gobierno de transición × Estado Islámico, grupos locales; posiciones israelíes",
+   "situacao_es": "Varios conflictos menores después de Asad.",
    "nomes": [
     "Syria",
     "Syrian",
@@ -407,6 +467,9 @@
    "paises": {
     "IQ": "conflito"
    },
+   "nome_es": "Irak",
+   "partes_es": "Fuerzas iraquíes × fuerzas de EE. UU. e Israel (registro preliminar)",
+   "situacao_es": "Conflicto nuevo ligado a la guerra de Irán.",
    "nomes": [
     "Iraq",
     "Iraqi",
@@ -427,6 +490,9 @@
     "AF": "conflito",
     "PK": "guerra"
    },
+   "nome_es": "Pakistán × Afganistán",
+   "partes_es": "Pakistán × gobierno talibán",
+   "situacao_es": "Intercambio de ataques en la frontera desde febrero.",
    "nomes": [
     "Afghanistan",
     "Afghan",
@@ -447,6 +513,9 @@
    "paises": {
     "AF": "conflito"
    },
+   "nome_es": "Afganistán interno",
+   "partes_es": "Talibanes × Estado Islámico-K y Frente de Resistencia",
+   "situacao_es": "Insurgencias de menor escala.",
    "nomes": [
     "ISIS-K",
     "ISKP",
@@ -466,6 +535,9 @@
    "paises": {
     "IN": "conflito"
    },
+   "nome_es": "India: maoístas y Cachemira",
+   "partes_es": "Fuerzas indias × insurgentes maoístas; tensión con Pakistán en Cachemira",
+   "situacao_es": "Insurgencia en el centro y el este; Cachemira en alerta.",
    "nomes": [
     "Maoist",
     "Maoists",
@@ -486,6 +558,9 @@
    "paises": {
     "SS": "conflito"
    },
+   "nome_es": "Sudán del Sur",
+   "partes_es": "Gobierno × SPLA-IO",
+   "situacao_es": "Combate armado por debajo del nivel de guerra.",
    "nomes": [
     "South Sudan"
    ]
@@ -503,6 +578,9 @@
    "paises": {
     "CF": "conflito"
    },
+   "nome_es": "República Centroafricana",
+   "partes_es": "Gobierno y fuerzas rusas × rebeldes",
+   "situacao_es": "Combate armado por debajo del nivel de guerra.",
    "nomes": [
     "Central African Republic"
    ]
@@ -520,6 +598,9 @@
    "paises": {
     "NE": "conflito"
    },
+   "nome_es": "Níger",
+   "partes_es": "Ejército × Estado Islámico Sahel, JNIM y Boko Haram",
+   "situacao_es": "Combate armado por debajo del nivel de guerra.",
    "nomes": [
     "Niger",
     "Nigerien",
@@ -539,6 +620,9 @@
    "paises": {
     "CM": "conflito"
    },
+   "nome_es": "Camerún (regiones anglófonas)",
+   "partes_es": "Ejército × separatistas anglófonos",
+   "situacao_es": "Combate armado por debajo del nivel de guerra.",
    "nomes": [
     "Cameroon",
     "Ambazonia"
@@ -557,6 +641,9 @@
    "paises": {
     "MZ": "conflito"
    },
+   "nome_es": "Mozambique (Cabo Delgado)",
+   "partes_es": "Fuerzas de Mozambique y Ruanda × Estado Islámico",
+   "situacao_es": "Combate armado por debajo del nivel de guerra.",
    "nomes": [
     "Mozambique",
     "Cabo Delgado"
@@ -575,6 +662,9 @@
    "paises": {
     "TH": "conflito"
    },
+   "nome_es": "Tailandia (sur)",
+   "partes_es": "Fuerzas tailandesas × insurgentes malayo-musulmanes",
+   "situacao_es": "Combate armado por debajo del nivel de guerra.",
    "nomes": [
     "Pattani",
     "Narathiwat"
@@ -593,6 +683,9 @@
    "paises": {
     "PH": "conflito"
    },
+   "nome_es": "Filipinas",
+   "partes_es": "Fuerzas Armadas × Nuevo Ejército del Pueblo y grupos islamistas",
+   "situacao_es": "Combate armado por debajo del nivel de guerra.",
    "nomes": [
     "Philippines",
     "Mindanao",
@@ -612,6 +705,9 @@
    "paises": {
     "ID": "conflito"
    },
+   "nome_es": "Indonesia (Papúa)",
+   "partes_es": "Fuerzas indonesias × Ejército de Liberación de Papúa Occidental",
+   "situacao_es": "Combate armado por debajo del nivel de guerra.",
    "nomes": [
     "Papua"
    ]
@@ -629,6 +725,9 @@
    "paises": {
     "MX": "conflito"
    },
+   "nome_es": "México: cárteles",
+   "partes_es": "Cárteles entre sí y contra las fuerzas de seguridad",
+   "situacao_es": "Combate armado por debajo del nivel de guerra.",
    "nomes": [
     "cartel",
     "cartels",
@@ -651,6 +750,9 @@
    "paises": {
     "HT": "conflito"
    },
+   "nome_es": "Haití: pandillas",
+   "partes_es": "Policía y misión internacional × coalición de pandillas Viv Ansanm",
+   "situacao_es": "Combate armado por debajo del nivel de guerra.",
    "nomes": [
     "Haiti",
     "Haitian",
@@ -670,6 +772,9 @@
    "paises": {
     "CO": "conflito"
    },
+   "nome_es": "Colombia",
+   "partes_es": "Fuerzas Armadas × ELN, disidencias de las FARC y Clan del Golfo",
+   "situacao_es": "Combate armado por debajo del nivel de guerra.",
    "nomes": [
     "ELN",
     "FARC",
@@ -691,6 +796,9 @@
    "paises": {
     "EC": "conflito"
    },
+   "nome_es": "Ecuador",
+   "partes_es": "Fuerzas Armadas × crimen organizado",
+   "situacao_es": "Combate armado por debajo del nivel de guerra.",
    "nomes": [
     "Ecuador",
     "Ecuadorian"
@@ -710,6 +818,9 @@
     "BJ": "conflito",
     "TG": "conflito"
    },
+   "nome_es": "Benín y Togo (norte)",
+   "partes_es": "Ejércitos × JNIM",
+   "situacao_es": "El conflicto del Sahel llegando a la costa.",
    "nomes": [
     "Benin",
     "Togo"
@@ -729,6 +840,11 @@
     "ER": "conflito",
     "ET": "conflito"
    },
+   "nome_es": "Etiopía × Eritrea",
+   "partes_es": "Etiopía × Eritrea",
+   "situacao_es": "Relaciones rotas en oct/2026. El 12/11 la ACLED registró drones etíopes cerca de Badme y artillería eritrea contra posiciones etíopes; tropas de ambos lados se concentran en la frontera. Eritrea lo niega.",
+   "desde_en": "2025 (border fighting since Nov 2026)",
+   "desde_es": "2025 (combates en la frontera desde nov/2026)",
    "nomes": [
     "Eritrea",
     "Eritrean"
@@ -748,6 +864,9 @@
     "CN": "tensao",
     "TW": "tensao"
    },
+   "nome_es": "China × Taiwán",
+   "partes_es": "China × Taiwán",
+   "situacao_es": "Presión militar sin combate.",
    "nomes": [
     "Taiwan",
     "Taiwanese",
@@ -770,6 +889,9 @@
     "LV": "tensao",
     "EE": "tensao"
    },
+   "nome_es": "Rusia × OTAN (flanco oriental)",
+   "partes_es": "Rusia × Polonia y los países bálticos",
+   "situacao_es": "Amenazas e incidentes, sin combate.",
    "nomes": [
     "NATO",
     "Baltic",
@@ -793,6 +915,9 @@
    "paises": {
     "VE": "tensao"
    },
+   "nome_es": "EE. UU. × Venezuela",
+   "partes_es": "EE. UU. × Venezuela",
+   "situacao_es": "Operación estadounidense en enero, terminada al día siguiente.",
    "nomes": [
     "Venezuela",
     "Venezuelan",
@@ -812,6 +937,9 @@
    "paises": {
     "KH": "tensao"
    },
+   "nome_es": "Tailandia × Camboya",
+   "partes_es": "Tailandia × Camboya",
+   "situacao_es": "Los combates en la frontera terminaron con un alto el fuego.",
    "nomes": [
     "Cambodia",
     "Cambodian"

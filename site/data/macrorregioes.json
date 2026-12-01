@@ -3,6 +3,7 @@
   "id": "america-do-norte",
   "nome_pt": "América do Norte",
   "nome_en": "North America",
+  "nome_es": "América del Norte",
   "paises": [
    "BM",
    "CA",
@@ -16,6 +17,7 @@
   "id": "america-central-caribe",
   "nome_pt": "América Central e Caribe",
   "nome_en": "Central America & Caribbean",
+  "nome_es": "América Central y el Caribe",
   "paises": [
    "AG",
    "AI",
@@ -55,6 +57,7 @@
   "id": "america-do-sul",
   "nome_pt": "América do Sul",
   "nome_en": "South America",
+  "nome_es": "América del Sur",
   "paises": [
    "AR",
    "BO",
@@ -76,6 +79,7 @@
   "id": "europa-ocidental",
   "nome_pt": "Europa Ocidental",
   "nome_en": "Western Europe",
+  "nome_es": "Europa Occidental",
   "paises": [
    "AD",
    "AT",
@@ -111,6 +115,7 @@
   "id": "europa-central-balcas",
   "nome_pt": "Europa Central e Bálcãs",
   "nome_en": "Central Europe & Balkans",
+  "nome_es": "Europa Central y los Balcanes",
   "paises": [
    "AL",
    "BA",
@@ -135,6 +140,7 @@
   "id": "europa-oriental",
   "nome_pt": "Europa Oriental",
   "nome_en": "Eastern Europe",
+  "nome_es": "Europa del Este",
   "paises": [
    "BY",
    "EE",
@@ -148,6 +154,7 @@
   "id": "russia",
   "nome_pt": "Rússia",
   "nome_en": "Russia",
+  "nome_es": "Rusia",
   "paises": [
    "RU"
   ]
@@ -156,6 +163,7 @@
   "id": "caucaso-asia-central",
   "nome_pt": "Cáucaso e Ásia Central",
   "nome_en": "Caucasus & Central Asia",
+  "nome_es": "Cáucaso y Asia Central",
   "paises": [
    "AM",
    "AZ",
@@ -171,6 +179,7 @@
   "id": "oriente-medio",
   "nome_pt": "Oriente Médio",
   "nome_en": "Middle East",
+  "nome_es": "Oriente Medio",
   "paises": [
    "AE",
    "BH",
@@ -193,6 +202,7 @@
   "id": "norte-da-africa",
   "nome_pt": "Norte da África",
   "nome_en": "North Africa",
+  "nome_es": "Norte de África",
   "paises": [
    "DZ",
    "EG",
@@ -206,6 +216,7 @@
   "id": "sahel-africa-ocidental",
   "nome_pt": "Sahel e África Ocidental",
   "nome_en": "Sahel & West Africa",
+  "nome_es": "Sahel y África Occidental",
   "paises": [
    "BF",
    "BJ",
@@ -231,6 +242,7 @@
   "id": "chifre-africa-oriental",
   "nome_pt": "Chifre da África e África Oriental",
   "nome_en": "Horn & East Africa",
+  "nome_es": "Cuerno de África y África Oriental",
   "paises": [
    "BI",
    "DJ",
@@ -250,6 +262,7 @@
   "id": "africa-central-austral",
   "nome_pt": "África Central e Austral",
   "nome_en": "Central & Southern Africa",
+  "nome_es": "África Central y Austral",
   "paises": [
    "AO",
    "BW",
@@ -278,6 +291,7 @@
   "id": "sul-da-asia",
   "nome_pt": "Sul da Ásia",
   "nome_en": "South Asia",
+  "nome_es": "Asia del Sur",
   "paises": [
    "AF",
    "BD",
@@ -294,6 +308,7 @@
   "id": "leste-asiatico",
   "nome_pt": "Leste Asiático",
   "nome_en": "East Asia",
+  "nome_es": "Asia Oriental",
   "paises": [
    "CN",
    "HK",
@@ -309,6 +324,7 @@
   "id": "sudeste-asiatico",
   "nome_pt": "Sudeste Asiático",
   "nome_en": "Southeast Asia",
+  "nome_es": "Sudeste Asiático",
   "paises": [
    "BN",
    "ID",
@@ -327,6 +343,7 @@
   "id": "oceania",
   "nome_pt": "Oceania",
   "nome_en": "Oceania",
+  "nome_es": "Oceanía",
   "paises": [
    "AS",
    "AU",

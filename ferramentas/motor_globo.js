@@ -59,10 +59,10 @@
     var agora = agoraReal();
     mapa.getSource('noite').setData(areaNoite(posicaoSol(agora)));
     if (!relogio) { relogio = el('div', { class: 'relogio-mapa' }); document.getElementById('mapa').appendChild(relogio); }
-    var h = new Intl.DateTimeFormat(estado.l === 'pt' ? 'pt-BR' : 'en-GB', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }).format(agora);
+    var h = new Intl.DateTimeFormat(estado.l === 'en' ? 'en-GB' : LOCALE[estado.l], { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }).format(agora);
     relogio.textContent = ''; // duas partes: no celular ficam uma embaixo da outra, ao lado do botão Notícias
-    relogio.appendChild(el('span', { text: estado.l === 'pt' ? 'Dia e noite agora' : 'Day and night now' }));
-    relogio.appendChild(el('span', { class: 'hora', text: estado.l === 'pt' ? h + ' em Brasília' : h + ' Brasília time' }));
+    relogio.appendChild(el('span', { text: t('relogioDia') }));
+    relogio.appendChild(el('span', { class: 'hora', text: t('relogioHora')(h) }));
     if (typeof agendarMonumentos === 'function') agendarMonumentos(); // a luz dos monumentos segue o horário
   }
   function base() { return location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, ''); }
@@ -469,7 +469,7 @@
     return fs.length ? MON_POR_ID[fs[0].properties.m] || null : null;
   }
   function textoMonumento(m) {
-    return el('div', {}, [el('strong', { text: estado.l === 'pt' ? m.nome_pt : m.nome_en }), el('br'), estado.l === 'pt' ? m.lugar_pt : m.lugar_en]);
+    return el('div', {}, [el('strong', { text: L(m, 'nome') }), el('br'), L(m, 'lugar')]);
   }
 
   /* câmera */

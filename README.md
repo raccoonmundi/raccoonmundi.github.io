@@ -63,6 +63,13 @@ Montado no navegador, sem o Claude, a partir das notícias de nível 1 e 2 do pe
 - **Países:** as 5 histórias mais repercutidas no mundo, com ao menos uma matéria de nível 1.
 - **Conflitos:** as 5 mais repercutidas sobre as guerras e os conflitos armados de `site/data/conflitos.json` (sem as tensões), no máximo 2 por conflito, com o nome do conflito em cada uma. A matéria é do conflito quando o título cita um nome próprio dele (lista `nomes`: Houthi, RSF, M23, Hamas…) ou o país dele junto com uma palavra de guerra (ataque, míssil, drone, tropas, cessar-fogo…). A manchete exibida é a matéria que fala do conflito, e o painel da história leva ao painel do conflito.
 
+## Idiomas do site (mudança 59)
+
+Inglês (padrão), português e espanhol: botões EN | PT | ES no computador e um menu compacto no celular; link com `&l=pt` ou `&l=es`.
+Os textos da interface ficam em `site/app.js` (objeto `T`, chaves iguais nos três idiomas). Os dados trazem campos `_pt`, `_en` e `_es`
+(países e regiões em `ferramentas/preparar_geo.py`, a partir do Natural Earth; conflitos em `ferramentas/gerar_conflitos.py`;
+monumentos em `ferramentas/gerar_monumentos.py`; áreas em disputa direto em `site/data/areas.json`). A função `L(objeto, campo)` escolhe o idioma, com o inglês de reserva.
+
 ## Globo
 
 Desde a mudança 53, o globo é o único mapa: `site/index.html` mostra o mundo num globo (MapLibre GL JS 6, em `site/vendor/maplibre/`, com as fontes dos nomes em `site/fonts/`). O mapa plano (Leaflet) saiu, e `site/globo.html` só leva para a página principal, mantendo o link (`#p=BR&l=pt` etc.).
@@ -78,6 +85,7 @@ Desde 01/12/2026 (mudança 48), o tradutor principal é o **NLLB-200 distilled 1
 
 - **Inglês:** direto do título original.
 - **Português:** direto do original para línguas próximas (espanhol, francês, italiano, romeno, catalão, galego) e, das outras, a partir do inglês do NLLB (o direto inverteu o sentido no hebraico). Ajustado para o português do Brasil (Irão → Irã, Médio Oriente → Oriente Médio, "está a praticar" → "está praticando"…).
+- **Espanhol (mudança 59):** direto do original para português, francês, italiano, romeno, catalão, galego e inglês; das outras línguas, a partir do inglês. Etapa à parte, só pelo NLLB: o que não sair fica para a próxima rodada, e o site mostra o inglês enquanto isso. Títulos em espanhol ficam como estão.
 - **Título dividido** em ":" ou travessão só quando as duas partes têm 3+ palavras (parte curta sozinha vira lixo).
 - **Reserva:** o Argos Translate traduz o que o NLLB não traduziu e o chinês (o NLLB inventa nomes em chinês).
 - **China (mudança 49):** as notícias em chinês ficam de fora; entram as edições em inglês, espanhol, russo etc. dos próprios veículos chineses (Xinhua, China Daily, Global Times, CGTN…). Regra em `robo/config.json`, `idiomas_fora_por_pais`.

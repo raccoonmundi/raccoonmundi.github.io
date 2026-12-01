@@ -504,9 +504,67 @@ def estados():
     return M
 
 
+# Espanhol (mudança 59): nome e lugar de cada monumento.
+ES = {
+    "cristo-redentor": ("Cristo Redentor", "Río de Janeiro, Brasil"), "masp": ("MASP (Museo de Arte de São Paulo)", "São Paulo, Brasil"),
+    "torre-eiffel": ("Torre Eiffel", "París, Francia"), "piramides-gize": ("Pirámides de Guiza", "Guiza, Egipto"),
+    "estatua-liberdade": ("Estatua de la Libertad", "Nueva York, Estados Unidos"), "big-ben": ("Big Ben y el Parlamento", "Londres, Reino Unido"),
+    "kremlin": ("Kremlin y Catedral de San Basilio", "Moscú, Rusia"), "taj-mahal": ("Taj Mahal", "Agra, India"),
+    "cn-tower": ("Torre CN", "Toronto, Canadá"), "chichen-itza": ("Chichén Itzá (El Castillo)", "Yucatán, México"),
+    "obelisco-buenos-aires": ("Obelisco", "Buenos Aires, Argentina"), "moais": ("Moáis (Ahu Tongariki)", "Isla de Pascua, Chile"),
+    "machu-picchu": ("Machu Picchu", "Cusco, Perú"), "capitolio-havana": ("Capitolio", "La Habana, Cuba"),
+    "mitad-del-mundo": ("Monumento a la Mitad del Mundo", "Quito, Ecuador"), "tikal": ("Tikal (Templo I)", "Petén, Guatemala"),
+    "coliseu": ("Coliseo", "Roma, Italia"), "sagrada-familia": ("Sagrada Familia", "Barcelona, España"),
+    "portao-brandemburgo": ("Puerta de Brandeburgo", "Berlín, Alemania"), "torre-de-belem": ("Torre de Belém", "Lisboa, Portugal"),
+    "partenon": ("Partenón (Acrópolis)", "Atenas, Grecia"), "moinho-kinderdijk": ("Molinos de Kinderdijk", "Kinderdijk, Países Bajos"),
+    "atomium": ("Atomium", "Bruselas, Bélgica"), "matterhorn": ("Cervino (Matterhorn)", "Zermatt, Suiza"),
+    "palacio-cultura-varsovia": ("Palacio de la Cultura y la Ciencia", "Varsovia, Polonia"), "parlamento-budapeste": ("Parlamento", "Budapest, Hungría"),
+    "pequena-sereia": ("La Sirenita", "Copenhague, Dinamarca"), "mae-patria-kiev": ("Monumento a la Madre Patria", "Kiev, Ucrania"),
+    "hagia-sophia": ("Santa Sofía", "Estambul, Turquía"), "hallgrimskirkja": ("Hallgrímskirkja", "Reikiavik, Islandia"),
+    "ponte-carlos": ("Puente de Carlos", "Praga, Chequia"), "castelo-de-bran": ("Castillo de Bran", "Bran, Rumania"),
+    "kingdom-centre": ("Kingdom Centre", "Riad, Arabia Saudita"), "burj-khalifa": ("Burj Khalifa", "Dubái, Emiratos Árabes Unidos"),
+    "petra": ("Petra (Al-Khazneh)", "Petra, Jordania"), "torre-azadi": ("Torre Azadi", "Teherán, Irán"),
+    "zigurate-de-ur": ("Zigurat de Ur", "Nasiriya, Irak"), "mesquita-hassan-ii": ("Mezquita de Hasán II", "Casablanca, Marruecos"),
+    "maqam-echahid": ("Maqam Echahid (Monumento a los Mártires)", "Argel, Argelia"), "lalibela": ("Iglesias de Lalibela (Bete Giyorgis)", "Lalibela, Etiopía"),
+    "kilimanjaro": ("Kilimanjaro", "Tanzania"), "montanha-da-mesa": ("Montaña de la Mesa", "Ciudad del Cabo, Sudáfrica"),
+    "zuma-rock": ("Roca Zuma", "Estado de Níger, Nigeria"), "mesquita-djenne": ("Gran Mezquita de Djenné", "Djenné, Malí"),
+    "renascimento-africano": ("Monumento al Renacimiento Africano", "Dakar, Senegal"), "avenida-dos-baobas": ("Avenida de los Baobabs", "Morondava, Madagascar"),
+    "grande-muralha": ("Gran Muralla", "Mutianyu, China"), "monte-fuji": ("Monte Fuji", "Honshu, Japón"),
+    "n-seoul-tower": ("Torre N de Seúl", "Seúl, Corea del Sur"), "mesquita-faisal": ("Mezquita Faisal", "Islamabad, Pakistán"),
+    "parlamento-bangladesh": ("Parlamento (Jatiya Sangsad Bhaban)", "Daca, Bangladés"), "everest": ("Monte Everest", "Himalaya, Nepal"),
+    "sigiriya": ("Sigiriya", "Matale, Sri Lanka"), "shwedagon": ("Pagoda de Shwedagon", "Rangún, Myanmar"),
+    "wat-arun": ("Wat Arun", "Bangkok, Tailandia"), "angkor-wat": ("Angkor Wat", "Siem Reap, Camboya"),
+    "torres-petronas": ("Torres Petronas", "Kuala Lumpur, Malasia"), "marina-bay-sands": ("Marina Bay Sands", "Singapur"),
+    "borobudur": ("Borobudur", "Java Central, Indonesia"), "bayterek": ("Torre Bayterek", "Astaná, Kazajistán"),
+    "registan": ("Registán", "Samarcanda, Uzbekistán"), "estatua-gengis-khan": ("Estatua ecuestre de Gengis Kan", "Tsonjin Boldog, Mongolia"),
+    "taipei-101": ("Taipei 101", "Taipéi, Taiwán"), "flame-towers": ("Flame Towers", "Bakú, Azerbaiyán"),
+    "pha-that-luang": ("Pha That Luang", "Vientián, Laos"), "hotel-ryugyong": ("Hotel Ryugyong", "Pionyang, Corea del Norte"),
+    "opera-de-sydney": ("Ópera de Sídney", "Sídney, Australia"), "sky-tower": ("Sky Tower", "Auckland, Nueva Zelanda"),
+    "teatro-amazonas": ("Teatro Amazonas", "Manaos, Brasil"), "ver-o-peso": ("Mercado Ver-o-Peso", "Belém, Brasil"),
+    "elevador-lacerda": ("Elevador Lacerda", "Salvador, Brasil"), "congresso-nacional": ("Congreso Nacional", "Brasilia, Brasil"),
+    "jardim-botanico-curitiba": ("Jardín Botánico", "Curitiba, Brasil"), "ponte-hercilio-luz": ("Puente Hercílio Luz", "Florianópolis, Brasil"),
+    "forte-dos-reis-magos": ("Fuerte de los Reyes Magos", "Natal, Brasil"), "catedral-fortaleza": ("Catedral Metropolitana", "Fortaleza, Brasil"),
+    "palacio-dos-leoes": ("Palacio de los Leones", "São Luís, Brasil"), "igreja-sao-francisco-ouro-preto": ("Iglesia de San Francisco de Asís", "Ouro Preto, Brasil"),
+    "tres-caixas-dagua": ("Tres Caixas d'Água", "Porto Velho, Brasil"), "monumento-aos-pioneiros": ("Monumento a los Pioneros", "Boa Vista, Brasil"),
+    "convento-da-penha": ("Convento da Penha", "Vila Velha, Brasil"), "farol-cabo-branco": ("Faro del Cabo Branco", "João Pessoa, Brasil"),
+    "fortaleza-sao-jose-macapa": ("Fortaleza de São José de Macapá", "Macapá, Brasil"), "usina-do-gasometro": ("Usina do Gasômetro", "Porto Alegre, Brasil"),
+}
+
+
+def com_espanhol(m):
+    """Põe nome_es e lugar_es logo depois do inglês (a ordem dos campos não muda o resto do arquivo)."""
+    assert m["id"] in ES, "falta o espanhol de " + m["id"]
+    d = {}
+    for k, v in m.items():
+        d[k] = v
+        if k in ("nome_en", "lugar_en"):
+            d[k[:-3] + "_es"] = ES[m["id"]][0 if k == "nome_en" else 1]
+    return d
+
+
 def main():
     caminho = os.path.join(RAIZ, "site", "data", "monumentos.json")
-    lista = [dict(m) for m in ORIGINAIS] + paises() + estados()
+    lista = [com_espanhol(dict(m)) for m in [dict(m) for m in ORIGINAIS] + paises() + estados()]
     ids = [m["id"] for m in lista]
     assert len(ids) == len(set(ids)), "id repetido"
     saida = {

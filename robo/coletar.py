@@ -509,28 +509,33 @@ def abrir_nllb(log):
 
 
 def traduzir(itens, anteriores, log):
-    """Título em inglês e em português. Ordem: tradução já feita (notícia anterior ou cache por título),
-    NLLB (principal), Argos (reserva e chinês). Toda tradução passa pela conferência traducao_ruim."""
+    """Título em inglês, português e espanhol. Ordem: tradução já feita (notícia anterior ou cache por título),
+    NLLB (principal), Argos (reserva e chinês; só inglês e português). Toda tradução passa pela conferência traducao_ruim.
+    O espanhol (mudança 59) vem numa etapa à parte, depois do inglês e do português, e nunca derruba a rodada."""
     for it in itens:
         if it.get("tv") != TRAD_VERSAO:  # tradução de uma versão antiga: refaz
-            it["titulo_en"] = it["titulo_pt"] = None
+            it["titulo_en"] = it["titulo_pt"] = it["titulo_es"] = None
     cache, hoje, do_cache = carregar_cache_trad(), agora().strftime("%Y-%m-%d"), 0
     for it in itens:  # reaproveita as traduções já feitas (da notícia ou do mesmo título visto antes)
         p = anteriores.get(it["id"])
         if p and p.get("tv") == TRAD_VERSAO:
             it["titulo_en"] = it.get("titulo_en") or p.get("titulo_en")
             it["titulo_pt"] = it.get("titulo_pt") or p.get("titulo_pt")
+            it["titulo_es"] = it.get("titulo_es") or p.get("titulo_es")
             it["motor"] = it.get("motor") or p.get("motor")
         c = cache.get(chave_trad(it))
-        if c and c.get("tv") == TRAD_VERSAO and not (it.get("titulo_en") and it.get("titulo_pt")):
+        if c and c.get("tv") == TRAD_VERSAO and not (it.get("titulo_en") and it.get("titulo_pt") and it.get("titulo_es")):
             it["titulo_en"] = it.get("titulo_en") or c.get("en")
             it["titulo_pt"] = it.get("titulo_pt") or c.get("pt")
+            it["titulo_es"] = it.get("titulo_es") or c.get("es")
             it["motor"] = it.get("motor") or c.get("m")
             do_cache += 1
         if it.get("lc") == "en":
             it["titulo_en"] = it["titulo_original"]
         if it.get("lc") == "pt":
             it["titulo_pt"] = it["titulo_original"]
+        if it.get("lc") == "es":
+            it["titulo_es"] = it["titulo_original"]
     refeitas = 0
     for it in itens:  # tradução reaproveitada que saiu quebrada: refaz
         lc = it.get("lc")
@@ -544,9 +549,21 @@ def traduzir(itens, anteriores, log):
             if traducao_ruim(base, it["titulo_pt"], "en"):
                 it["titulo_pt"] = None
                 refeitas += 1
+    try:  # o mesmo para o espanhol: direto das línguas próximas, das outras a partir do inglês
+        from traducao_nllb import ES_DIRETO
+        for it in itens:
+            lc = it.get("lc")
+            if lc in (None, "es") or not it.get("titulo_es"):
+                continue
+            base, de = (it["titulo_original"], lc) if lc in ES_DIRETO else (it.get("titulo_en"), "en")
+            if not base or traducao_ruim(base, it["titulo_es"], de):
+                it["titulo_es"] = None
+                refeitas += 1
+    except Exception as e:  # noqa: BLE001
+        log(f"  conferência do espanhol não rodou: {e}")
     if refeitas:
         log(f"  {refeitas} traduções quebradas de rodadas anteriores serão refeitas")
-    cont = {"nllb_en": 0, "nllb_pt": 0, "argos_en": 0, "argos_pt": 0, "cache": do_cache, "sem_modelo": {},
+    cont = {"nllb_en": 0, "nllb_pt": 0, "nllb_es": 0, "argos_en": 0, "argos_pt": 0, "cache": do_cache, "sem_modelo": {},
             "descartadas": 0, "refeitas": refeitas}
     for it in itens:
         it["tv"] = TRAD_VERSAO
@@ -673,6 +690,38 @@ def traduzir(itens, anteriores, log):
                         cont["argos_pt"] += 1
                         it["motor"] = it.get("motor") or "argos"
 
+    # 3. Espanhol (mudança 59), só pelo NLLB: das línguas próximas direto do original; das outras, do inglês já pronto.
+    #    O que não sair fica para a próxima rodada (o site mostra o inglês enquanto isso).
+    try:
+        pend_es = [it for it in itens if it.get("lc") and it["lc"] != "es" and not it.get("titulo_es")]
+        if pend_es:
+            nllb = nllb or abrir_nllb(log)
+        if pend_es and nllb:
+            from traducao_nllb import ES_DIRETO
+            grupos = {}
+            for it in pend_es:
+                lc = it["lc"]
+                if lc in ES_DIRETO and lc not in NLLB_FORA and nllb.sabe(lc):
+                    grupos.setdefault(lc, []).append((it, it["titulo_original"]))
+                elif it.get("titulo_en"):
+                    grupos.setdefault("en", []).append((it, it["titulo_en"]))
+            for de, pares in grupos.items():
+                try:
+                    saida = nllb.traduzir([t for _, t in pares], de, "es")
+                except Exception as e:  # noqa: BLE001
+                    log(f"  NLLB falhou em {de}->es ({e}): fica para a próxima rodada")
+                    continue
+                for (it, base), es in zip(pares, saida):
+                    if es and not traducao_ruim(base, es, de):
+                        it["titulo_es"] = es
+                        it["motor"] = it.get("motor") or "nllb"
+                        cont["nllb_es"] += 1
+                    elif es:
+                        cont["descartadas"] += 1
+                        log(f"  NLLB descartado ({de}->es): {base[:60]!r} -> {es[:50]!r}")
+    except Exception as e:  # noqa: BLE001
+        log(f"  espanhol não rodou nesta rodada: {e}")
+
     try:  # limpeza leve em todas as traduções, inclusive as reaproveitadas (notas musicais, português de Portugal)
         from traducao_nllb import limpar_traducao
         for it in itens:
@@ -680,11 +729,13 @@ def traduzir(itens, anteriores, log):
                 it["titulo_en"] = limpar_traducao(it["titulo_en"], "en")
             if it.get("lc") != "pt" and it.get("titulo_pt"):
                 it["titulo_pt"] = limpar_traducao(it["titulo_pt"], "pt")
+            if it.get("lc") != "es" and it.get("titulo_es"):
+                it["titulo_es"] = limpar_traducao(it["titulo_es"], "es")
     except Exception as e:  # noqa: BLE001
         log(f"  limpeza das traduções não rodou: {e}")
     for it in itens:  # guarda por título: a mesma manchete que sai e volta ao mapa não é traduzida de novo
-        if it.get("lc") and (it.get("titulo_en") or it.get("titulo_pt")):
-            cache[chave_trad(it)] = {"en": it.get("titulo_en"), "pt": it.get("titulo_pt"), "m": it.get("motor"),
+        if it.get("lc") and (it.get("titulo_en") or it.get("titulo_pt") or it.get("titulo_es")):
+            cache[chave_trad(it)] = {"en": it.get("titulo_en"), "pt": it.get("titulo_pt"), "es": it.get("titulo_es"), "m": it.get("motor"),
                                      "tv": TRAD_VERSAO, "u": hoje}
     try:
         gravar_cache_trad(cache)
@@ -852,7 +903,7 @@ def main():
                     continue
                 texto_nomes = titulo.lower() + " | " + nomes_do_registro(c)
                 candidatas[id_] = {
-                    "id": id_, "pais": iso, "titulo_original": titulo, "titulo_en": None, "titulo_pt": None,
+                    "id": id_, "pais": iso, "titulo_original": titulo, "titulo_en": None, "titulo_pt": None, "titulo_es": None,
                     "veiculo": dominio, "veiculo_nome": fonte[1] if fonte else None,
                     "idioma": nome_idioma, "lc": lc, "visto_em": quando, "url": url,
                     "midia_estatal": casa(estatal, dominio, host),

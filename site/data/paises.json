@@ -2,6 +2,7 @@
  "AD": {
   "nome_pt": "Andorra",
   "nome_en": "Andorra",
+  "nome_es": "Andorra",
   "fips": [
    "AN"
   ],
@@ -14,6 +15,7 @@
  "AE": {
   "nome_pt": "Emirados Árabes Unidos",
   "nome_en": "United Arab Emirates",
+  "nome_es": "Emiratos Árabes Unidos",
   "fips": [
    "AE"
   ],
@@ -26,6 +28,7 @@
  "AF": {
   "nome_pt": "Afeganistão",
   "nome_en": "Afghanistan",
+  "nome_es": "Afganistán",
   "fips": [
    "AF"
   ],
@@ -38,6 +41,7 @@
  "AG": {
   "nome_pt": "Antígua e Barbuda",
   "nome_en": "Antigua and Barbuda",
+  "nome_es": "Antigua y Barbuda",
   "fips": [
    "AC"
   ],
@@ -50,6 +54,7 @@
  "AI": {
   "nome_pt": "Anguilla",
   "nome_en": "Anguilla",
+  "nome_es": "Anguila",
   "fips": [
    "AV"
   ],
@@ -62,6 +67,7 @@
  "AL": {
   "nome_pt": "Albânia",
   "nome_en": "Albania",
+  "nome_es": "Albania",
   "fips": [
    "AL"
   ],
@@ -74,6 +80,7 @@
  "AM": {
   "nome_pt": "Armênia",
   "nome_en": "Armenia",
+  "nome_es": "Armenia",
   "fips": [
    "AM"
   ],
@@ -86,6 +93,7 @@
  "AO": {
   "nome_pt": "Angola",
   "nome_en": "Angola",
+  "nome_es": "Angola",
   "fips": [
    "AO"
   ],
@@ -98,6 +106,7 @@
  "AR": {
   "nome_pt": "Argentina",
   "nome_en": "Argentina",
+  "nome_es": "Argentina",
   "fips": [
    "AR"
   ],
@@ -110,6 +119,7 @@
  "AS": {
   "nome_pt": "Samoa Americana",
   "nome_en": "American Samoa",
+  "nome_es": "Samoa Estadounidense",
   "fips": [
    "AQ"
   ],
@@ -122,6 +132,7 @@
  "AT": {
   "nome_pt": "Áustria",
   "nome_en": "Austria",
+  "nome_es": "Austria",
   "fips": [
    "AU"
   ],
@@ -134,6 +145,7 @@
  "AU": {
   "nome_pt": "Austrália",
   "nome_en": "Australia",
+  "nome_es": "Australia",
   "fips": [
    "AS"
   ],
@@ -146,6 +158,7 @@
  "AW": {
   "nome_pt": "Aruba",
   "nome_en": "Aruba",
+  "nome_es": "Aruba",
   "fips": [
    "AA"
   ],
@@ -158,6 +171,7 @@
  "AX": {
   "nome_pt": "Åland",
   "nome_en": "Åland",
+  "nome_es": "Åland",
   "fips": [],
   "r": "europa-ocidental",
   "lx": 19.87,
@@ -168,6 +182,7 @@
  "AZ": {
   "nome_pt": "Azerbaijão",
   "nome_en": "Azerbaijan",
+  "nome_es": "Azerbaiyán",
   "fips": [
    "AJ"
   ],
@@ -180,6 +195,7 @@
  "BA": {
   "nome_pt": "Bósnia e Herzegovina",
   "nome_en": "Bosnia and Herzegovina",
+  "nome_es": "Bosnia y Herzegovina",
   "fips": [
    "BK"
   ],
@@ -192,6 +208,7 @@
  "BB": {
   "nome_pt": "Barbados",
   "nome_en": "Barbados",
+  "nome_es": "Barbados",
   "fips": [
    "BB"
   ],
@@ -204,6 +221,7 @@
  "BD": {
   "nome_pt": "Bangladesh",
   "nome_en": "Bangladesh",
+  "nome_es": "Bangladés",
   "fips": [
    "BG"
   ],
@@ -216,6 +234,7 @@
  "BE": {
   "nome_pt": "Bélgica",
   "nome_en": "Belgium",
+  "nome_es": "Bélgica",
   "fips": [
    "BE"
   ],
@@ -228,6 +247,7 @@
  "BF": {
   "nome_pt": "Burkina Faso",
   "nome_en": "Burkina Faso",
+  "nome_es": "Burkina Faso",
   "fips": [
    "UV"
   ],
@@ -240,6 +260,7 @@
  "BG": {
   "nome_pt": "Bulgária",
   "nome_en": "Bulgaria",
+  "nome_es": "Bulgaria",
   "fips": [
    "BU"
   ],
@@ -252,6 +273,7 @@
  "BH": {
   "nome_pt": "Bahrein",
   "nome_en": "Bahrain",
+  "nome_es": "Baréin",
   "fips": [
    "BA"
   ],
@@ -264,6 +286,7 @@
  "BI": {
   "nome_pt": "Burundi",
   "nome_en": "Burundi",
+  "nome_es": "Burundi",
   "fips": [
    "BY"
   ],
@@ -276,6 +299,7 @@
  "BJ": {
   "nome_pt": "Benin",
   "nome_en": "Benin",
+  "nome_es": "Benín",
   "fips": [
    "BN"
   ],
@@ -288,6 +312,7 @@
  "BL": {
   "nome_pt": "Coletividade de São Bartolomeu",
   "nome_en": "Saint Barthélemy",
+  "nome_es": "San Bartolomé",
   "fips": [
    "TB"
   ],
@@ -300,6 +325,7 @@
  "BM": {
   "nome_pt": "Bermudas",
   "nome_en": "Bermuda",
+  "nome_es": "Bermudas",
   "fips": [
    "BD"
   ],
@@ -312,6 +338,7 @@
  "BN": {
   "nome_pt": "Brunei",
   "nome_en": "Brunei",
+  "nome_es": "Brunéi",
   "fips": [
    "BX"
   ],
@@ -324,6 +351,7 @@
  "BO": {
   "nome_pt": "Bolívia",
   "nome_en": "Bolivia",
+  "nome_es": "Bolivia",
   "fips": [
    "BL"
   ],
@@ -336,6 +364,7 @@
  "BR": {
   "nome_pt": "Brasil",
   "nome_en": "Brazil",
+  "nome_es": "Brasil",
   "fips": [
    "BR"
   ],
@@ -348,6 +377,7 @@
  "BS": {
   "nome_pt": "Bahamas",
   "nome_en": "Bahamas",
+  "nome_es": "Bahamas",
   "fips": [
    "BF"
   ],
@@ -360,6 +390,7 @@
  "BT": {
   "nome_pt": "Butão",
   "nome_en": "Bhutan",
+  "nome_es": "Bután",
   "fips": [
    "BT"
   ],
@@ -372,6 +403,7 @@
  "BW": {
   "nome_pt": "Botsuana",
   "nome_en": "Botswana",
+  "nome_es": "Botsuana",
   "fips": [
    "BC"
   ],
@@ -384,6 +416,7 @@
  "BY": {
   "nome_pt": "Belarus",
   "nome_en": "Belarus",
+  "nome_es": "Bielorrusia",
   "fips": [
    "BO"
   ],
@@ -396,6 +429,7 @@
  "BZ": {
   "nome_pt": "Belize",
   "nome_en": "Belize",
+  "nome_es": "Belice",
   "fips": [
    "BH"
   ],
@@ -408,6 +442,7 @@
  "CA": {
   "nome_pt": "Canadá",
   "nome_en": "Canada",
+  "nome_es": "Canadá",
   "fips": [
    "CA"
   ],
@@ -420,6 +455,7 @@
  "CD": {
   "nome_pt": "República Democrática do Congo",
   "nome_en": "Democratic Republic of the Congo",
+  "nome_es": "República Democrática del Congo",
   "fips": [
    "CG"
   ],
@@ -432,6 +468,7 @@
  "CF": {
   "nome_pt": "República Centro-Africana",
   "nome_en": "Central African Republic",
+  "nome_es": "República Centroafricana",
   "fips": [
    "CT"
   ],
@@ -444,6 +481,7 @@
  "CG": {
   "nome_pt": "República do Congo",
   "nome_en": "Republic of the Congo",
+  "nome_es": "República del Congo",
   "fips": [
    "CF"
   ],
@@ -456,6 +494,7 @@
  "CH": {
   "nome_pt": "Suíça",
   "nome_en": "Switzerland",
+  "nome_es": "Suiza",
   "fips": [
    "SZ"
   ],
@@ -468,6 +507,7 @@
  "CI": {
   "nome_pt": "Costa do Marfim",
   "nome_en": "Côte d'Ivoire",
+  "nome_es": "Costa de Marfil",
   "fips": [
    "IV"
   ],
@@ -480,6 +520,7 @@
  "CK": {
   "nome_pt": "Ilhas Cook",
   "nome_en": "Cook Islands",
+  "nome_es": "Islas Cook",
   "fips": [
    "CW"
   ],
@@ -492,6 +533,7 @@
  "CL": {
   "nome_pt": "Chile",
   "nome_en": "Chile",
+  "nome_es": "Chile",
   "fips": [
    "CI"
   ],
@@ -504,6 +546,7 @@
  "CM": {
   "nome_pt": "Camarões",
   "nome_en": "Cameroon",
+  "nome_es": "Camerún",
   "fips": [
    "CM"
   ],
@@ -516,6 +559,7 @@
  "CN": {
   "nome_pt": "China",
   "nome_en": "China",
+  "nome_es": "China",
   "fips": [
    "CH"
   ],
@@ -528,6 +572,7 @@
  "CO": {
   "nome_pt": "Colômbia",
   "nome_en": "Colombia",
+  "nome_es": "Colombia",
   "fips": [
    "CO"
   ],
@@ -540,6 +585,7 @@
  "CR": {
   "nome_pt": "Costa Rica",
   "nome_en": "Costa Rica",
+  "nome_es": "Costa Rica",
   "fips": [
    "CS"
   ],
@@ -552,6 +598,7 @@
  "CU": {
   "nome_pt": "Cuba",
   "nome_en": "Cuba",
+  "nome_es": "Cuba",
   "fips": [
    "CU"
   ],
@@ -564,6 +611,7 @@
  "CV": {
   "nome_pt": "Cabo Verde",
   "nome_en": "Cape Verde",
+  "nome_es": "Cabo Verde",
   "fips": [
    "CV"
   ],
@@ -576,6 +624,7 @@
  "CW": {
   "nome_pt": "Curaçao",
   "nome_en": "Curaçao",
+  "nome_es": "Curazao",
   "fips": [
    "NT"
   ],
@@ -588,6 +637,7 @@
  "CY": {
   "nome_pt": "Chipre",
   "nome_en": "Cyprus",
+  "nome_es": "Chipre",
   "fips": [
    "CY"
   ],
@@ -600,6 +650,7 @@
  "CYN": {
   "nome_pt": "República Turca do Chipre do Norte",
   "nome_en": "Turkish Republic of Northern Cyprus",
+  "nome_es": "República Turca del Norte de Chipre",
   "fips": [],
   "r": "europa-central-balcas",
   "lx": 33.69,
@@ -611,6 +662,7 @@
  "CZ": {
   "nome_pt": "Tchéquia",
   "nome_en": "Czech Republic",
+  "nome_es": "Chequia",
   "fips": [
    "EZ"
   ],
@@ -623,6 +675,7 @@
  "DE": {
   "nome_pt": "Alemanha",
   "nome_en": "Germany",
+  "nome_es": "Alemania",
   "fips": [
    "GM"
   ],
@@ -635,6 +688,7 @@
  "DJ": {
   "nome_pt": "Djibuti",
   "nome_en": "Djibouti",
+  "nome_es": "Yibuti",
   "fips": [
    "DJ"
   ],
@@ -647,6 +701,7 @@
  "DK": {
   "nome_pt": "Dinamarca",
   "nome_en": "Denmark",
+  "nome_es": "Dinamarca",
   "fips": [
    "DA"
   ],
@@ -659,6 +714,7 @@
  "DM": {
   "nome_pt": "Dominica",
   "nome_en": "Dominica",
+  "nome_es": "Dominica",
   "fips": [
    "DO"
   ],
@@ -671,6 +727,7 @@
  "DO": {
   "nome_pt": "República Dominicana",
   "nome_en": "Dominican Republic",
+  "nome_es": "República Dominicana",
   "fips": [
    "DR"
   ],
@@ -683,6 +740,7 @@
  "DZ": {
   "nome_pt": "Argélia",
   "nome_en": "Algeria",
+  "nome_es": "Argelia",
   "fips": [
    "AG"
   ],
@@ -695,6 +753,7 @@
  "EC": {
   "nome_pt": "Equador",
   "nome_en": "Ecuador",
+  "nome_es": "Ecuador",
   "fips": [
    "EC"
   ],
@@ -707,6 +766,7 @@
  "EE": {
   "nome_pt": "Estônia",
   "nome_en": "Estonia",
+  "nome_es": "Estonia",
   "fips": [
    "EN"
   ],
@@ -719,6 +779,7 @@
  "EG": {
   "nome_pt": "Egito",
   "nome_en": "Egypt",
+  "nome_es": "Egipto",
   "fips": [
    "EG"
   ],
@@ -731,6 +792,7 @@
  "EH": {
   "nome_pt": "Saara Ocidental",
   "nome_en": "Western Sahara",
+  "nome_es": "Sahara Occidental",
   "fips": [
    "WI"
   ],
@@ -743,6 +805,7 @@
  "ER": {
   "nome_pt": "Eritreia",
   "nome_en": "Eritrea",
+  "nome_es": "Eritrea",
   "fips": [
    "ER"
   ],
@@ -755,6 +818,7 @@
  "ES": {
   "nome_pt": "Espanha",
   "nome_en": "Spain",
+  "nome_es": "España",
   "fips": [
    "SP"
   ],
@@ -767,6 +831,7 @@
  "ET": {
   "nome_pt": "Etiópia",
   "nome_en": "Ethiopia",
+  "nome_es": "Etiopía",
   "fips": [
    "ET"
   ],
@@ -779,6 +844,7 @@
  "FI": {
   "nome_pt": "Finlândia",
   "nome_en": "Finland",
+  "nome_es": "Finlandia",
   "fips": [
    "FI"
   ],
@@ -791,6 +857,7 @@
  "FJ": {
   "nome_pt": "Fiji",
   "nome_en": "Fiji",
+  "nome_es": "Fiyi",
   "fips": [
    "FJ"
   ],
@@ -803,6 +870,7 @@
  "FK": {
   "nome_pt": "Ilhas Malvinas",
   "nome_en": "Falkland Islands",
+  "nome_es": "Islas Malvinas",
   "fips": [
    "FK"
   ],
@@ -815,6 +883,7 @@
  "FM": {
   "nome_pt": "Micronésia",
   "nome_en": "Federated States of Micronesia",
+  "nome_es": "Micronesia",
   "fips": [
    "FM"
   ],
@@ -827,6 +896,7 @@
  "FO": {
   "nome_pt": "Ilhas Feroe",
   "nome_en": "Faroe Islands",
+  "nome_es": "Islas Feroe",
   "fips": [
    "FO"
   ],
@@ -839,6 +909,7 @@
  "FR": {
   "nome_pt": "França",
   "nome_en": "France",
+  "nome_es": "Francia",
   "fips": [
    "FR"
   ],
@@ -851,6 +922,7 @@
  "GA": {
   "nome_pt": "Gabão",
   "nome_en": "Gabon",
+  "nome_es": "Gabón",
   "fips": [
    "GB"
   ],
@@ -863,6 +935,7 @@
  "GB": {
   "nome_pt": "Reino Unido",
   "nome_en": "United Kingdom",
+  "nome_es": "Reino Unido",
   "fips": [
    "UK"
   ],
@@ -875,6 +948,7 @@
  "GD": {
   "nome_pt": "Granada",
   "nome_en": "Grenada",
+  "nome_es": "Granada",
   "fips": [
    "GJ"
   ],
@@ -887,6 +961,7 @@
  "GE": {
   "nome_pt": "Geórgia",
   "nome_en": "Georgia",
+  "nome_es": "Georgia",
   "fips": [
    "GG"
   ],
@@ -899,6 +974,7 @@
  "GG": {
   "nome_pt": "Guernsey",
   "nome_en": "Guernsey",
+  "nome_es": "Guernsey",
   "fips": [
    "GK"
   ],
@@ -911,6 +987,7 @@
  "GH": {
   "nome_pt": "Gana",
   "nome_en": "Ghana",
+  "nome_es": "Ghana",
   "fips": [
    "GH"
   ],
@@ -923,6 +1000,7 @@
  "GL": {
   "nome_pt": "Groenlândia",
   "nome_en": "Greenland",
+  "nome_es": "Groenlandia",
   "fips": [
    "GL"
   ],
@@ -935,6 +1013,7 @@
  "GM": {
   "nome_pt": "Gâmbia",
   "nome_en": "Gambia",
+  "nome_es": "Gambia",
   "fips": [
    "GA"
   ],
@@ -947,6 +1026,7 @@
  "GN": {
   "nome_pt": "Guiné",
   "nome_en": "Guinea",
+  "nome_es": "Guinea",
   "fips": [
    "GV"
   ],
@@ -959,6 +1039,7 @@
  "GQ": {
   "nome_pt": "Guiné Equatorial",
   "nome_en": "Equatorial Guinea",
+  "nome_es": "Guinea Ecuatorial",
   "fips": [
    "EK"
   ],
@@ -971,6 +1052,7 @@
  "GR": {
   "nome_pt": "Grécia",
   "nome_en": "Greece",
+  "nome_es": "Grecia",
   "fips": [
    "GR"
   ],
@@ -983,6 +1065,7 @@
  "GS": {
   "nome_pt": "Ilhas Geórgia do Sul e Sandwich do Sul",
   "nome_en": "South Georgia and the South Sandwich Islands",
+  "nome_es": "Islas Georgias del Sur y Sandwich del Sur",
   "fips": [
    "SX"
   ],
@@ -995,6 +1078,7 @@
  "GT": {
   "nome_pt": "Guatemala",
   "nome_en": "Guatemala",
+  "nome_es": "Guatemala",
   "fips": [
    "GT"
   ],
@@ -1007,6 +1091,7 @@
  "GU": {
   "nome_pt": "Guam",
   "nome_en": "Guam",
+  "nome_es": "Guam",
   "fips": [
    "GQ"
   ],
@@ -1019,6 +1104,7 @@
  "GW": {
   "nome_pt": "Guiné-Bissau",
   "nome_en": "Guinea-Bissau",
+  "nome_es": "Guinea-Bisáu",
   "fips": [
    "PU"
   ],
@@ -1031,6 +1117,7 @@
  "GY": {
   "nome_pt": "Guiana",
   "nome_en": "Guyana",
+  "nome_es": "Guyana",
   "fips": [
    "GY"
   ],
@@ -1043,6 +1130,7 @@
  "HK": {
   "nome_pt": "Hong Kong",
   "nome_en": "Hong Kong",
+  "nome_es": "Hong Kong",
   "fips": [
    "HK"
   ],
@@ -1055,6 +1143,7 @@
  "HM": {
   "nome_pt": "Ilha Heard e Ilhas McDonald",
   "nome_en": "Heard Island and McDonald Islands",
+  "nome_es": "Islas Heard y McDonald",
   "fips": [
    "HM"
   ],
@@ -1067,6 +1156,7 @@
  "HN": {
   "nome_pt": "Honduras",
   "nome_en": "Honduras",
+  "nome_es": "Honduras",
   "fips": [
    "HO"
   ],
@@ -1079,6 +1169,7 @@
  "HR": {
   "nome_pt": "Croácia",
   "nome_en": "Croatia",
+  "nome_es": "Croacia",
   "fips": [
    "HR"
   ],
@@ -1091,6 +1182,7 @@
  "HT": {
   "nome_pt": "Haiti",
   "nome_en": "Haiti",
+  "nome_es": "Haití",
   "fips": [
    "HA"
   ],
@@ -1103,6 +1195,7 @@
  "HU": {
   "nome_pt": "Hungria",
   "nome_en": "Hungary",
+  "nome_es": "Hungría",
   "fips": [
    "HU"
   ],
@@ -1115,6 +1208,7 @@
  "ID": {
   "nome_pt": "Indonésia",
   "nome_en": "Indonesia",
+  "nome_es": "Indonesia",
   "fips": [
    "ID"
   ],
@@ -1127,6 +1221,7 @@
  "IE": {
   "nome_pt": "Irlanda",
   "nome_en": "Ireland",
+  "nome_es": "Irlanda",
   "fips": [
    "EI"
   ],
@@ -1139,6 +1234,7 @@
  "IL": {
   "nome_pt": "Israel",
   "nome_en": "Israel",
+  "nome_es": "Israel",
   "fips": [
    "IS"
   ],
@@ -1151,6 +1247,7 @@
  "IM": {
   "nome_pt": "Ilha de Man",
   "nome_en": "Isle of Man",
+  "nome_es": "Isla de Man",
   "fips": [
    "IM"
   ],
@@ -1163,6 +1260,7 @@
  "IN": {
   "nome_pt": "Índia",
   "nome_en": "India",
+  "nome_es": "India",
   "fips": [
    "IN"
   ],
@@ -1175,6 +1273,7 @@
  "IO": {
   "nome_pt": "Território Britânico do Oceano Índico",
   "nome_en": "British Indian Ocean Territory",
+  "nome_es": "Territorio Británico del Océano Índico",
   "fips": [
    "IO"
   ],
@@ -1187,6 +1286,7 @@
  "IQ": {
   "nome_pt": "Iraque",
   "nome_en": "Iraq",
+  "nome_es": "Irak",
   "fips": [
    "IZ"
   ],
@@ -1199,6 +1299,7 @@
  "IR": {
   "nome_pt": "Irã",
   "nome_en": "Iran",
+  "nome_es": "Irán",
   "fips": [
    "IR"
   ],
@@ -1211,6 +1312,7 @@
  "IS": {
   "nome_pt": "Islândia",
   "nome_en": "Iceland",
+  "nome_es": "Islandia",
   "fips": [
    "IC"
   ],
@@ -1223,6 +1325,7 @@
  "IT": {
   "nome_pt": "Itália",
   "nome_en": "Italy",
+  "nome_es": "Italia",
   "fips": [
    "IT"
   ],
@@ -1235,6 +1338,7 @@
  "JE": {
   "nome_pt": "Jersey",
   "nome_en": "Jersey",
+  "nome_es": "Jersey",
   "fips": [
    "JE"
   ],
@@ -1247,6 +1351,7 @@
  "JM": {
   "nome_pt": "Jamaica",
   "nome_en": "Jamaica",
+  "nome_es": "Jamaica",
   "fips": [
    "JM"
   ],
@@ -1259,6 +1364,7 @@
  "JO": {
   "nome_pt": "Jordânia",
   "nome_en": "Jordan",
+  "nome_es": "Jordania",
   "fips": [
    "JO"
   ],
@@ -1271,6 +1377,7 @@
  "JP": {
   "nome_pt": "Japão",
   "nome_en": "Japan",
+  "nome_es": "Japón",
   "fips": [
    "JA"
   ],
@@ -1283,6 +1390,7 @@
  "KAS": {
   "nome_pt": "Glaciar de Siachen",
   "nome_en": "Siachen Glacier",
+  "nome_es": "Glaciar de Siachen",
   "fips": [],
   "r": "sul-da-asia",
   "lx": 77.13,
@@ -1294,6 +1402,7 @@
  "KE": {
   "nome_pt": "Quênia",
   "nome_en": "Kenya",
+  "nome_es": "Kenia",
   "fips": [
    "KE"
   ],
@@ -1306,6 +1415,7 @@
  "KG": {
   "nome_pt": "Quirguistão",
   "nome_en": "Kyrgyzstan",
+  "nome_es": "Kirguistán",
   "fips": [
    "KG"
   ],
@@ -1318,6 +1428,7 @@
  "KH": {
   "nome_pt": "Camboja",
   "nome_en": "Cambodia",
+  "nome_es": "Camboya",
   "fips": [
    "CB"
   ],
@@ -1330,6 +1441,7 @@
  "KI": {
   "nome_pt": "Kiribati",
   "nome_en": "Kiribati",
+  "nome_es": "Kiribati",
   "fips": [
    "KR"
   ],
@@ -1342,6 +1454,7 @@
  "KM": {
   "nome_pt": "Comores",
   "nome_en": "Comoros",
+  "nome_es": "Comoras",
   "fips": [
    "CN"
   ],
@@ -1354,6 +1467,7 @@
  "KN": {
   "nome_pt": "São Cristóvão e Nevis",
   "nome_en": "Saint Kitts and Nevis",
+  "nome_es": "San Cristóbal y Nieves",
   "fips": [
    "SC"
   ],
@@ -1366,6 +1480,7 @@
  "KP": {
   "nome_pt": "Coreia do Norte",
   "nome_en": "North Korea",
+  "nome_es": "Corea del Norte",
   "fips": [
    "KN"
   ],
@@ -1378,6 +1493,7 @@
  "KR": {
   "nome_pt": "Coreia do Sul",
   "nome_en": "South Korea",
+  "nome_es": "Corea del Sur",
   "fips": [
    "KS"
   ],
@@ -1390,6 +1506,7 @@
  "KW": {
   "nome_pt": "Kuwait",
   "nome_en": "Kuwait",
+  "nome_es": "Kuwait",
   "fips": [
    "KU"
   ],
@@ -1402,6 +1519,7 @@
  "KY": {
   "nome_pt": "Ilhas Cayman",
   "nome_en": "Cayman Islands",
+  "nome_es": "Islas Caimán",
   "fips": [
    "CJ"
   ],
@@ -1414,6 +1532,7 @@
  "KZ": {
   "nome_pt": "Cazaquistão",
   "nome_en": "Kazakhstan",
+  "nome_es": "Kazajistán",
   "fips": [
    "KZ"
   ],
@@ -1426,6 +1545,7 @@
  "LA": {
   "nome_pt": "Laos",
   "nome_en": "Laos",
+  "nome_es": "Laos",
   "fips": [
    "LA"
   ],
@@ -1438,6 +1558,7 @@
  "LB": {
   "nome_pt": "Líbano",
   "nome_en": "Lebanon",
+  "nome_es": "Líbano",
   "fips": [
    "LE"
   ],
@@ -1450,6 +1571,7 @@
  "LC": {
   "nome_pt": "Santa Lúcia",
   "nome_en": "Saint Lucia",
+  "nome_es": "Santa Lucía",
   "fips": [
    "ST"
   ],
@@ -1462,6 +1584,7 @@
  "LI": {
   "nome_pt": "Liechtenstein",
   "nome_en": "Liechtenstein",
+  "nome_es": "Liechtenstein",
   "fips": [
    "LS"
   ],
@@ -1474,6 +1597,7 @@
  "LK": {
   "nome_pt": "Sri Lanka",
   "nome_en": "Sri Lanka",
+  "nome_es": "Sri Lanka",
   "fips": [
    "CE"
   ],
@@ -1486,6 +1610,7 @@
  "LR": {
   "nome_pt": "Libéria",
   "nome_en": "Liberia",
+  "nome_es": "Liberia",
   "fips": [
    "LI"
   ],
@@ -1498,6 +1623,7 @@
  "LS": {
   "nome_pt": "Lesoto",
   "nome_en": "Lesotho",
+  "nome_es": "Lesoto",
   "fips": [
    "LT"
   ],
@@ -1510,6 +1636,7 @@
  "LT": {
   "nome_pt": "Lituânia",
   "nome_en": "Lithuania",
+  "nome_es": "Lituania",
   "fips": [
    "LH"
   ],
@@ -1522,6 +1649,7 @@
  "LU": {
   "nome_pt": "Luxemburgo",
   "nome_en": "Luxembourg",
+  "nome_es": "Luxemburgo",
   "fips": [
    "LU"
   ],
@@ -1534,6 +1662,7 @@
  "LV": {
   "nome_pt": "Letônia",
   "nome_en": "Latvia",
+  "nome_es": "Letonia",
   "fips": [
    "LG"
   ],
@@ -1546,6 +1675,7 @@
  "LY": {
   "nome_pt": "Líbia",
   "nome_en": "Libya",
+  "nome_es": "Libia",
   "fips": [
    "LY"
   ],
@@ -1558,6 +1688,7 @@
  "MA": {
   "nome_pt": "Marrocos",
   "nome_en": "Morocco",
+  "nome_es": "Marruecos",
   "fips": [
    "MO"
   ],
@@ -1570,6 +1701,7 @@
  "MC": {
   "nome_pt": "Mônaco",
   "nome_en": "Monaco",
+  "nome_es": "Mónaco",
   "fips": [
    "MN"
   ],
@@ -1582,6 +1714,7 @@
  "MD": {
   "nome_pt": "Moldávia",
   "nome_en": "Moldova",
+  "nome_es": "Moldavia",
   "fips": [
    "MD"
   ],
@@ -1594,6 +1727,7 @@
  "ME": {
   "nome_pt": "Montenegro",
   "nome_en": "Montenegro",
+  "nome_es": "Montenegro",
   "fips": [
    "MJ"
   ],
@@ -1606,6 +1740,7 @@
  "MF": {
   "nome_pt": "São Martinho",
   "nome_en": "Saint Martin",
+  "nome_es": "San Martín",
   "fips": [
    "RN"
   ],
@@ -1618,6 +1753,7 @@
  "MG": {
   "nome_pt": "Madagascar",
   "nome_en": "Madagascar",
+  "nome_es": "Madagascar",
   "fips": [
    "MA"
   ],
@@ -1630,6 +1766,7 @@
  "MH": {
   "nome_pt": "Ilhas Marshall",
   "nome_en": "Marshall Islands",
+  "nome_es": "Islas Marshall",
   "fips": [
    "RM"
   ],
@@ -1642,6 +1779,7 @@
  "MK": {
   "nome_pt": "Macedônia do Norte",
   "nome_en": "North Macedonia",
+  "nome_es": "Macedonia del Norte",
   "fips": [
    "MK"
   ],
@@ -1654,6 +1792,7 @@
  "ML": {
   "nome_pt": "Mali",
   "nome_en": "Mali",
+  "nome_es": "Malí",
   "fips": [
    "ML"
   ],
@@ -1666,6 +1805,7 @@
  "MM": {
   "nome_pt": "Myanmar",
   "nome_en": "Myanmar",
+  "nome_es": "Myanmar",
   "fips": [
    "BM"
   ],
@@ -1678,6 +1818,7 @@
  "MN": {
   "nome_pt": "Mongólia",
   "nome_en": "Mongolia",
+  "nome_es": "Mongolia",
   "fips": [
    "MG"
   ],
@@ -1690,6 +1831,7 @@
  "MO": {
   "nome_pt": "Macau",
   "nome_en": "Macau",
+  "nome_es": "Macao",
   "fips": [
    "MC"
   ],
@@ -1702,6 +1844,7 @@
  "MP": {
   "nome_pt": "Ilhas Marianas do Norte",
   "nome_en": "Northern Mariana Islands",
+  "nome_es": "Islas Marianas del Norte",
   "fips": [
    "CQ"
   ],
@@ -1714,6 +1857,7 @@
  "MR": {
   "nome_pt": "Mauritânia",
   "nome_en": "Mauritania",
+  "nome_es": "Mauritania",
   "fips": [
    "MR"
   ],
@@ -1726,6 +1870,7 @@
  "MS": {
   "nome_pt": "Montserrat",
   "nome_en": "Montserrat",
+  "nome_es": "Montserrat",
   "fips": [
    "MH"
   ],
@@ -1738,6 +1883,7 @@
  "MT": {
   "nome_pt": "Malta",
   "nome_en": "Malta",
+  "nome_es": "Malta",
   "fips": [
    "MT"
   ],
@@ -1750,6 +1896,7 @@
  "MU": {
   "nome_pt": "Maurício",
   "nome_en": "Mauritius",
+  "nome_es": "Mauricio",
   "fips": [
    "MP"
   ],
@@ -1762,6 +1909,7 @@
  "MV": {
   "nome_pt": "Maldivas",
   "nome_en": "Maldives",
+  "nome_es": "Maldivas",
   "fips": [
    "MV"
   ],
@@ -1774,6 +1922,7 @@
  "MW": {
   "nome_pt": "Malaui",
   "nome_en": "Malawi",
+  "nome_es": "Malaui",
   "fips": [
    "MI"
   ],
@@ -1786,6 +1935,7 @@
  "MX": {
   "nome_pt": "México",
   "nome_en": "Mexico",
+  "nome_es": "México",
   "fips": [
    "MX"
   ],
@@ -1798,6 +1948,7 @@
  "MY": {
   "nome_pt": "Malásia",
   "nome_en": "Malaysia",
+  "nome_es": "Malasia",
   "fips": [
    "MY"
   ],
@@ -1810,6 +1961,7 @@
  "MZ": {
   "nome_pt": "Moçambique",
   "nome_en": "Mozambique",
+  "nome_es": "Mozambique",
   "fips": [
    "MZ"
   ],
@@ -1822,6 +1974,7 @@
  "NA": {
   "nome_pt": "Namíbia",
   "nome_en": "Namibia",
+  "nome_es": "Namibia",
   "fips": [
    "WA"
   ],
@@ -1834,6 +1987,7 @@
  "NC": {
   "nome_pt": "Nova Caledônia",
   "nome_en": "New Caledonia",
+  "nome_es": "Nueva Caledonia",
   "fips": [
    "NC"
   ],
@@ -1846,6 +2000,7 @@
  "NE": {
   "nome_pt": "Níger",
   "nome_en": "Niger",
+  "nome_es": "Níger",
   "fips": [
    "NG"
   ],
@@ -1858,6 +2013,7 @@
  "NF": {
   "nome_pt": "Ilha Norfolk",
   "nome_en": "Norfolk Island",
+  "nome_es": "Isla Norfolk",
   "fips": [
    "NF"
   ],
@@ -1870,6 +2026,7 @@
  "NG": {
   "nome_pt": "Nigéria",
   "nome_en": "Nigeria",
+  "nome_es": "Nigeria",
   "fips": [
    "NI"
   ],
@@ -1882,6 +2039,7 @@
  "NI": {
   "nome_pt": "Nicarágua",
   "nome_en": "Nicaragua",
+  "nome_es": "Nicaragua",
   "fips": [
    "NU"
   ],
@@ -1894,6 +2052,7 @@
  "NL": {
   "nome_pt": "Países Baixos",
   "nome_en": "Netherlands",
+  "nome_es": "Países Bajos",
   "fips": [
    "NL"
   ],
@@ -1906,6 +2065,7 @@
  "NO": {
   "nome_pt": "Noruega",
   "nome_en": "Norway",
+  "nome_es": "Noruega",
   "fips": [
    "NO"
   ],
@@ -1918,6 +2078,7 @@
  "NP": {
   "nome_pt": "Nepal",
   "nome_en": "Nepal",
+  "nome_es": "Nepal",
   "fips": [
    "NP"
   ],
@@ -1930,6 +2091,7 @@
  "NR": {
   "nome_pt": "Nauru",
   "nome_en": "Nauru",
+  "nome_es": "Nauru",
   "fips": [
    "NR"
   ],
@@ -1942,6 +2104,7 @@
  "NU": {
   "nome_pt": "Niue",
   "nome_en": "Niue",
+  "nome_es": "Niue",
   "fips": [
    "NE"
   ],
@@ -1954,6 +2117,7 @@
  "NZ": {
   "nome_pt": "Nova Zelândia",
   "nome_en": "New Zealand",
+  "nome_es": "Nueva Zelanda",
   "fips": [
    "NZ"
   ],
@@ -1966,6 +2130,7 @@
  "OM": {
   "nome_pt": "Omã",
   "nome_en": "Oman",
+  "nome_es": "Omán",
   "fips": [
    "MU"
   ],
@@ -1978,6 +2143,7 @@
  "PA": {
   "nome_pt": "Panamá",
   "nome_en": "Panama",
+  "nome_es": "Panamá",
   "fips": [
    "PM"
   ],
@@ -1990,6 +2156,7 @@
  "PE": {
   "nome_pt": "Peru",
   "nome_en": "Peru",
+  "nome_es": "Perú",
   "fips": [
    "PE"
   ],
@@ -2002,6 +2169,7 @@
  "PF": {
   "nome_pt": "Polinésia Francesa",
   "nome_en": "French Polynesia",
+  "nome_es": "Polinesia Francesa",
   "fips": [
    "FP"
   ],
@@ -2014,6 +2182,7 @@
  "PG": {
   "nome_pt": "Papua-Nova Guiné",
   "nome_en": "Papua New Guinea",
+  "nome_es": "Papúa Nueva Guinea",
   "fips": [
    "PP"
   ],
@@ -2026,6 +2195,7 @@
  "PH": {
   "nome_pt": "Filipinas",
   "nome_en": "Philippines",
+  "nome_es": "Filipinas",
   "fips": [
    "RP"
   ],
@@ -2038,6 +2208,7 @@
  "PK": {
   "nome_pt": "Paquistão",
   "nome_en": "Pakistan",
+  "nome_es": "Pakistán",
   "fips": [
    "PK"
   ],
@@ -2050,6 +2221,7 @@
  "PL": {
   "nome_pt": "Polônia",
   "nome_en": "Poland",
+  "nome_es": "Polonia",
   "fips": [
    "PL"
   ],
@@ -2062,6 +2234,7 @@
  "PM": {
   "nome_pt": "Saint-Pierre e Miquelon",
   "nome_en": "Saint Pierre and Miquelon",
+  "nome_es": "San Pedro y Miquelón",
   "fips": [
    "SB"
   ],
@@ -2074,6 +2247,7 @@
  "PN": {
   "nome_pt": "Ilhas Pitcairn",
   "nome_en": "Pitcairn Islands",
+  "nome_es": "Islas Pitcairn",
   "fips": [
    "PC"
   ],
@@ -2086,6 +2260,7 @@
  "PR": {
   "nome_pt": "Porto Rico",
   "nome_en": "Puerto Rico",
+  "nome_es": "Puerto Rico",
   "fips": [
    "RQ"
   ],
@@ -2098,6 +2273,7 @@
  "PS": {
   "nome_pt": "Palestina",
   "nome_en": "Palestine",
+  "nome_es": "Palestina",
   "fips": [
    "WE",
    "GZ"
@@ -2111,6 +2287,7 @@
  "PT": {
   "nome_pt": "Portugal",
   "nome_en": "Portugal",
+  "nome_es": "Portugal",
   "fips": [
    "PO"
   ],
@@ -2123,6 +2300,7 @@
  "PW": {
   "nome_pt": "Palau",
   "nome_en": "Palau",
+  "nome_es": "Palaos",
   "fips": [
    "PS"
   ],
@@ -2135,6 +2313,7 @@
  "PY": {
   "nome_pt": "Paraguai",
   "nome_en": "Paraguay",
+  "nome_es": "Paraguay",
   "fips": [
    "PA"
   ],
@@ -2147,6 +2326,7 @@
  "QA": {
   "nome_pt": "Catar",
   "nome_en": "Qatar",
+  "nome_es": "Catar",
   "fips": [
    "QA"
   ],
@@ -2159,6 +2339,7 @@
  "RO": {
   "nome_pt": "Romênia",
   "nome_en": "Romania",
+  "nome_es": "Rumania",
   "fips": [
    "RO"
   ],
@@ -2171,6 +2352,7 @@
  "RS": {
   "nome_pt": "Sérvia",
   "nome_en": "Serbia",
+  "nome_es": "Serbia",
   "fips": [
    "RI"
   ],
@@ -2183,6 +2365,7 @@
  "RU": {
   "nome_pt": "Rússia",
   "nome_en": "Russia",
+  "nome_es": "Rusia",
   "fips": [
    "RS"
   ],
@@ -2195,6 +2378,7 @@
  "RW": {
   "nome_pt": "Ruanda",
   "nome_en": "Rwanda",
+  "nome_es": "Ruanda",
   "fips": [
    "RW"
   ],
@@ -2207,6 +2391,7 @@
  "SA": {
   "nome_pt": "Arábia Saudita",
   "nome_en": "Saudi Arabia",
+  "nome_es": "Arabia Saudita",
   "fips": [
    "SA"
   ],
@@ -2219,6 +2404,7 @@
  "SB": {
   "nome_pt": "Ilhas Salomão",
   "nome_en": "Solomon Islands",
+  "nome_es": "Islas Salomón",
   "fips": [
    "BP"
   ],
@@ -2231,6 +2417,7 @@
  "SC": {
   "nome_pt": "Seychelles",
   "nome_en": "Seychelles",
+  "nome_es": "Seychelles",
   "fips": [
    "SE"
   ],
@@ -2243,6 +2430,7 @@
  "SD": {
   "nome_pt": "Sudão",
   "nome_en": "Sudan",
+  "nome_es": "Sudán",
   "fips": [
    "SU"
   ],
@@ -2255,6 +2443,7 @@
  "SE": {
   "nome_pt": "Suécia",
   "nome_en": "Sweden",
+  "nome_es": "Suecia",
   "fips": [
    "SW"
   ],
@@ -2267,6 +2456,7 @@
  "SG": {
   "nome_pt": "Singapura",
   "nome_en": "Singapore",
+  "nome_es": "Singapur",
   "fips": [
    "SN"
   ],
@@ -2279,6 +2469,7 @@
  "SH": {
   "nome_pt": "Santa Helena",
   "nome_en": "Saint Helena",
+  "nome_es": "Isla Santa Elena",
   "fips": [
    "SH"
   ],
@@ -2291,6 +2482,7 @@
  "SI": {
   "nome_pt": "Eslovênia",
   "nome_en": "Slovenia",
+  "nome_es": "Eslovenia",
   "fips": [
    "SI"
   ],
@@ -2303,6 +2495,7 @@
  "SK": {
   "nome_pt": "Eslováquia",
   "nome_en": "Slovakia",
+  "nome_es": "Eslovaquia",
   "fips": [
    "LO"
   ],
@@ -2315,6 +2508,7 @@
  "SL": {
   "nome_pt": "Serra Leoa",
   "nome_en": "Sierra Leone",
+  "nome_es": "Sierra Leona",
   "fips": [
    "SL"
   ],
@@ -2327,6 +2521,7 @@
  "SM": {
   "nome_pt": "San Marino",
   "nome_en": "San Marino",
+  "nome_es": "San Marino",
   "fips": [
    "SM"
   ],
@@ -2339,6 +2534,7 @@
  "SN": {
   "nome_pt": "Senegal",
   "nome_en": "Senegal",
+  "nome_es": "Senegal",
   "fips": [
    "SG"
   ],
@@ -2351,6 +2547,7 @@
  "SO": {
   "nome_pt": "Somália",
   "nome_en": "Somalia",
+  "nome_es": "Somalia",
   "fips": [
    "SO"
   ],
@@ -2363,6 +2560,7 @@
  "SOL": {
   "nome_pt": "Somalilândia",
   "nome_en": "Somaliland",
+  "nome_es": "Somalilandia",
   "fips": [],
   "r": "chifre-africa-oriental",
   "lx": 46.73,
@@ -2374,6 +2572,7 @@
  "SR": {
   "nome_pt": "Suriname",
   "nome_en": "Suriname",
+  "nome_es": "Surinam",
   "fips": [
    "NS"
   ],
@@ -2386,6 +2585,7 @@
  "SS": {
   "nome_pt": "Sudão do Sul",
   "nome_en": "South Sudan",
+  "nome_es": "Sudán del Sur",
   "fips": [
    "OD"
   ],
@@ -2398,6 +2598,7 @@
  "ST": {
   "nome_pt": "São Tomé e Príncipe",
   "nome_en": "São Tomé and Príncipe",
+  "nome_es": "Santo Tomé y Príncipe",
   "fips": [
    "TP"
   ],
@@ -2410,6 +2611,7 @@
  "SV": {
   "nome_pt": "El Salvador",
   "nome_en": "El Salvador",
+  "nome_es": "El Salvador",
   "fips": [
    "ES"
   ],
@@ -2422,6 +2624,7 @@
  "SX": {
   "nome_pt": "Sint Maarten",
   "nome_en": "Sint Maarten",
+  "nome_es": "San Martín",
   "fips": [
    "NT"
   ],
@@ -2434,6 +2637,7 @@
  "SY": {
   "nome_pt": "Síria",
   "nome_en": "Syria",
+  "nome_es": "Siria",
   "fips": [
    "SY"
   ],
@@ -2446,6 +2650,7 @@
  "SZ": {
   "nome_pt": "Essuatíni",
   "nome_en": "Eswatini",
+  "nome_es": "Esuatini",
   "fips": [
    "WZ"
   ],
@@ -2458,6 +2663,7 @@
  "TC": {
   "nome_pt": "Turks e Caicos",
   "nome_en": "Turks and Caicos Islands",
+  "nome_es": "Islas Turcas y Caicos",
   "fips": [
    "TK"
   ],
@@ -2470,6 +2676,7 @@
  "TD": {
   "nome_pt": "Chade",
   "nome_en": "Chad",
+  "nome_es": "Chad",
   "fips": [
    "CD"
   ],
@@ -2482,6 +2689,7 @@
  "TF": {
   "nome_pt": "Terras Austrais e Antárticas Francesas",
   "nome_en": "French Southern and Antarctic Lands",
+  "nome_es": "Tierras Australes y Antárticas Francesas",
   "fips": [
    "FS"
   ],
@@ -2494,6 +2702,7 @@
  "TG": {
   "nome_pt": "Togo",
   "nome_en": "Togo",
+  "nome_es": "Togo",
   "fips": [
    "TO"
   ],
@@ -2506,6 +2715,7 @@
  "TH": {
   "nome_pt": "Tailândia",
   "nome_en": "Thailand",
+  "nome_es": "Tailandia",
   "fips": [
    "TH"
   ],
@@ -2518,6 +2728,7 @@
  "TJ": {
   "nome_pt": "Tajiquistão",
   "nome_en": "Tajikistan",
+  "nome_es": "Tayikistán",
   "fips": [
    "TI"
   ],
@@ -2530,6 +2741,7 @@
  "TL": {
   "nome_pt": "Timor-Leste",
   "nome_en": "East Timor",
+  "nome_es": "Timor Oriental",
   "fips": [
    "TT"
   ],
@@ -2542,6 +2754,7 @@
  "TM": {
   "nome_pt": "Turcomenistão",
   "nome_en": "Turkmenistan",
+  "nome_es": "Turkmenistán",
   "fips": [
    "TX"
   ],
@@ -2554,6 +2767,7 @@
  "TN": {
   "nome_pt": "Tunísia",
   "nome_en": "Tunisia",
+  "nome_es": "Túnez",
   "fips": [
    "TS"
   ],
@@ -2566,6 +2780,7 @@
  "TO": {
   "nome_pt": "Tonga",
   "nome_en": "Tonga",
+  "nome_es": "Tonga",
   "fips": [
    "TN"
   ],
@@ -2578,6 +2793,7 @@
  "TR": {
   "nome_pt": "Turquia",
   "nome_en": "Turkey",
+  "nome_es": "Turquía",
   "fips": [
    "TU"
   ],
@@ -2590,6 +2806,7 @@
  "TT": {
   "nome_pt": "Trinidad e Tobago",
   "nome_en": "Trinidad and Tobago",
+  "nome_es": "Trinidad y Tobago",
   "fips": [
    "TD"
   ],
@@ -2602,6 +2819,7 @@
  "TV": {
   "nome_pt": "Tuvalu",
   "nome_en": "Tuvalu",
+  "nome_es": "Tuvalu",
   "fips": [
    "TV"
   ],
@@ -2614,6 +2832,7 @@
  "TW": {
   "nome_pt": "Taiwan",
   "nome_en": "Taiwan",
+  "nome_es": "Taiwán",
   "fips": [
    "TW"
   ],
@@ -2626,6 +2845,7 @@
  "TZ": {
   "nome_pt": "Tanzânia",
   "nome_en": "Tanzania",
+  "nome_es": "Tanzania",
   "fips": [
    "TZ"
   ],
@@ -2638,6 +2858,7 @@
  "UA": {
   "nome_pt": "Ucrânia",
   "nome_en": "Ukraine",
+  "nome_es": "Ucrania",
   "fips": [
    "UP"
   ],
@@ -2650,6 +2871,7 @@
  "UG": {
   "nome_pt": "Uganda",
   "nome_en": "Uganda",
+  "nome_es": "Uganda",
   "fips": [
    "UG"
   ],
@@ -2662,6 +2884,7 @@
  "US": {
   "nome_pt": "Estados Unidos",
   "nome_en": "United States",
+  "nome_es": "Estados Unidos",
   "fips": [
    "US"
   ],
@@ -2674,6 +2897,7 @@
  "UY": {
   "nome_pt": "Uruguai",
   "nome_en": "Uruguay",
+  "nome_es": "Uruguay",
   "fips": [
    "UY"
   ],
@@ -2686,6 +2910,7 @@
  "UZ": {
   "nome_pt": "Uzbequistão",
   "nome_en": "Uzbekistan",
+  "nome_es": "Uzbekistán",
   "fips": [
    "UZ"
   ],
@@ -2698,6 +2923,7 @@
  "VA": {
   "nome_pt": "Vaticano",
   "nome_en": "Vatican City",
+  "nome_es": "Vaticano",
   "fips": [
    "VT"
   ],
@@ -2710,6 +2936,7 @@
  "VC": {
   "nome_pt": "São Vicente e Granadinas",
   "nome_en": "Saint Vincent and the Grenadines",
+  "nome_es": "San Vicente y las Granadinas",
   "fips": [
    "VC"
   ],
@@ -2722,6 +2949,7 @@
  "VE": {
   "nome_pt": "Venezuela",
   "nome_en": "Venezuela",
+  "nome_es": "Venezuela",
   "fips": [
    "VE"
   ],
@@ -2734,6 +2962,7 @@
  "VG": {
   "nome_pt": "Ilhas Virgens Britânicas",
   "nome_en": "British Virgin Islands",
+  "nome_es": "Islas Vírgenes Británicas",
   "fips": [
    "VI"
   ],
@@ -2746,6 +2975,7 @@
  "VI": {
   "nome_pt": "Ilhas Virgens Americanas",
   "nome_en": "United States Virgin Islands",
+  "nome_es": "Islas Vírgenes de los Estados Unidos",
   "fips": [
    "VQ"
   ],
@@ -2758,6 +2988,7 @@
  "VN": {
   "nome_pt": "Vietnã",
   "nome_en": "Vietnam",
+  "nome_es": "Vietnam",
   "fips": [
    "VM"
   ],
@@ -2770,6 +3001,7 @@
  "VU": {
   "nome_pt": "Vanuatu",
   "nome_en": "Vanuatu",
+  "nome_es": "Vanuatu",
   "fips": [
    "NH"
   ],
@@ -2782,6 +3014,7 @@
  "WF": {
   "nome_pt": "Wallis e Futuna",
   "nome_en": "Wallis and Futuna",
+  "nome_es": "Wallis y Futuna",
   "fips": [
    "WF"
   ],
@@ -2794,6 +3027,7 @@
  "WS": {
   "nome_pt": "Samoa",
   "nome_en": "Samoa",
+  "nome_es": "Samoa",
   "fips": [
    "WS"
   ],
@@ -2806,6 +3040,7 @@
  "XK": {
   "nome_pt": "Kosovo",
   "nome_en": "Kosovo",
+  "nome_es": "Kosovo",
   "fips": [
    "KV"
   ],
@@ -2818,6 +3053,7 @@
  "YE": {
   "nome_pt": "Iêmen",
   "nome_en": "Yemen",
+  "nome_es": "Yemen",
   "fips": [
    "YM"
   ],
@@ -2830,6 +3066,7 @@
  "ZA": {
   "nome_pt": "África do Sul",
   "nome_en": "South Africa",
+  "nome_es": "Sudáfrica",
   "fips": [
    "SF"
   ],
@@ -2842,6 +3079,7 @@
  "ZM": {
   "nome_pt": "Zâmbia",
   "nome_en": "Zambia",
+  "nome_es": "Zambia",
   "fips": [
    "ZA"
   ],
@@ -2854,6 +3092,7 @@
  "ZW": {
   "nome_pt": "Zimbábue",
   "nome_en": "Zimbabwe",
+  "nome_es": "Zimbabue",
   "fips": [
    "ZI"
   ],

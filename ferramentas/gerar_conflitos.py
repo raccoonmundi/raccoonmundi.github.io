@@ -107,6 +107,61 @@ NOMES = {
  "eua-venezuela": ["Venezuela", "Venezuelan", "Maduro"],
  "tailandia-camboja": ["Cambodia", "Cambodian"],
 }
+# Espanhol (mudança 59): nome, partes e situação de cada conflito. Na revisão semanal, atualizar junto com o português e o inglês.
+ES = {
+ "russia-ucrania": ("Guerra Rusia–Ucrania", "Rusia × Ucrania", "Combates activos; las conversaciones de noviembre solo llegaron a un acuerdo de principio sobre canje de prisioneros."),
+ "ira-eua-israel": ("Guerra de Irán", "Irán × EE. UU. e Israel", "Empezó con ataques de EE. UU. e Israel contra Irán; Irán respondió en la región y bloqueó el estrecho de Ormuz. Los ataques en tierra y contra petroleros volvieron a mediados de noviembre. El 28/11 Irán dijo que Ormuz sigue cerrado y hubo un nuevo ataque con dron contra Kuwait; el 30/11 EE. UU. desaconsejó un nuevo ataque de Israel contra Irán."),
+ "iemen": ("Guerra en Yemen", "Hutíes × gobierno de Yemen y Arabia Saudita", "La lucha volvió en julio de 2026; los hutíes tomaron la costa del mar Rojo y atacan Arabia Saudita casi a diario."),
+ "sudao": ("Guerra civil en Sudán", "Ejército × RSF", "El ejército recuperó terreno en Kordofán; una misión de la ONU calificó de genocidio las atrocidades de las RSF en El Fasher."),
+ "somalia": ("Somalia × al Shabab", "Gobierno × al Shabab", "Insurgencia activa, en medio de una crisis política."),
+ "paquistao-ttp": ("Pakistán × talibanes paquistaníes", "Gobierno × TTP", "Insurgencia en Khyber Pakhtunkhwa."),
+ "paquistao-baloch": ("Pakistán × separatistas baluchis", "Gobierno × separatistas baluchis", "La violencia en Baluchistán subió mucho en 2026."),
+ "etiopia-fano": ("Etiopía × milicias Fano", "Gobierno × Fano (Amhara)", "Combates activos en Amhara."),
+ "etiopia-tigre": ("Guerra en Tigray", "Gobierno × TPLF y aliados", "Retomada en agosto de 2026; el gobierno tomó Mekelle en octubre."),
+ "nigeria-ei": ("Nigeria × Estado Islámico", "Gobierno × Boko Haram e ISWAP", "Combates en el noreste."),
+ "nigeria-noroeste": ("Nigeria: grupos armados en el noroeste", "Gobierno × grupos armados", "Secuestros masivos y ataques a aldeas."),
+ "burkina-jnim": ("Burkina Faso × JNIM", "Gobierno × JNIM y Estado Islámico", "El país más golpeado del Sahel."),
+ "mali-jnim": ("Malí × JNIM", "Gobierno × JNIM y Frente de Liberación del Azawad", "El JNIM declaró un bloqueo a Bamako en abril."),
+ "congo-m23": ("Guerra en el este del Congo", "Ejército y milicias × M23/AFC (apoyado por Ruanda)", "Los combates siguen en Kivu pese a los acuerdos de Doha y Washington."),
+ "mianmar": ("Guerra civil en Myanmar", "Junta militar × resistencia y grupos étnicos armados", "Guerra civil en todo el país desde el golpe."),
+ "israel-hezbollah": ("Israel × Hezbolá (Líbano)", "Israel × Hezbolá", "Fue guerra este año; tregua en el papel desde abril, con ataques israelíes continuos."),
+ "israel-gaza": ("Israel × Hamás (Gaza)", "Israel × Hamás y grupos aliados", "Alto el fuego en el papel desde oct/2025. El 18/11 empezó la primera gran ofensiva terrestre israelí en el centro de Gaza desde la tregua; el 30/11 la Junta de Paz advirtió en la ONU que el alto el fuego no durará mucho más sin un cambio real."),
+ "siria": ("Conflictos en Siria", "Gobierno de transición × Estado Islámico, grupos locales; posiciones israelíes", "Varios conflictos menores después de Asad."),
+ "iraque": ("Irak", "Fuerzas iraquíes × fuerzas de EE. UU. e Israel (registro preliminar)", "Conflicto nuevo ligado a la guerra de Irán."),
+ "paquistao-afeganistao": ("Pakistán × Afganistán", "Pakistán × gobierno talibán", "Intercambio de ataques en la frontera desde febrero."),
+ "afeganistao-interno": ("Afganistán interno", "Talibanes × Estado Islámico-K y Frente de Resistencia", "Insurgencias de menor escala."),
+ "india": ("India: maoístas y Cachemira", "Fuerzas indias × insurgentes maoístas; tensión con Pakistán en Cachemira", "Insurgencia en el centro y el este; Cachemira en alerta."),
+ "sudao-do-sul": ("Sudán del Sur", "Gobierno × SPLA-IO", "Combate armado por debajo del nivel de guerra."),
+ "rca": ("República Centroafricana", "Gobierno y fuerzas rusas × rebeldes", "Combate armado por debajo del nivel de guerra."),
+ "niger": ("Níger", "Ejército × Estado Islámico Sahel, JNIM y Boko Haram", "Combate armado por debajo del nivel de guerra."),
+ "camaroes": ("Camerún (regiones anglófonas)", "Ejército × separatistas anglófonos", "Combate armado por debajo del nivel de guerra."),
+ "mocambique": ("Mozambique (Cabo Delgado)", "Fuerzas de Mozambique y Ruanda × Estado Islámico", "Combate armado por debajo del nivel de guerra."),
+ "tailandia-sul": ("Tailandia (sur)", "Fuerzas tailandesas × insurgentes malayo-musulmanes", "Combate armado por debajo del nivel de guerra."),
+ "filipinas": ("Filipinas", "Fuerzas Armadas × Nuevo Ejército del Pueblo y grupos islamistas", "Combate armado por debajo del nivel de guerra."),
+ "papua": ("Indonesia (Papúa)", "Fuerzas indonesias × Ejército de Liberación de Papúa Occidental", "Combate armado por debajo del nivel de guerra."),
+ "mexico": ("México: cárteles", "Cárteles entre sí y contra las fuerzas de seguridad", "Combate armado por debajo del nivel de guerra."),
+ "haiti": ("Haití: pandillas", "Policía y misión internacional × coalición de pandillas Viv Ansanm", "Combate armado por debajo del nivel de guerra."),
+ "colombia": ("Colombia", "Fuerzas Armadas × ELN, disidencias de las FARC y Clan del Golfo", "Combate armado por debajo del nivel de guerra."),
+ "equador": ("Ecuador", "Fuerzas Armadas × crimen organizado", "Combate armado por debajo del nivel de guerra."),
+ "benin-togo": ("Benín y Togo (norte)", "Ejércitos × JNIM", "El conflicto del Sahel llegando a la costa."),
+ "etiopia-eritreia": ("Etiopía × Eritrea", "Etiopía × Eritrea", "Relaciones rotas en oct/2026. El 12/11 la ACLED registró drones etíopes cerca de Badme y artillería eritrea contra posiciones etíopes; tropas de ambos lados se concentran en la frontera. Eritrea lo niega."),
+ "china-taiwan": ("China × Taiwán", "China × Taiwán", "Presión militar sin combate."),
+ "russia-otan": ("Rusia × OTAN (flanco oriental)", "Rusia × Polonia y los países bálticos", "Amenazas e incidentes, sin combate."),
+ "eua-venezuela": ("EE. UU. × Venezuela", "EE. UU. × Venezuela", "Operación estadounidense en enero, terminada al día siguiente."),
+ "tailandia-camboja": ("Tailandia × Camboya", "Tailandia × Camboya", "Los combates en la frontera terminaron con un alto el fuego."),
+}
+# O campo "desde" às vezes traz texto: versões em inglês e espanhol (antes o inglês mostrava o português).
+DESDE = {
+ "2014 (retomada em jul/2026)": ("2014 (resumed Jul 2026)", "2014 (retomada en jul/2026)"),
+ "2020 (retomada em ago/2026)": ("2020 (resumed Aug 2026)", "2020 (retomada en ago/2026)"),
+ "2023 (retomada em mar/2026)": ("2023 (resumed Mar 2026)", "2023 (retomada en mar/2026)"),
+ "2025 (combates na fronteira desde nov/2026)": ("2025 (border fighting since Nov 2026)", "2025 (combates en la frontera desde nov/2026)"),
+}
+for x in C:
+    assert x["id"] in ES, "falta o espanhol de " + x["id"]
+    x["nome_es"], x["partes_es"], x["situacao_es"] = ES[x["id"]]
+    if x["desde"] in DESDE:
+        x["desde_en"], x["desde_es"] = DESDE[x["desde"]]
 AREA = {"russia-ucrania": "ucrania"}  # área hachurada ligada ao conflito (areas.json)
 for x in C:
     x["nomes"] = NOMES.get(x["id"], [])
