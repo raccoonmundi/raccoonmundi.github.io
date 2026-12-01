@@ -32,7 +32,7 @@ O workflow também roda sozinho quando algo muda em `site/` ou `robo/`. A coleta
 
 | O que mudar | Onde |
 | --- | --- |
-| Passar da fase de teste (10 países) para todos | `robo/config.json`: `"modo": "completo"` |
+| Passar da fase de teste (11 países, com a Costa Rica desde 01/12/2026) para todos | `robo/config.json`: `"modo": "completo"` |
 | Lista de mídia estatal ou sites bloqueados | `robo/config.json`: `midia_estatal`, `bloqueio` |
 | Temas geopolíticos do GDELT que contam | `robo/config.json`: `temas_fortes` (valem 2 pontos) e `temas_gerais` (1 ponto) |
 | Temas em foco | `site/data/temas.json` (a rodada do Raccoon Mundi mantém). Cada tema lista países e grupos de nomes: a matéria precisa citar ao menos um nome de cada grupo |
