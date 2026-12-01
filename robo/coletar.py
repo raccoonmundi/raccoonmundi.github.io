@@ -77,7 +77,10 @@ CCTLD_GENERICOS = {"tv", "io", "co", "me", "ai", "fm", "cc", "ws", "to", "gg", "
                    "ac", "cx", "la", "im", "eu", "su", "tk", "ml", "ga", "cf", "gq"}
 RE_TITULO = re.compile(r"<PAGE_TITLE>(.*?)</PAGE_TITLE>", re.S)
 RE_SEPARADOR = re.compile(r"(\s+[|—–-]\s+|\s*:\s+)")
-TRAD_VERSAO = 3  # mude para refazer todas as traduções
+TRAD_VERSAO = 4  # mude para refazer todas as traduções (4: NLLB como tradutor principal, mudança 48)
+NLLB_MODELO = os.environ.get("NLLB_MODELO", os.path.join(RAIZ, "modelos", "nllb-1.3b"))
+NLLB_FORA = {"zh"}  # chinês: o NLLB inventa nomes ("Intel", "Siemens"); fica com o Argos
+CACHE_TRAD = os.path.join(RAIZ, ".estado-robo", "traducoes.json")  # traduções por título, guardadas entre rodadas
 # Conferência das traduções (mudança 46): o Argos às vezes devolve lixo ("mainstremainstre...",
 # "apre-ci-ta-se") ou deixa o texto sem traduzir. Tradução ruim é descartada: o site mostra o título
 # original e a próxima rodada tenta de novo.
@@ -470,21 +473,66 @@ def traducao_ruim(origem, trad, de):
     return None
 
 
+def carregar_cache_trad():
+    try:
+        with open(CACHE_TRAD, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def gravar_cache_trad(cache):
+    limite = (agora() - dt.timedelta(days=10)).strftime("%Y-%m-%d")
+    vivos = {k: v for k, v in cache.items() if v.get("u", "") >= limite and v.get("tv") == TRAD_VERSAO}
+    if len(vivos) > 30000:
+        vivos = dict(sorted(vivos.items(), key=lambda kv: kv[1].get("u", ""), reverse=True)[:30000])
+    os.makedirs(os.path.dirname(CACHE_TRAD), exist_ok=True)
+    with open(CACHE_TRAD, "w", encoding="utf-8") as f:
+        json.dump(vivos, f, ensure_ascii=False)
+
+
+def chave_trad(it):
+    return f"{it.get('lc') or '?'}|{chave_titulo(it['titulo_original'])}"
+
+
+def abrir_nllb(log):
+    """O tradutor principal (mudança 48): NLLB-200 1.3B em CTranslate2 (robo/traducao_nllb.py). None se não der."""
+    if not os.path.exists(os.path.join(NLLB_MODELO, "model.bin")):
+        log(f"  NLLB não encontrado em {NLLB_MODELO}: fica o Argos")
+        return None
+    try:
+        from traducao_nllb import TradutorNLLB
+        return TradutorNLLB(NLLB_MODELO)
+    except Exception as e:  # noqa: BLE001
+        log(f"  não consegui abrir o NLLB ({e}): fica o Argos")
+        return None
+
+
 def traduzir(itens, anteriores, log):
+    """Título em inglês e em português. Ordem: tradução já feita (notícia anterior ou cache por título),
+    NLLB (principal), Argos (reserva e chinês). Toda tradução passa pela conferência traducao_ruim."""
     for it in itens:
         if it.get("tv") != TRAD_VERSAO:  # tradução de uma versão antiga: refaz
             it["titulo_en"] = it["titulo_pt"] = None
-    for it in itens:  # reaproveita as traduções já feitas
+    cache, hoje, do_cache = carregar_cache_trad(), agora().strftime("%Y-%m-%d"), 0
+    for it in itens:  # reaproveita as traduções já feitas (da notícia ou do mesmo título visto antes)
         p = anteriores.get(it["id"])
         if p and p.get("tv") == TRAD_VERSAO:
             it["titulo_en"] = it.get("titulo_en") or p.get("titulo_en")
             it["titulo_pt"] = it.get("titulo_pt") or p.get("titulo_pt")
+            it["motor"] = it.get("motor") or p.get("motor")
+        c = cache.get(chave_trad(it))
+        if c and c.get("tv") == TRAD_VERSAO and not (it.get("titulo_en") and it.get("titulo_pt")):
+            it["titulo_en"] = it.get("titulo_en") or c.get("en")
+            it["titulo_pt"] = it.get("titulo_pt") or c.get("pt")
+            it["motor"] = it.get("motor") or c.get("m")
+            do_cache += 1
         if it.get("lc") == "en":
             it["titulo_en"] = it["titulo_original"]
         if it.get("lc") == "pt":
             it["titulo_pt"] = it["titulo_original"]
     refeitas = 0
-    for it in itens:  # tradução reaproveitada que saiu quebrada: refaz (o português vem do inglês)
+    for it in itens:  # tradução reaproveitada que saiu quebrada: refaz
         lc = it.get("lc")
         if lc != "en" and it.get("titulo_en") and traducao_ruim(it["titulo_original"], it["titulo_en"], lc):
             it["titulo_en"] = None
@@ -498,89 +546,141 @@ def traduzir(itens, anteriores, log):
                 refeitas += 1
     if refeitas:
         log(f"  {refeitas} traduções quebradas de rodadas anteriores serão refeitas")
-    pendentes = [it for it in itens if not (it.get("titulo_en") and it.get("titulo_pt"))]
-    if not pendentes:
-        return {}
-    try:
-        import argostranslate.package as pacote
-        import argostranslate.translate as tradutor
-    except ImportError:
-        log("Argos Translate não instalado: os títulos ficam no idioma original.")
-        return {"erro": "argos ausente"}
-    pacote.update_package_index()
-    disponiveis = pacote.get_available_packages()
-    instalados = {(p.from_code, p.to_code) for p in pacote.get_installed_packages()}
-    falhas = set()
-
-    def garantir(de, para):
-        if (de, para) in instalados:
-            return True
-        if (de, para) in falhas:
-            return False
-        pk = next((p for p in disponiveis if p.from_code == de and p.to_code == para), None)
-        if not pk:
-            falhas.add((de, para))
-            return False
-        try:
-            log(f"  instalando modelo {de}->{para}")
-            pacote.install_from_path(pk.download())
-            instalados.add((de, para))
-            return True
-        except Exception as e:  # noqa: BLE001
-            log(f"  não consegui instalar {de}->{para}: {e}")
-            falhas.add((de, para))
-            return False
-
-    destino_pt = "pb" if any(p.from_code == "en" and p.to_code == "pb" for p in disponiveis) else "pt"
-
-    def tr(texto, de, para):
-        # traduz cada trecho separado por ":" ou travessão: o Argos às vezes descarta o que vem depois deles
-        try:
-            pedacos = RE_SEPARADOR.split(texto)
-            saida = []
-            for i, p in enumerate(pedacos):
-                if i % 2 or not re.search(r"\w", p):
-                    saida.append(p)
-                    continue
-                trad = tradutor.translate(p, de, para).strip()
-                if i < len(pedacos) - 1 or not p.rstrip().endswith((".", "!", "?")):
-                    trad = trad.rstrip(".:;")  # o Argos acrescenta ponto final que o título não tem
-                saida.append(trad)
-            return "".join(saida).strip() or None
-        except Exception as e:  # noqa: BLE001
-            log(f"  falha ao traduzir ({de}->{para}): {e}")
-            return None
-
-    def tr_conferido(texto, de, para):
-        """Traduz e confere; se sair lixo, tenta o título inteiro de uma vez; se ainda sair lixo, desiste."""
-        t1 = tr(texto, de, para)
-        motivo = traducao_ruim(texto, t1, de)
-        if not motivo:
-            return t1
-        try:
-            t2 = tradutor.translate(texto, de, para).strip().rstrip(".:;") or None
-        except Exception:  # noqa: BLE001
-            t2 = None
-        if not traducao_ruim(texto, t2, de):
-            return t2
-        cont["descartadas"] += 1
-        log(f"  tradução descartada ({de}->{para}, {motivo}): {texto[:70]!r} -> {(t1 or '')[:50]!r}")
-        return None
-
-    cont = {"en": 0, "pt": 0, "sem_modelo": {}, "descartadas": 0, "refeitas": refeitas}
+    cont = {"nllb_en": 0, "nllb_pt": 0, "argos_en": 0, "argos_pt": 0, "cache": do_cache, "sem_modelo": {},
+            "descartadas": 0, "refeitas": refeitas}
     for it in itens:
         it["tv"] = TRAD_VERSAO
-    for it in pendentes:
-        lc = it.get("lc")
-        if not it.get("titulo_en") and lc and lc != "en":
-            if garantir(lc, "en"):
-                it["titulo_en"] = tr_conferido(it["titulo_original"], lc, "en")
-                cont["en"] += bool(it["titulo_en"])
-            else:
-                cont["sem_modelo"][it["idioma"]] = cont["sem_modelo"].get(it["idioma"], 0) + 1
-        if not it.get("titulo_pt") and it.get("titulo_en") and garantir("en", destino_pt):
-            it["titulo_pt"] = tr_conferido(it["titulo_en"], "en", destino_pt)
-            cont["pt"] += bool(it["titulo_pt"])
+    falta = lambda: [it for it in itens if it.get("lc") and not (it.get("titulo_en") and it.get("titulo_pt"))]
+
+    # 1. NLLB (principal): inglês do original; português direto das línguas próximas e, das outras, do inglês
+    nllb_pend = [it for it in falta() if it["lc"] not in NLLB_FORA]
+    nllb = abrir_nllb(log) if nllb_pend else None
+    if nllb:
+        from traducao_nllb import PT_DIRETO
+        grupos = {}
+        for it in nllb_pend:
+            if nllb.sabe(it["lc"]):
+                grupos.setdefault(it["lc"], []).append(it)
+        for lc, its in grupos.items():
+            try:
+                en, pt = nllb.titulos([it["titulo_original"] for it in its], lc)
+            except Exception as e:  # noqa: BLE001
+                log(f"  NLLB falhou em {lc} ({e}): fica o Argos")
+                continue
+            for it, e, p in zip(its, en, pt):
+                en_ruim = bool(e) and lc != "en" and bool(traducao_ruim(it["titulo_original"], e, lc))
+                if not it.get("titulo_en") and lc != "en":
+                    if e and not en_ruim:
+                        it["titulo_en"], it["motor"] = e, "nllb"
+                        cont["nllb_en"] += 1
+                    elif e:
+                        cont["descartadas"] += 1
+                        log(f"  NLLB descartado ({lc}->en): {it['titulo_original'][:60]!r} -> {e[:50]!r}")
+                if not it.get("titulo_pt") and lc != "pt":
+                    base, de = (it["titulo_original"], lc) if lc in PT_DIRETO else (e or it["titulo_original"], "en")
+                    if lc not in PT_DIRETO and (en_ruim or not e):
+                        p = None  # o português dessas línguas sai do inglês: inglês ruim, português ruim
+                    if p and not traducao_ruim(base, p, de):
+                        it["titulo_pt"], it["motor"] = p, "nllb"
+                        cont["nllb_pt"] += 1
+                    elif p:
+                        cont["descartadas"] += 1
+                        log(f"  NLLB descartado ({lc}->pt): {base[:60]!r} -> {p[:50]!r}")
+
+    # 2. Argos (reserva, e o chinês): o que o NLLB não traduziu
+    pendentes = falta()
+    if pendentes:
+        try:
+            import argostranslate.package as pacote
+            import argostranslate.translate as tradutor
+        except ImportError:
+            log("Argos Translate não instalado: o que faltou fica no idioma original.")
+            pacote = None
+        if pacote:
+            pacote.update_package_index()
+            disponiveis = pacote.get_available_packages()
+            instalados = {(p.from_code, p.to_code) for p in pacote.get_installed_packages()}
+            falhas = set()
+
+            def garantir(de, para):
+                if (de, para) in instalados:
+                    return True
+                if (de, para) in falhas:
+                    return False
+                pk = next((p for p in disponiveis if p.from_code == de and p.to_code == para), None)
+                if not pk:
+                    falhas.add((de, para))
+                    return False
+                try:
+                    log(f"  instalando modelo {de}->{para}")
+                    pacote.install_from_path(pk.download())
+                    instalados.add((de, para))
+                    return True
+                except Exception as e:  # noqa: BLE001
+                    log(f"  não consegui instalar {de}->{para}: {e}")
+                    falhas.add((de, para))
+                    return False
+
+            destino_pt = "pb" if any(p.from_code == "en" and p.to_code == "pb" for p in disponiveis) else "pt"
+
+            def tr(texto, de, para):
+                # traduz cada trecho separado por ":" ou travessão: o Argos às vezes descarta o que vem depois deles
+                try:
+                    pedacos = RE_SEPARADOR.split(texto)
+                    saida = []
+                    for i, p in enumerate(pedacos):
+                        if i % 2 or not re.search(r"\w", p):
+                            saida.append(p)
+                            continue
+                        trad = tradutor.translate(p, de, para).strip()
+                        if i < len(pedacos) - 1 or not p.rstrip().endswith((".", "!", "?")):
+                            trad = trad.rstrip(".:;")  # o Argos acrescenta ponto final que o título não tem
+                        saida.append(trad)
+                    return "".join(saida).strip() or None
+                except Exception as e:  # noqa: BLE001
+                    log(f"  falha ao traduzir ({de}->{para}): {e}")
+                    return None
+
+            def tr_conferido(texto, de, para):
+                """Traduz e confere; se sair lixo, tenta o título inteiro de uma vez; se ainda sair lixo, desiste."""
+                t1 = tr(texto, de, para)
+                motivo = traducao_ruim(texto, t1, de)
+                if not motivo:
+                    return t1
+                try:
+                    t2 = tradutor.translate(texto, de, para).strip().rstrip(".:;") or None
+                except Exception:  # noqa: BLE001
+                    t2 = None
+                if not traducao_ruim(texto, t2, de):
+                    return t2
+                cont["descartadas"] += 1
+                log(f"  tradução descartada ({de}->{para}, {motivo}): {texto[:70]!r} -> {(t1 or '')[:50]!r}")
+                return None
+
+            for it in pendentes:
+                lc = it.get("lc")
+                if not it.get("titulo_en") and lc != "en":
+                    if garantir(lc, "en"):
+                        it["titulo_en"] = tr_conferido(it["titulo_original"], lc, "en")
+                        if it["titulo_en"]:
+                            cont["argos_en"] += 1
+                            it["motor"] = it.get("motor") or "argos"
+                    else:
+                        cont["sem_modelo"][it["idioma"]] = cont["sem_modelo"].get(it["idioma"], 0) + 1
+                if not it.get("titulo_pt") and it.get("titulo_en") and garantir("en", destino_pt):
+                    it["titulo_pt"] = tr_conferido(it["titulo_en"], "en", destino_pt)
+                    if it["titulo_pt"]:
+                        cont["argos_pt"] += 1
+                        it["motor"] = it.get("motor") or "argos"
+
+    for it in itens:  # guarda por título: a mesma manchete que sai e volta ao mapa não é traduzida de novo
+        if it.get("lc") and (it.get("titulo_en") or it.get("titulo_pt")):
+            cache[chave_trad(it)] = {"en": it.get("titulo_en"), "pt": it.get("titulo_pt"), "m": it.get("motor"),
+                                     "tv": TRAD_VERSAO, "u": hoje}
+    try:
+        gravar_cache_trad(cache)
+    except Exception as e:  # noqa: BLE001
+        log(f"  não consegui gravar o cache de traduções: {e}")
     return cont
 
 

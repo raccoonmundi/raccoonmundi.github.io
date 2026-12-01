@@ -143,7 +143,8 @@ class TradutorNLLB:
         import transformers
         self.tr = ctranslate2.Translator(pasta_modelo, device="cpu", compute_type="int8",
                                          intra_threads=os.cpu_count() or 4)
-        self.tok = transformers.AutoTokenizer.from_pretrained(nome_hf)  # o tokenizador é o mesmo para 600M e 1.3B
+        local = os.path.join(pasta_modelo, "tokenizer")  # guardado junto do modelo (o robô não depende do Hugging Face)
+        self.tok = transformers.AutoTokenizer.from_pretrained(local if os.path.isdir(local) else nome_hf)
         self.beam = beam
 
     def sabe(self, lc):

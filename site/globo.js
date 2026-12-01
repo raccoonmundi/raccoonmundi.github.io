@@ -65,7 +65,7 @@
       creditoGuerra: 'Occupied areas: ',
       agora: 'just now', ha: function (n, u) { return n + ' ' + u + ' ago'; }, u: { m: 'min', h: 'h', d: 'd' },
       erro: 'Could not load the map data. Try reloading the page.', expandir: 'Expand panel', legenda: 'Legend', modoEscuro: 'Dark mode',
-      noticiasBotao: 'News', voltarMundo: '← World', fecharNoticias: 'Map ✕',
+      noticiasBotao: 'News', voltarMundo: '← World', fecharNoticias: 'Map ✕', creditoTraducao: 'Machine translation: ',
       abrirNoticias: function (n) { return 'Open the news (' + n + ')'; }
     },
     pt: {
@@ -126,7 +126,7 @@
       creditoGuerra: 'Áreas ocupadas: ',
       agora: 'agora', ha: function (n, u) { return 'há ' + n + ' ' + u; }, u: { m: 'min', h: 'h', d: 'd' },
       erro: 'Não foi possível carregar os dados do mapa. Tente recarregar a página.', expandir: 'Expandir painel', legenda: 'Legenda', modoEscuro: 'Modo escuro',
-      noticiasBotao: 'Notícias', voltarMundo: '← Mundo', fecharNoticias: 'Mapa ✕',
+      noticiasBotao: 'Notícias', voltarMundo: '← Mundo', fecharNoticias: 'Mapa ✕', creditoTraducao: 'Tradução automática: ',
       abrirNoticias: function (n) { return 'Abrir as notícias (' + n + ')'; }
     }
   };
@@ -1371,6 +1371,9 @@
     if (G.guerraMeta) r.appendChild(el('p', {}, [t('creditoGuerra'), el('a', { href: 'https://deepstatemap.live', target: '_blank', rel: 'noopener', text: 'DeepStateMap' }), ', ' + dataCurta(G.guerraMeta.data) + '.']));
     r.appendChild(el('p', {}, [t('creditos'), el('a', { href: 'https://www.naturalearthdata.com', target: '_blank', rel: 'noopener', text: 'Natural Earth' }),
       estado.l === 'pt' ? ' e do ' : ' and ', el('a', { href: 'https://www.gdeltproject.org', target: '_blank', rel: 'noopener', text: 'GDELT' }), '.']));
+    // crédito pedido pela licença do NLLB (CC-BY-NC 4.0) — mudança 48
+    r.appendChild(el('p', {}, [t('creditoTraducao'), el('a', { href: 'https://ai.meta.com/research/no-language-left-behind/', target: '_blank', rel: 'noopener', text: 'NLLB-200 (Meta)' }),
+      ', CC BY-NC 4.0' + (estado.l === 'pt' ? ', e Argos Translate.' : ', and Argos Translate.')]));
   }
   function mudarCor(m) { estado.cor = m; gravarRota(); renderLentes(); renderLegenda(); renderPainel(); restyle(); }
   /* Lentes (Cor por): no alto do mapa, à direita; no celular, uma lista compacta */

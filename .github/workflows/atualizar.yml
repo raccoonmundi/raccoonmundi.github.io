@@ -82,6 +82,31 @@ jobs:
         run: |
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install -r robo/requirements.txt
+          pip install ctranslate2==4.9.1 transformers==5.24.1 sentencepiece==0.2.3  # tradutor NLLB (mudança 48)
+
+      # Tradutor principal (mudança 48): NLLB-200 1.3B da Meta (licença CC-BY-NC 4.0, uso sem fins lucrativos),
+      # convertido para CTranslate2 int8 e guardado no cache. Se faltar, o robô traduz com o Argos.
+      - name: Restaurar o tradutor NLLB
+        id: nllb
+        uses: actions/cache/restore@v4
+        with:
+          path: modelos/nllb-1.3b
+          key: nllb-1.3b-ct2-int8-v1
+
+      - name: Preparar o tradutor NLLB (só quando não veio do cache)
+        if: steps.nllb.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: |
+          ct2-transformers-converter --model facebook/nllb-200-distilled-1.3B --output_dir modelos/nllb-1.3b --quantization int8
+          python -c "from transformers import AutoTokenizer; AutoTokenizer.from_pretrained('facebook/nllb-200-distilled-1.3B').save_pretrained('modelos/nllb-1.3b/tokenizer')"
+
+      - name: Guardar o tradutor NLLB no cache
+        if: steps.nllb.outputs.cache-hit != 'true' && hashFiles('modelos/nllb-1.3b/model.bin') != ''
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: modelos/nllb-1.3b
+          key: nllb-1.3b-ct2-int8-v1
 
       - name: Atualizar áreas em guerra (DeepStateMap)
         run: python robo/zonas_guerra.py

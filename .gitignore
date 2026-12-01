@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 .argos-list
 .estado-robo/
+modelos/

@@ -65,6 +65,20 @@ Depois de mudar qualquer um dos dois, rode `python3 ferramentas/montar_globo.py`
 No globo, a seleção sobe em 3D e a câmera inclina; `globo.html?3d=0` volta ao destaque plano (sombra, área erguida e contorno).
 Monumentos 3D em estilo maquete (blocos próprios, sem modelos de terceiros): `site/data/monumentos.json` é gerado por `python3 ferramentas/gerar_monumentos.py` (edite o gerador). A referência de cada país aparece a partir do zoom de país ou com o país selecionado; as referências dos estados brasileiros, só com o estado selecionado. Maquetes vizinhas que encavalariam ficam só com a mais conhecida (ou a da seleção). `globo.html?monumentos=0` desliga.
 
+## Tradução dos títulos
+
+Desde 01/12/2026 (mudança 48), o tradutor principal é o **NLLB-200 distilled 1.3B**, da Meta (licença CC BY-NC 4.0: uso sem fins lucrativos, com crédito no rodapé do site), rodando em CTranslate2 int8 dentro do GitHub Actions (`robo/traducao_nllb.py`). Escolhido depois de três rodadas de teste lado a lado (`ferramentas/teste_traducao/`, workflow "Teste de tradução").
+
+- **Inglês:** direto do título original.
+- **Português:** direto do original para línguas próximas (espanhol, francês, italiano, romeno, catalão, galego) e, das outras, a partir do inglês do NLLB (o direto inverteu o sentido no hebraico). Ajustado para o português do Brasil (Irão → Irã, Médio Oriente → Oriente Médio, "está a praticar" → "está praticando"…).
+- **Título dividido** em ":" ou travessão só quando as duas partes têm 3+ palavras (parte curta sozinha vira lixo).
+- **Reserva:** o Argos Translate traduz o que o NLLB não traduziu e o chinês (o NLLB inventa nomes em chinês).
+- **Conferência:** toda tradução passa por `traducao_ruim` (repetição, tamanho absurdo, texto não traduzido…); a ruim é descartada e o site mostra o título original.
+- **Cache por título** (`.estado-robo/traducoes.json`, 10 dias): a mesma manchete não é traduzida de novo.
+- O modelo fica no cache do Actions (`nllb-1.3b-ct2-int8-v1`); se o cache sumir, o workflow converte de novo (~2 min) a partir do Hugging Face.
+
+Se o projeto passar a ter fins lucrativos, trocar por um tradutor pago (ver `claude/traducao.md` no projeto).
+
 ## Avisos do robô (vigia)
 
 A cada rodada, `robo/vigia.py` confere três coisas e, se for o caso, abre uma issue com a etiqueta `aviso-robo`, atribuída ao Kauê (o GitHub manda e-mail e notificação no app):
