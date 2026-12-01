@@ -33,7 +33,7 @@
       semColeta: 'This country is not collected yet in the test phase.',
       semFonte: 'GDELT has no source code for this territory.',
       ver: 'No separate collection for this territory. See ',
-      abrir: 'Open story ↗', lerTraduzido: 'Read translated', traduzir: 'Translate', estatal: 'State media', exilio: 'Media in exile', original: 'Original',
+      abrir: 'Open story ↗', lerTraduzido: 'Read translated', traduzir: 'Translate', estatal: 'State media', exilio: 'Media in exile', exterior: 'Abroad', sobrePaises: 'About', original: 'Original',
       atualizado: function (t) { return 'Updated ' + t + ' (Brasília time).'; },
       aindaNao: 'The first collection has not run yet.',
       teste: function (n) { return 'Test phase: ' + n + ' countries collected.'; },
@@ -94,7 +94,7 @@
       semColeta: 'Este país ainda não é coletado na fase de teste.',
       semFonte: 'O GDELT não tem código de fonte para este território.',
       ver: 'Território sem coleta própria. Veja ',
-      abrir: 'Abrir matéria ↗', lerTraduzido: 'Ler traduzido', traduzir: 'Traduzir', estatal: 'Mídia estatal', exilio: 'Mídia no exílio', original: 'Original',
+      abrir: 'Abrir matéria ↗', lerTraduzido: 'Ler traduzido', traduzir: 'Traduzir', estatal: 'Mídia estatal', exilio: 'Mídia no exílio', exterior: 'Exterior', sobrePaises: 'Sobre', original: 'Original',
       atualizado: function (t) { return 'Atualizado em ' + t + ' (horário de Brasília).'; },
       aindaNao: 'A primeira coleta ainda não rodou.',
       teste: function (n) { return 'Fase de teste: ' + n + ' países coletados.'; },
@@ -357,8 +357,27 @@
     'Indian': 'IN', 'New Delhi': 'IN', 'Modi': 'IN', 'Brazilian': 'BR', 'Lula': 'BR', 'German': 'DE', 'Berlin': 'DE', 'Nigerian': 'NG', 'Abuja': 'NG',
     'Houthis': 'YE', 'Houthi': 'YE', 'Yemeni': 'YE', 'Syrian': 'SY', 'Lebanese': 'LB', 'Hezbollah': 'LB', 'Turkish': 'TR', 'Japanese': 'JP', 'Tokyo': 'JP',
     'British': 'GB', 'London': 'GB', 'UK': 'GB', 'French': 'FR', 'Paris': 'FR', 'Macron': 'FR', 'Taiwanese': 'TW', 'Taipei': 'TW',
+    'Pequim': 'CN', 'Moscou': 'RU', 'Teerã': 'IR', 'Casa Branca': 'US', 'Pentágono': 'US', 'EUA': 'US', 'Lisboa': 'PT', 'Lisbon': 'PT', 'Londres': 'GB',
     'North Korea': 'KP', 'Pyongyang': 'KP', 'South Korea': 'KR', 'Seoul': 'KR', 'Pakistani': 'PK', 'Venezuelan': 'VE', 'Mexican': 'MX',
     'Abkhazia': 'GE', 'South Ossetia': 'GE', 'Georgian': 'GE' };
+  // Mudança 50: adjetivos de país em português (argentinas, russos, chinês...) e alguns líderes, para achar o país citado
+  (function () {
+    var formas = function (raiz, k, fins) { fins.forEach(function (f) { ATALHOS_PAIS[raiz + f] = k; }); };
+    var oa = ['o', 'a', 'os', 'as'];
+    [['argentin', 'AR'], ['venezuelan', 'VE'], ['colombian', 'CO'], ['mexican', 'MX'], ['paraguai', 'PY'], ['bolivian', 'BO'],
+     ['chilen', 'CL'], ['peruan', 'PE'], ['uruguai', 'UY'], ['cuban', 'CU'], ['ucranian', 'UA'], ['iranian', 'IR'],
+     ['palestin', 'PS'], ['russ', 'RU'], ['britânic', 'GB'], ['indian', 'IN'], ['turc', 'TR'], ['egípci', 'EG'],
+     ['nigerian', 'NG'], ['norte-american', 'US'], ['sul-corean', 'KR'], ['norte-corean', 'KP'], ['iraquian', 'IQ'],
+     ['afeg', 'AF'], ['paquistan', 'PK'], ['sudanes', 'SD'], ['etíope', 'ET']].forEach(function (x) { formas(x[0], x[1], x[0] === 'afeg' ? ['ão', 'ã', 'ãos', 'ãs'] : x[0] === 'etíope' ? ['', 's'] : oa); });
+    [['israelense', 'IL'], ['estadunidense', 'US'], ['saudita', 'SA'], ['iemenita', 'YE'], ['israelita', 'IL']].forEach(function (x) { formas(x[0], x[1], ['', 's']); });
+    [['chines', 'CN', ['a', 'es', 'as']], ['japones', 'JP', ['a', 'es', 'as']], ['frances', 'FR', ['a', 'es', 'as']], ['libanes', 'LB', ['a', 'es', 'as']]]
+      .forEach(function (x) { formas(x[0], x[1], x[2]); });
+    ATALHOS_PAIS['chinês'] = 'CN'; ATALHOS_PAIS['japonês'] = 'JP'; ATALHOS_PAIS['francês'] = 'FR'; ATALHOS_PAIS['libanês'] = 'LB';
+    ['alemão', 'alemã', 'alemães', 'alemãs'].forEach(function (w) { ATALHOS_PAIS[w] = 'DE'; });
+    [['Kim Jong-un', 'KP'], ['Kim Jong Un', 'KP'], ['Pyongyang', 'KP'], ['Erdogan', 'TR'], ['Erdoğan', 'TR'], ['Milei', 'AR'],
+     ['Maduro', 'VE'], ['Khamenei', 'IR'], ['Pezeshkian', 'IR'], ['Starmer', 'GB'], ['Meloni', 'IT'], ['Eisenkot', 'IL'],
+     ['Hamas', 'PS'], ['Talibã', 'AF'], ['Taliban', 'AF']].forEach(function (x) { ATALHOS_PAIS[x[0]] = x[1]; });
+  })();
   var buscaPais = null;
   function paisesCitados(txt) {
     if (!buscaPais) {
@@ -808,6 +827,8 @@
     var titulo = el('h3', { class: 'titulo' }, [link ? el('a', { href: link, target: '_blank', rel: 'noopener', text: exib }) : exib]);
     var filhos = [titulo];
     if (exib !== it.titulo_original) filhos.push(el('p', { class: 'original', lang: it.lc || '', text: it.titulo_original }));
+    var fora = etiquetaExterior(it);
+    if (fora) filhos.push(fora);
     var idioma = estado.l === 'pt' ? (IDIOMAS_PT[it.idioma] || it.idioma) : it.idioma;
     var meta = el('div', { class: 'meta' }, [
       el('span', { class: 'veiculo', text: it.veiculo_nome || it.veiculo, title: it.veiculo }),
@@ -824,6 +845,23 @@
     }
     filhos.push(meta);
     return el('article', { class: 'item' }, filhos);
+  }
+  /* Mudança 50: notícia do país que fala do exterior ganha uma etiqueta com os países citados no título
+     (🌐 China · Coreia do Norte); tocar no nome abre o país. Sem país no título, mas só com lugares de fora: "Exterior". */
+  function etiquetaExterior(it) {
+    if (it.nivel !== 1 && !it.ex) return null;
+    var outros = paisesCitados([it.titulo_en, it.titulo_pt, it.titulo_original].filter(Boolean).join(' | '))
+      .filter(function (k) { return k !== it.pais && D.paises[k]; })
+      .sort(function (a, b) { return nomePais(a).localeCompare(nomePais(b)); });
+    if (!outros.length && !it.ex) return null;
+    var filhos = [el('span', { class: 'globo', 'aria-hidden': 'true', text: '🌐' })];
+    if (!outros.length) filhos.push(el('span', { class: 'pais-citado so-texto', text: t('exterior') }));
+    outros.slice(0, 3).forEach(function (k) {
+      filhos.push(el('button', { type: 'button', class: 'pais-citado', text: nomePais(k),
+        on: { click: function () { selecionar({ tipo: 'p', id: k }, true); } } }));
+    });
+    if (outros.length > 3) filhos.push(el('span', { class: 'pais-citado so-texto', text: '+' + (outros.length - 3) }));
+    return el('div', { class: 'citados', 'aria-label': t('sobrePaises') + ': ' + (outros.map(nomePais).join(', ') || t('exterior')) }, filhos);
   }
   function lista(itens) {
     if (!itens.length) return [el('p', { class: 'vazio', text: t('semNoticias') })];
