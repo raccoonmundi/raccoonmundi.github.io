@@ -65,6 +65,16 @@ Depois de mudar qualquer um dos dois, rode `python3 ferramentas/montar_globo.py`
 No globo, a seleção sobe em 3D e a câmera inclina; `globo.html?3d=0` volta ao destaque plano (sombra, área erguida e contorno).
 Monumentos 3D em estilo maquete (blocos próprios, sem modelos de terceiros): `site/data/monumentos.json` é gerado por `python3 ferramentas/gerar_monumentos.py` (edite o gerador). A referência de cada país aparece a partir do zoom de país ou com o país selecionado; as referências dos estados brasileiros, só com o estado selecionado. Maquetes vizinhas que encavalariam ficam só com a mais conhecida (ou a da seleção). `globo.html?monumentos=0` desliga.
 
+## Avisos do robô (vigia)
+
+A cada rodada, `robo/vigia.py` confere três coisas e, se for o caso, abre uma issue com a etiqueta `aviso-robo`, atribuída ao Kauê (o GitHub manda e-mail e notificação no app):
+
+1. **Possível ataque ou escalada:** um país hoje sem conflito ou em tensão aparece em notícias de ataque (míssil, bombardeio, invasão...) de 3+ veículos de 2+ países nas últimas 6 h. Títulos que citam uma guerra já marcada no mapa são ignorados. Fica aberta até alguém fechar.
+2. **País sem notícias:** país com muita notícia que ficou 8 h zerado, ou qualquer país da fase de testes ~24 h zerado. Fecha sozinha quando as notícias voltam.
+3. **Robô falhando:** 3 rodadas seguidas com a coleta falhando. Fecha sozinha quando o robô volta.
+
+Cada assunto tem um aviso só (novidades entram como comentário, no máximo a cada 3 h). Os avisos não mudam o mapa: a classificação de conflitos continua curada (o Claude lê as issues abertas e propõe). Teste: aba Actions › Atualizar mapa › Run workflow, com `teste_aviso` = `sim`.
+
 ## Quase em tempo real
 
 O workflow roda a cada 15 minutos (2 min depois de cada arquivo novo do GDELT, em :02, :17, :32 e :47). Quem mantém o ritmo é o **revezamento** (`robo/revezar.py`, job `revezar`): no fim de cada rodada ele espera o próximo horário e dispara a rodada seguinte. Foi preciso porque o agendador do GitHub (`on: schedule`) não disparou nenhuma vez neste repositório; o `cron` ficou só de reserva, de hora em hora, para religar o revezamento se ele parar. Qualquer push ou rodada manual também religa.
