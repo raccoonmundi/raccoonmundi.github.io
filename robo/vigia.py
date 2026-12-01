@@ -211,7 +211,19 @@ def avisar_ataques(achados, paises):
 
 
 # ------------------------------------------------------------------ 2. país sem notícias
-def paises_em_silencio(noticias):
+def config_vigia():
+    try:
+        with open(os.path.join(RAIZ, "robo", "config.json"), encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def paises_em_silencio(noticias, cfg=None):
+    """Mudança 60 (Fase 1): país que acabou de entrar na coleta (config "paises_estreia", até 7 dias) não dispara o
+    "24 h zerado"; territórios em "silencio_ignorar" (ex.: Malvinas) não disparam nada."""
+    cfg = config_vigia() if cfg is None else cfg
+    estreia, ignorar = cfg.get("paises_estreia", {}), set(cfg.get("silencio_ignorar", []))
     cont = noticias.get("contagens", {})
     if not cont:
         return []
@@ -219,9 +231,12 @@ def paises_em_silencio(noticias):
     corte = fim - dt.timedelta(hours=SILENCIO_H)
     mudos = []
     for k in noticias.get("paises_coletados", []):
+        if k in ignorar:
+            continue
         recente = sum(v.get(k, 0) for c, v in cont.items() if ler_carimbo(c) > corte)
         antes = sum(v.get(k, 0) for c, v in cont.items() if ler_carimbo(c) <= corte)
-        if recente == 0 and (antes >= SILENCIO_ANTES_MIN or antes == 0):
+        novo = k in estreia and (fim - dt.datetime.fromisoformat(estreia[k]).replace(tzinfo=fim.tzinfo)) < dt.timedelta(days=7)
+        if recente == 0 and (antes >= SILENCIO_ANTES_MIN or (antes == 0 and not novo)):
             mudos.append((k, antes))
     return mudos
 

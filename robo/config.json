@@ -11,7 +11,19 @@
   "IN",
   "DE",
   "NG",
-  "CR"
+  "CR",
+  "AR",
+  "BO",
+  "CL",
+  "CO",
+  "EC",
+  "GY",
+  "PE",
+  "PY",
+  "SR",
+  "UY",
+  "VE",
+  "FK"
  ],
  "janela_horas": 48,
  "horas_por_execucao_max": 13,
@@ -100,7 +112,20 @@
   "ukrinform.ua",
   "ukrinform.net",
   "nannews.ng",
-  "agenciabrasil.ebc.com.br"
+  "agenciabrasil.ebc.com.br",
+  "radionacional.com.ar",
+  "tvpublica.com.ar",
+  "abi.bo",
+  "boliviatv.bo",
+  "24horas.cl",
+  "rtvcnoticias.com",
+  "eltelegrafo.com.ec",
+  "guyanachronicle.com",
+  "andina.pe",
+  "tvperu.gob.pe",
+  "elperuano.pe",
+  "ip.gov.py",
+  "vtv.gob.ve"
  ],
  "midia_exilio": [
   "radiofarda.com",
@@ -170,5 +195,23 @@
   "CN": [
    "zh"
   ]
- }
+ },
+ "paises_estreia": {
+  "AR": "2026-12-01",
+  "BO": "2026-12-01",
+  "CL": "2026-12-01",
+  "CO": "2026-12-01",
+  "EC": "2026-12-01",
+  "GY": "2026-12-01",
+  "PE": "2026-12-01",
+  "PY": "2026-12-01",
+  "SR": "2026-12-01",
+  "UY": "2026-12-01",
+  "VE": "2026-12-01",
+  "FK": "2026-12-01"
+ },
+ "silencio_ignorar": [
+  "FK"
+ ],
+ "_fase1": "Fase 1 por regiões (pedido do Kauê em 01/12/2026): América do Sul primeiro. paises_estreia: o vigia não avisa \"24 h sem notícias\" nos 7 primeiros dias de um país; silencio_ignorar: territórios onde um dia sem notícia é normal."
 }

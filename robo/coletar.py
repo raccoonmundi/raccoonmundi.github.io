@@ -341,6 +341,9 @@ def classificar(iso, temas_reg, pontos, locs, proprios, estados, piloto, estado_
     return None, None
 
 
+NOME_ES_AMBIGUO = {"GD"}  # "Granada" é também cidade da Espanha e da Nicarágua
+
+
 class SinaisEstrangeiros:
     """Sinais de outro país num título: nome do país (paises.json), sigla, gentílico, capital, líder ou
     instituição internacional (robo/sinais.json). Confirmam o nível 1 depois da tradução."""
@@ -353,8 +356,8 @@ class SinaisEstrangeiros:
                 return
             self.lista.append((re.compile(r"(?<!\w)" + re.escape(t) + r"(?!\w)", 0 if caso else re.I), iso, caso))
         for iso, v in paises.items():
-            for k in ("nome_en", "nome_pt"):
-                if v.get(k):
+            for k in ("nome_en", "nome_pt", "nome_es"):  # espanhol desde a mudança 60 (títulos da América do Sul)
+                if v.get(k) and not (k == "nome_es" and iso in NOME_ES_AMBIGUO):
                     add(v[k], iso)
         for iso, termos in extras.items():
             if iso.startswith("_") and iso != "_intl":

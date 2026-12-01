@@ -329,7 +329,13 @@
   "venezuelanos",
   "venezuelanas",
   "caracas",
-  "maduro"
+  "maduro",
+  "venezuelans",
+  "venezolano",
+  "venezolana",
+  "venezolanos",
+  "venezolanas",
+  "miraflores"
  ],
  "AR": [
   "argentine",
@@ -338,7 +344,11 @@
   "argentina",
   "argentinos",
   "buenos aires",
-  "milei"
+  "milei",
+  "argentines",
+  "argentinians",
+  "argentinas",
+  "casa rosada"
  ],
  "MX": [
   "mexican",
@@ -359,7 +369,12 @@
   "colombiano",
   "colombiana",
   "bogotá",
-  "petro"
+  "petro",
+  "colombians",
+  "colombianos",
+  "colombianas",
+  "bogota",
+  "medellín"
  ],
  "ES": [
   "spanish",
@@ -458,5 +473,106 @@
   "costa ricans",
   "=Tico",
   "=Ticos"
+ ],
+ "BO": [
+  "bolivian",
+  "bolivians",
+  "boliviano",
+  "boliviana",
+  "bolivianos",
+  "bolivianas",
+  "santa cruz de la sierra",
+  "cochabamba"
+ ],
+ "CL": [
+  "chilean",
+  "chileans",
+  "chileno",
+  "chilena",
+  "chilenos",
+  "chilenas",
+  "valparaíso",
+  "valparaiso"
+ ],
+ "EC": [
+  "ecuadorian",
+  "ecuadorians",
+  "equatoriano",
+  "equatoriana",
+  "equatorianos",
+  "equatorianas",
+  "ecuatoriano",
+  "ecuatoriana",
+  "ecuatorianos",
+  "ecuatorianas",
+  "quito",
+  "guayaquil",
+  "noboa"
+ ],
+ "GY": [
+  "guyanese",
+  "guianense",
+  "guianenses",
+  "guyanés",
+  "guyanesa",
+  "guyaneses",
+  "essequibo",
+  "esequibo"
+ ],
+ "PE": [
+  "peruvian",
+  "peruvians",
+  "peruano",
+  "peruana",
+  "peruanos",
+  "peruanas",
+  "callao"
+ ],
+ "PY": [
+  "paraguayan",
+  "paraguayans",
+  "paraguaio",
+  "paraguaia",
+  "paraguaios",
+  "paraguaias",
+  "paraguayo",
+  "paraguaya",
+  "paraguayos",
+  "paraguayas",
+  "asunción",
+  "asuncion",
+  "assunção"
+ ],
+ "SR": [
+  "surinamese",
+  "surinamês",
+  "surinamesa",
+  "surinameses",
+  "surinamés",
+  "paramaribo"
+ ],
+ "UY": [
+  "uruguayan",
+  "uruguayans",
+  "uruguaio",
+  "uruguaia",
+  "uruguaios",
+  "uruguaias",
+  "uruguayo",
+  "uruguaya",
+  "uruguayos",
+  "uruguayas",
+  "montevidéu",
+  "montevideo",
+  "orsi"
+ ],
+ "FK": [
+  "falklands",
+  "falkland islands",
+  "malvinas",
+  "islas malvinas",
+  "ilhas malvinas",
+  "malvinense",
+  "malvinenses"
  ]
 }

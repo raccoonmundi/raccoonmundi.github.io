@@ -57,6 +57,15 @@ npx mapshaper -i /tmp/geo_disputadas_full.geojson -simplify 60% keep-shapes -o s
 
 Mapa: Raccoon Mundi, com dados do Natural Earth e do GDELT.
 
+## Fase 1 por regiões (mudança 60)
+
+A coleta abre região por região (pedido do Kauê em 01/12/2026). Primeira: **América do Sul**. Para abrir uma região:
+1. `robo/fontes.json`: veículos reconhecidos de cada país (domínio → nome; o domínio mais específico vence).
+2. `robo/config.json`: os países em `paises_teste`, a mídia estatal em `midia_estatal` e a data de entrada em `paises_estreia`
+   (nos 7 primeiros dias, o vigia não avisa "24 h sem notícias" daquele país; territórios como as Malvinas ficam em `silencio_ignorar`).
+3. `robo/sinais.json`: gentílicos, capitais e líderes em português, espanhol e inglês (confirmam o nível 1).
+Depois de algumas rodadas, o resumo da coleta mostra, por país, os veículos que o GDELT viu e que estão fora da lista: é dali que a lista melhora.
+
 ## Em foco (faixa no topo)
 
 Montado no navegador, sem o Claude, a partir das notícias de nível 1 e 2 do período (12, 24 ou 48 h). Junta as matérias que contam a mesma história e ordena pela repercussão (países e veículos). Muda com o "Cor por" (mudança 54):
