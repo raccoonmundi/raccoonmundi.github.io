@@ -43,10 +43,16 @@ def limpar_original(texto, lc):
     return texto.strip()
 
 
+def _sem_notas(t):
+    t = re.sub(r'(["“„«])\s*♪\s*', r"\1", t)
+    t = re.sub(r'\s*♪\s*(["”»])', r"\1", t)
+    return re.sub(r"\s*♪\s*", " ", t).strip()
+
+
 def arrumar_pontuacao(orig, trad):
     """Ajusta uma parte traduzida à pontuação da parte original."""
     t = (trad or "").strip()
-    t = re.sub(r"\s*♪\s*", " ", t).strip()          # o NLLB às vezes põe notas musicais em frases entre aspas
+    t = _sem_notas(t)                                  # o NLLB às vezes põe notas musicais em frases entre aspas
     t = re.sub(r"\s+'([a-z])\b", r"'\1", t)            # can 't -> can't, Israel 's -> Israel's
     t = re.sub(r"\s+([.,;:!?)])", r"\1", t)             # espaço antes da pontuação
     t = re.sub(r"([(])\s+", r"\1", t)
@@ -209,6 +215,5 @@ def limpar_traducao(t, para):
     """Limpeza leve e idempotente, aplicada também às traduções já guardadas (não precisa retraduzir)."""
     if not t:
         return t
-    t = re.sub(r"\s*♪\s*", " ", t).strip()
-    t = re.sub(r"\s{2,}", " ", t)
+    t = re.sub(r"\s{2,}", " ", _sem_notas(t))
     return portugues_do_brasil(t) if para == "pt" else t
