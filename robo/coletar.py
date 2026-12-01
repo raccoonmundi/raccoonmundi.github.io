@@ -673,6 +673,15 @@ def traduzir(itens, anteriores, log):
                         cont["argos_pt"] += 1
                         it["motor"] = it.get("motor") or "argos"
 
+    try:  # limpeza leve em todas as traduções, inclusive as reaproveitadas (notas musicais, português de Portugal)
+        from traducao_nllb import limpar_traducao
+        for it in itens:
+            if it.get("lc") != "en" and it.get("titulo_en"):
+                it["titulo_en"] = limpar_traducao(it["titulo_en"], "en")
+            if it.get("lc") != "pt" and it.get("titulo_pt"):
+                it["titulo_pt"] = limpar_traducao(it["titulo_pt"], "pt")
+    except Exception as e:  # noqa: BLE001
+        log(f"  limpeza das traduções não rodou: {e}")
     for it in itens:  # guarda por título: a mesma manchete que sai e volta ao mapa não é traduzida de novo
         if it.get("lc") and (it.get("titulo_en") or it.get("titulo_pt")):
             cache[chave_trad(it)] = {"en": it.get("titulo_en"), "pt": it.get("titulo_pt"), "m": it.get("motor"),

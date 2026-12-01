@@ -46,6 +46,7 @@ def limpar_original(texto, lc):
 def arrumar_pontuacao(orig, trad):
     """Ajusta uma parte traduzida à pontuação da parte original."""
     t = (trad or "").strip()
+    t = re.sub(r"\s*♪\s*", " ", t).strip()          # o NLLB às vezes põe notas musicais em frases entre aspas
     t = re.sub(r"\s+'([a-z])\b", r"'\1", t)            # can 't -> can't, Israel 's -> Israel's
     t = re.sub(r"\s+([.,;:!?)])", r"\1", t)             # espaço antes da pontuação
     t = re.sub(r"([(])\s+", r"\1", t)
@@ -76,6 +77,9 @@ _TROCAS = [  # (Portugal, Brasil); casa palavra inteira e respeita maiúscula in
     ("autocarro", "ônibus"), ("contacto", "contato"), ("contactos", "contatos"), ("planeia", "planeja"),
     ("planear", "planejar"), ("planeado", "planejado"), ("guarda-redes", "goleiro"), ("adepto", "torcedor"),
     ("adeptos", "torcedores"), ("comboio de passageiros", "trem de passageiros"),
+    ("comboios de mercadorias", "trens de carga"), ("comboio de mercadorias", "trem de carga"),
+    ("comboios de passageiros", "trens de passageiros"), ("caminhos de ferro", "ferrovias"),
+    ("caminho de ferro", "ferrovia"), ("autarquias", "prefeituras"),
     ("vossas", "suas"), ("vossos", "seus"), ("vossa", "sua"), ("vosso", "seu"), ("connosco", "conosco"),
 ]
 _MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro",
@@ -104,6 +108,7 @@ def portugues_do_brasil(t):
         return t
     for de, para in _TROCAS:
         t = _troca(t, de, para)
+    t = re.sub(r"ónia\b", "ônia", t)  # Saxónia, Polónia, Catalónia, Colónia -> -ônia
     for raiz in _ACENTOS:  # económico -> econômico etc.
         br = raiz.replace("ó", "ô").replace("é", "ê")
         t = re.sub(re.escape(raiz), br, t)
@@ -198,3 +203,12 @@ class TradutorNLLB:
             for i, t in zip(ok, self.traduzir([en[i] for i in ok], "en", "pt")):
                 pt[i] = t
         return en, pt
+
+
+def limpar_traducao(t, para):
+    """Limpeza leve e idempotente, aplicada também às traduções já guardadas (não precisa retraduzir)."""
+    if not t:
+        return t
+    t = re.sub(r"\s*♪\s*", " ", t).strip()
+    t = re.sub(r"\s{2,}", " ", t)
+    return portugues_do_brasil(t) if para == "pt" else t
