@@ -560,8 +560,18 @@
     buscaFocoConf = ((D.conf && D.conf.conflitos) || []).filter(function (cf) { return cf.tipo === 'guerra' || cf.tipo === 'conflito'; }).map(function (cf) {
       var re = function (nome) { return new RegExp('(^|[^A-Za-zÀ-ÿ])' + nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-zÀ-ÿ])'); };
       var proprios = [], genericos = [];
-      (cf.nomes || []).forEach(function (nome) { (paisesCitados(nome).length ? genericos : proprios).push(re(nome)); });
+      (cf.nomes || []).forEach(function (nome) { (paisesCitados(nome).length || ehGentilico(nome) ? genericos : proprios).push(re(nome)); });
       return { cf: cf, proprios: proprios, genericos: genericos };
+    });
+  }
+  /* Mudança 61: gentílico (Colombian, Ukrainian, Iranian, Afghan...) vale como o nome do país: só conta com palavra de guerra.
+     Reconhece pela raiz do nome do país em inglês (Colomb-ia/Colomb-ian) ou pelo começo dele (Afghan-istan). */
+  function ehGentilico(nome) {
+    var n = nome.toLowerCase();
+    return Object.keys(D.paises).some(function (k) {
+      var p = (D.paises[k].nome_en || '').toLowerCase();
+      if (p.length < 4) return false;
+      return n.indexOf(p.slice(0, Math.max(4, p.length - 2))) === 0 || (n.length >= 5 && p.indexOf(n) === 0);
     });
   }
   function conflitoDaMateria(it) { // { id: força } dos conflitos que a matéria cita (2 = nome próprio, 1 = país + palavra de guerra)
