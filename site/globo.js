@@ -1024,6 +1024,14 @@
     dica.style.left = pt.x + 'px'; dica.style.top = (pt.y - 14) + 'px';
   }
   function esconderDica() { if (dica) dica.style.display = 'none'; }
+  // O ponto do mouse está em cima do globo? Fora dele (no espaço), o MapLibre devolve o ponto mais
+  // próximo da borda, e a dica mostrava o país da borda. Ida e volta (tela -> globo -> tela): em cima
+  // do globo o ponto volta ao mesmo lugar; no espaço, volta para a borda.
+  function sobreOGlobo(pt) {
+    var ll = mapa.unproject(pt); if (!ll) return false;
+    var v = mapa.project(ll);
+    return Math.abs(v.x - pt.x) <= 2 && Math.abs(v.y - pt.y) <= 2;
+  }
   function alvo(pt) {
     var fs = mapa.queryRenderedFeatures(pt, { layers: ['guerra', 'disputa', 'estados', 'paises'] });
     var ordem = { guerra: 0, disputa: 1, estados: 2, paises: 3 };
@@ -1078,6 +1086,7 @@
     });
     mapa.on('move', agendarMonumentos); // zoom e arrasto: entram os monumentos que chegam à vista
     mapa.on('mousemove', function (e) {
+      if (!sobreOGlobo(e.point)) { mapa.getCanvas().style.cursor = ''; marcarHover(null); esconderDica(); return; }
       var mon = monumentoEm(e.point);
       if (mon) { mapa.getCanvas().style.cursor = 'pointer'; marcarHover(null); mostrarDica(e.point, textoMonumento(mon)); return; }
       var x = alvo(e.point);
@@ -1090,6 +1099,7 @@
     mapa.on('movestart', esconderDica);
     mapa.on('click', function (e) {
       esconderDica();
+      if (!sobreOGlobo(e.point)) return; // clique no espaço não seleciona nada
       var mon = monumentoEm(e.point); // monumento: abre o estado (ou o país) onde ele fica
       if (mon) { selecionar(mon.estado && D.estadoPorId[mon.estado] ? { tipo: 'e', id: mon.estado } : { tipo: 'p', id: mon.pais }, false); return; }
       var x = alvo(e.point); if (!x) return;
