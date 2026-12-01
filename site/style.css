@@ -410,3 +410,13 @@ button { font: inherit; color: inherit; }
 .ir-para[hidden] { display: none !important; }
 @media (max-width: 1180px) and (min-width: 821px) { .com-estados .ir-para select { width: 118px; } }
 @media (max-width: 400px) { .com-estados .sobretitulo { font-size: 9.5px; letter-spacing: .03em; } .com-estados .controles { gap: 3px; } .com-estados .ir-para, .com-estados .botao-tema { width: 33px; } }
+
+/* Sem WebGL não há globo: aviso no lugar do mapa (mudança 53) */
+.sem-globo {
+  position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 400; width: min(420px, calc(100% - 32px));
+  background: var(--superficie); color: var(--tinta); border-radius: 12px; padding: 16px 18px; box-shadow: 0 6px 24px var(--sombra);
+  font-size: 14px; line-height: 1.45;
+}
+.sem-globo[hidden] { display: none; }
+.sem-globo p { margin: 0; }
+.sem-globo .titulo { font-weight: 700; margin-bottom: 6px; }

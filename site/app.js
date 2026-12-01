@@ -64,6 +64,7 @@
       creditoGuerra: 'Occupied areas: ',
       agora: 'just now', ha: function (n, u) { return n + ' ' + u + ' ago'; }, u: { m: 'min', h: 'h', d: 'd' },
       erro: 'Could not load the map data. Try reloading the page.', expandir: 'Expand panel', legenda: 'Legend', modoEscuro: 'Dark mode',
+      semGloboTitulo: 'The 3D globe could not open in this browser.', semGloboTexto: 'The news is all still here: pick a region or a country in the menus at the top. On the phone, tap “News”.',
       noticiasBotao: 'News', voltarMundo: '← World', fecharNoticias: 'Map ✕', creditoTraducao: 'Machine translation: ',
       abrirNoticias: function (n) { return 'Open the news (' + n + ')'; }
     },
@@ -125,6 +126,7 @@
       creditoGuerra: 'Áreas ocupadas: ',
       agora: 'agora', ha: function (n, u) { return 'há ' + n + ' ' + u; }, u: { m: 'min', h: 'h', d: 'd' },
       erro: 'Não foi possível carregar os dados do mapa. Tente recarregar a página.', expandir: 'Expandir painel', legenda: 'Legenda', modoEscuro: 'Modo escuro',
+      semGloboTitulo: 'Este navegador não conseguiu abrir o globo em 3D.', semGloboTexto: 'As notícias continuam todas aqui: escolha uma região ou um país nos menus do topo. No celular, toque em “Notícias”.',
       noticiasBotao: 'Notícias', voltarMundo: '← Mundo', fecharNoticias: 'Mapa ✕', creditoTraducao: 'Tradução automática: ',
       abrirNoticias: function (n) { return 'Abrir as notícias (' + n + ')'; }
     }

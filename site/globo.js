@@ -65,6 +65,7 @@
       creditoGuerra: 'Occupied areas: ',
       agora: 'just now', ha: function (n, u) { return n + ' ' + u + ' ago'; }, u: { m: 'min', h: 'h', d: 'd' },
       erro: 'Could not load the map data. Try reloading the page.', expandir: 'Expand panel', legenda: 'Legend', modoEscuro: 'Dark mode',
+      semGloboTitulo: 'The 3D globe could not open in this browser.', semGloboTexto: 'The news is all still here: pick a region or a country in the menus at the top. On the phone, tap “News”.',
       noticiasBotao: 'News', voltarMundo: '← World', fecharNoticias: 'Map ✕', creditoTraducao: 'Machine translation: ',
       abrirNoticias: function (n) { return 'Open the news (' + n + ')'; }
     },
@@ -126,6 +127,7 @@
       creditoGuerra: 'Áreas ocupadas: ',
       agora: 'agora', ha: function (n, u) { return 'há ' + n + ' ' + u; }, u: { m: 'min', h: 'h', d: 'd' },
       erro: 'Não foi possível carregar os dados do mapa. Tente recarregar a página.', expandir: 'Expandir painel', legenda: 'Legenda', modoEscuro: 'Modo escuro',
+      semGloboTitulo: 'Este navegador não conseguiu abrir o globo em 3D.', semGloboTexto: 'As notícias continuam todas aqui: escolha uma região ou um país nos menus do topo. No celular, toque em “Notícias”.',
       noticiasBotao: 'Notícias', voltarMundo: '← Mundo', fecharNoticias: 'Mapa ✕', creditoTraducao: 'Tradução automática: ',
       abrirNoticias: function (n) { return 'Abrir as notícias (' + n + ')'; }
     }
@@ -522,7 +524,7 @@
   var regiaoDoPais = {}; // k -> r, para pintar cada país pelo estado da feição
   var hover = { pais: null, area: null, estado: null };
   /* Teste do 3D: a seleção sobe do globo (extrusão) e a câmera inclina para mostrar o relevo.
-     globo.html?3d=0 volta ao destaque plano (sombra, área erguida e contorno). */
+     ?3d=0 volta ao destaque plano (sombra, área erguida e contorno). */
   var TRES_D = !/[?&]3d=0(&|$)/.test(location.search), INCLINACAO = 40;
   // altura da extrusão em metros, caindo pela metade a cada nível de zoom: fica com ~9 px em qualquer zoom
   // (um degrau por nível; o "exponential" do MapLibre não divide o valor, só acelera a transição)
@@ -540,7 +542,7 @@
 
   /* Dia e noite pelo horário real. O relógio do aparelho é corrigido pela hora do servidor do site
      (cabeçalho Date da resposta), e a sombra da noite é redesenhada a cada minuto.
-     globo.html?noite=0 desliga. */
+     ?noite=0 desliga. */
   var NOITE = !/[?&]noite=0(&|$)/.test(location.search), desvioRelogio = 0;
   function agoraReal() { return new Date(Date.now() + desvioRelogio); }
   function sincronizarRelogio() {
@@ -835,7 +837,7 @@
      Referência do país: aparece a partir do zoom de país (MapLibre ≥ 3) ou quando o país está na seleção.
      Referência de estado ("nivel": "estado", piloto Brasil): só aparece com aquele estado selecionado;
      com a seleção erguida no 3D, ficam em cima dela. À noite (horário real), ficam mais escuros.
-     globo.html?monumentos=0 desliga. */
+     ?monumentos=0 desliga. */
   var MONUMENTOS = !/[?&]monumentos=0(&|$)/.test(location.search), ZOOM_MONUMENTOS = 3;
   var MON = [], MON_POR_ID = {}, monDesde = {}, monQuadro = 0, monChave = '';
   function alturaSelecao(z) { // mesmo valor da expressão ALTURA (linear entre os níveis inteiros)
@@ -990,9 +992,9 @@
   function margemGaveta() { return 0; } // celular: as notícias só abrem pelo botão e cobrem o mapa (mudança 44)
   function folga(extra) { var m = margemGaveta(); return { top: extra, left: extra, right: extra, bottom: extra + m }; }
   function inclinacao() { return TRES_D && estado.sel ? INCLINACAO : 0; }
-  function voarPara(centro, zoom) { mapa.flyTo({ center: [centro[1], centro[0]], zoom: zoom - DZ - (inclinacao() ? 0.25 : 0), pitch: inclinacao(), padding: folga(0), duration: 900 }); }
+  function voarPara(centro, zoom) { if (!mapa) return; mapa.flyTo({ center: [centro[1], centro[0]], zoom: zoom - DZ - (inclinacao() ? 0.25 : 0), pitch: inclinacao(), padding: folga(0), duration: 900 }); }
   function zoomInicial() { return pequeno() ? 1.12 : 2; } // o globo inteiro ocupa a área do mapa
-  function voarInicio() { mapa.flyTo({ center: [15, 22], zoom: zoomInicial(), pitch: 0, padding: folga(0), duration: 900 }); }
+  function voarInicio() { if (!mapa) return; mapa.flyTo({ center: [15, 22], zoom: zoomInicial(), pitch: 0, padding: folga(0), duration: 900 }); }
   function voarMundo() { voarInicio(); }
   function caixa(features) {
     var c = [180, 90, -180, -90];
@@ -1081,8 +1083,21 @@
     return rotuloHover(x.f);
   }
 
+  /* Mudança 53: o globo é o único mapa. Sem WebGL (navegador antigo ou com a placa de vídeo bloqueada), não há globo,
+     mas o resto funciona: aviso no lugar do mapa e notícias pelos menus. */
+  function temWebGL() {
+    try { var c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); }
+    catch (e) { return false; }
+  }
+  function semGlobo() {
+    var a = document.getElementById('sem-globo'); if (!a) return;
+    a.textContent = ''; a.hidden = false;
+    a.appendChild(el('p', { class: 'titulo', text: t('semGloboTitulo') }));
+    a.appendChild(el('p', { text: t('semGloboTexto') }));
+  }
   function montarMapa() {
     D.itens.length; // (os dados já foram lidos)
+    if (!temWebGL()) { semGlobo(); return; }
     G.paises.features.forEach(function (f) { if (f.properties.k) regiaoDoPais[f.properties.k] = f.properties.r || null; });
     mapa = new maplibregl.Map({
       container: 'mapa', style: estiloDoMapa(), center: [15, 22], zoom: zoomInicial(),

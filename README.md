@@ -3,7 +3,7 @@
 Mapa-múndi com as notícias recentes da **imprensa local** de cada região, para apoiar o Raccoon Mundi, o Substack de geopolítica.
 Quem acessa clica numa macrorregião ou num país e vê o que os jornais de lá publicaram nas últimas 12, 24 ou 48 horas.
 
-**Site:** https://raccoonmundi.github.io/ · protótipo em globo: https://raccoonmundi.github.io/globo.html
+**Site:** https://raccoonmundi.github.io/ (o globo; o endereço antigo `/globo.html` leva para lá com o mesmo link)
 
 Links diretos para usar nos posts:
 - macrorregião: `…/mapa-raccoon-mundi/#r=oriente-medio`
@@ -19,7 +19,7 @@ Links diretos para usar nos posts:
    - `noticias.json`: gravado pelo robô a cada coleta.
    - `temas.json`: temas em foco, atualizados pela rodada do Raccoon Mundi.
    - `paises.json` e `macrorregioes.json`: fixos, gerados por `ferramentas/preparar_geo.py`.
-3. **Site** (`site/`): página estática com [Leaflet](https://leafletjs.com) e fronteiras do [Natural Earth](https://www.naturalearthdata.com), publicada no GitHub Pages.
+3. **Site** (`site/`): página estática com o globo em [MapLibre GL JS](https://maplibre.org) e fronteiras do [Natural Earth](https://www.naturalearthdata.com), publicada no GitHub Pages.
 
 ## Rodar a coleta à mão
 
@@ -57,13 +57,14 @@ npx mapshaper -i /tmp/geo_disputadas_full.geojson -simplify 60% keep-shapes -o s
 
 Mapa: Raccoon Mundi, com dados do Natural Earth e do GDELT.
 
-## Protótipo em globo
+## Globo
 
-`site/globo.html` mostra o mesmo mapa num globo (MapLibre GL JS 6, em `site/vendor/maplibre/`, com as fontes dos nomes em `site/fonts/`).
-`site/globo.js` é gerado: tudo o que não é mapa vem de `site/app.js` e a parte do mapa vem de `ferramentas/motor_globo.js`.
+Desde a mudança 53, o globo é o único mapa: `site/index.html` mostra o mundo num globo (MapLibre GL JS 6, em `site/vendor/maplibre/`, com as fontes dos nomes em `site/fonts/`). O mapa plano (Leaflet) saiu, e `site/globo.html` só leva para a página principal, mantendo o link (`#p=BR&l=pt` etc.).
+`site/globo.js` é gerado: tudo o que não é mapa vem de `site/app.js` (que nenhuma página carrega mais; é só a fonte) e a parte do mapa vem de `ferramentas/motor_globo.js`.
 Depois de mudar qualquer um dos dois, rode `python3 ferramentas/montar_globo.py`.
-No globo, a seleção sobe em 3D e a câmera inclina; `globo.html?3d=0` volta ao destaque plano (sombra, área erguida e contorno).
-Monumentos 3D em estilo maquete (blocos próprios, sem modelos de terceiros): `site/data/monumentos.json` é gerado por `python3 ferramentas/gerar_monumentos.py` (edite o gerador). A referência de cada país aparece a partir do zoom de país ou com o país selecionado; as referências dos estados brasileiros, só com o estado selecionado. Maquetes vizinhas que encavalariam ficam só com a mais conhecida (ou a da seleção). `globo.html?monumentos=0` desliga.
+Sem WebGL (navegador antigo ou placa de vídeo bloqueada), não há globo: aparece um aviso no lugar dele e as notícias continuam pelos menus.
+No globo, a seleção sobe em 3D e a câmera inclina; `?3d=0` volta ao destaque plano (sombra, área erguida e contorno).
+Monumentos 3D em estilo maquete (blocos próprios, sem modelos de terceiros): `site/data/monumentos.json` é gerado por `python3 ferramentas/gerar_monumentos.py` (edite o gerador). A referência de cada país aparece a partir do zoom de país ou com o país selecionado; as referências dos estados brasileiros, só com o estado selecionado. Maquetes vizinhas que encavalariam ficam só com a mais conhecida (ou a da seleção). `?monumentos=0` desliga.
 
 ## Tradução dos títulos
 
