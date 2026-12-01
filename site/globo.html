@@ -51,7 +51,7 @@
     position: absolute; right: 12px; bottom: 12px; z-index: 500; pointer-events: none; font-size: 11.5px; font-weight: 600;
     color: #e8eef5; background: rgba(6,16,42,.55); border-radius: 999px; padding: 4px 10px; letter-spacing: .02em;
   }
-  @media (max-width: 820px) { .relogio-mapa { bottom: calc(38% + 12px); right: 12px; } }
+  @media (max-width: 820px) { .relogio-mapa { bottom: 72px; right: 12px; } }
   .selo-prototipo { font-size: 10px; letter-spacing: .08em; border: 1px solid currentColor; border-radius: 4px; padding: 1px 5px; margin-left: 6px; vertical-align: 1px; }
   @media (max-width: 820px) { .maplibregl-ctrl-top-left { display: none; } .selo-prototipo { display: none; } }
 </style>
@@ -108,6 +108,8 @@
     <div id="mapa" role="region" aria-label="Map"></div>
     <div class="legenda" id="legenda" aria-hidden="true"></div>
     <button type="button" class="legenda-botao" id="legenda-botao" aria-expanded="false" aria-controls="legenda" data-i18n="legenda">Legend</button>
+    <button type="button" class="noticias-botao" id="noticias-botao" aria-expanded="false" aria-controls="painel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 16h4"/></svg><span data-i18n="noticiasBotao">News</span><span class="n" id="noticias-botao-n"></span></button>
+    <button type="button" class="voltar-mundo" id="voltar-mundo" hidden data-i18n="voltarMundo">← World</button>
     <div class="modo segmentado" role="group" id="modo">
       <button type="button" data-m="regioes" data-i18n="regioes">Regions</button>
       <button type="button" data-m="paises" data-i18n="paises">Countries</button>

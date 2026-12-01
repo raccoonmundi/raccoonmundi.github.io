@@ -471,16 +471,13 @@
   }
 
   /* câmera */
-  function margemGaveta() {
-    if (window.innerWidth >= 820) return 0;
-    var p = document.getElementById('painel');
-    return p.classList.contains('aberto') ? 0 : p.offsetHeight;
-  }
+  function margemGaveta() { return 0; } // celular: as notícias só abrem pelo botão e cobrem o mapa (mudança 44)
   function folga(extra) { var m = margemGaveta(); return { top: extra, left: extra, right: extra, bottom: extra + m }; }
   function inclinacao() { return TRES_D && estado.sel ? INCLINACAO : 0; }
   function voarPara(centro, zoom) { mapa.flyTo({ center: [centro[1], centro[0]], zoom: zoom - DZ - (inclinacao() ? 0.25 : 0), pitch: inclinacao(), padding: folga(0), duration: 900 }); }
-  function zoomInicial() { return pequeno() ? 0.95 : 2; } // o globo inteiro ocupa a área do mapa
+  function zoomInicial() { return pequeno() ? 1.12 : 2; } // o globo inteiro ocupa a área do mapa
   function voarInicio() { mapa.flyTo({ center: [15, 22], zoom: zoomInicial(), pitch: 0, padding: folga(0), duration: 900 }); }
+  function voarMundo() { voarInicio(); }
   function caixa(features) {
     var c = [180, 90, -180, -90];
     var anda = function (co) {

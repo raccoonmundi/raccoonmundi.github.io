@@ -63,7 +63,9 @@
       ocupacaoUA: function (d) { return 'Part of the territory is under Russian military occupation, according to DeepStateMap (Ukrainian front-line mapping project) on ' + d + '.'; },
       creditoGuerra: 'Occupied areas: ',
       agora: 'just now', ha: function (n, u) { return n + ' ' + u + ' ago'; }, u: { m: 'min', h: 'h', d: 'd' },
-      erro: 'Could not load the map data. Try reloading the page.', expandir: 'Expand panel', legenda: 'Legend', modoEscuro: 'Dark mode'
+      erro: 'Could not load the map data. Try reloading the page.', expandir: 'Expand panel', legenda: 'Legend', modoEscuro: 'Dark mode',
+      noticiasBotao: 'News', voltarMundo: '← World', fecharNoticias: 'Map ✕',
+      abrirNoticias: function (n) { return 'Open the news (' + n + ')'; }
     },
     pt: {
       mapa: 'MAPA', titulo: 'O mundo pela imprensa local', irPara: 'Ir para', escolha: 'Ir para…', filtroRegiao: 'Região', filtroPais: 'País', escolhaRegiao: 'Região…', escolhaPais: 'País…', filtroEstado: 'Estado', escolhaEstado: 'Estado…',
@@ -122,7 +124,9 @@
       ocupacaoUA: function (d) { return 'Parte do território está sob ocupação militar russa, segundo o DeepStateMap (projeto ucraniano de mapeamento da linha de frente) em ' + d + '.'; },
       creditoGuerra: 'Áreas ocupadas: ',
       agora: 'agora', ha: function (n, u) { return 'há ' + n + ' ' + u; }, u: { m: 'min', h: 'h', d: 'd' },
-      erro: 'Não foi possível carregar os dados do mapa. Tente recarregar a página.', expandir: 'Expandir painel', legenda: 'Legenda', modoEscuro: 'Modo escuro'
+      erro: 'Não foi possível carregar os dados do mapa. Tente recarregar a página.', expandir: 'Expandir painel', legenda: 'Legenda', modoEscuro: 'Modo escuro',
+      noticiasBotao: 'Notícias', voltarMundo: '← Mundo', fecharNoticias: 'Mapa ✕',
+      abrirNoticias: function (n) { return 'Abrir as notícias (' + n + ')'; }
     }
   };
   var IDIOMAS_PT = {
@@ -612,11 +616,10 @@
     if (!r) return null;
     return textoHover(k, r);
   }
-  function margemGaveta() { // altura da gaveta do painel no celular (cobre a parte de baixo do mapa)
-    if (window.innerWidth >= 820) return 0;
-    var p = document.getElementById('painel');
-    return p.classList.contains('aberto') ? 0 : p.offsetHeight;
-  }
+  // Celular (mudança 44): as notícias só sobem quando a pessoa toca em "Notícias", e aí cobrem o mapa;
+  // com elas fechadas o mapa usa a tela toda. Por isso não há mais margem para a gaveta.
+  function margemGaveta() { return 0; }
+  function voarMundo() { mapa.flyTo([28, 15], 2, { duration: 0.6 }); }
   function voarPara(centro, zoom) {
     var m = margemGaveta();
     if (m) { var pt = mapa.project(centro, zoom).add([0, m / 2]); centro = mapa.unproject(pt, zoom); }
@@ -826,7 +829,9 @@
     if (!itens.length) return [el('p', { class: 'vazio', text: t('semNoticias') })];
     return itens.map(cartao);
   }
+  var PAINEL_N = null; // total de notícias do painel atual (o botão Notícias do celular mostra)
   function resumo(itens) {
+    if (PAINEL_N === null) PAINEL_N = itens.length;
     var ps = {}; itens.forEach(function (i) { ps[i.pais] = 1; });
     return t('noticias')(itens.length) + ' ' + t('dePaises')(Object.keys(ps).length) + ' · ' + t('periodo')(estado.h);
   }
@@ -836,7 +841,7 @@
       [nomePais(iso), col ? el('span', { class: 'n', text: num(n) }) : null]);
   }
   function renderPainel() {
-    var c = document.getElementById('painel-conteudo'); c.textContent = '';
+    var c = document.getElementById('painel-conteudo'); c.textContent = ''; PAINEL_N = null;
     var s = estado.sel, add = function (n) { if (n) c.appendChild(n); };
     if (!D.gerado) add(el('p', { class: 'aviso', text: t('aindaNao') }));
     if (!s) {
@@ -1003,6 +1008,23 @@
     c.scrollTop = 0;
     var h2 = c.querySelector('h2'), viva = document.getElementById('anuncio');
     if (viva && h2) viva.textContent = h2.textContent;
+    atualizarBotaoNoticias();
+  }
+  /* Celular: botão Notícias (abaixo da Legenda) abre as notícias; "← Mundo" volta para o mundo */
+  function atualizarBotaoNoticias() {
+    var b = document.getElementById('noticias-botao'), v = document.getElementById('voltar-mundo');
+    if (b) {
+      var n = PAINEL_N !== null ? PAINEL_N : document.querySelectorAll('#painel-conteudo .item').length;
+      document.getElementById('noticias-botao-n').textContent = num(n);
+      b.setAttribute('aria-label', t('abrirNoticias')(num(n)));
+    }
+    if (v) v.hidden = !estado.sel;
+  }
+  function abrirNoticias(abrir) {
+    var p = document.getElementById('painel'), b = document.getElementById('noticias-botao');
+    p.classList.toggle('aberto', abrir);
+    if (b) b.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    if (abrir) p.scrollTop = 0;
   }
   function dadosGuerra(m) { // área ocupada, zona contestada e variação na última semana
     var linhas = [el('p', { class: 'grande', text: t('ocupadoKm')(num(m.ocupado_km2), num(m.ocupado_pct) + '%') })];
@@ -1160,7 +1182,7 @@
   function traduzirInterface() {
     document.documentElement.lang = estado.l === 'pt' ? 'pt-BR' : 'en';
     document.querySelectorAll('[data-i18n]').forEach(function (e) { e.textContent = t(e.dataset.i18n); });
-    document.getElementById('alca').setAttribute('aria-label', t('expandir'));
+    var alca = document.getElementById('alca'); alca.setAttribute('aria-label', t('fecharNoticias')); alca.dataset.rotulo = t('fecharNoticias');
     atualizarBotaoTema();
   }
   /* Modo claro/escuro: segue o sistema até a pessoa escolher; a escolha fica guardada neste navegador. */
@@ -1191,7 +1213,7 @@
     if (sel && sel.tipo !== 'r' && estado.modo !== 'paises') { estado.modo = 'paises'; atualizarModo(); }
     renderTemas(); renderIrPara(); renderPainel(); restyle();
     if (sel && mover) enquadrar(sel.tipo, sel.id);
-    if (sel) document.getElementById('painel').classList.add('aberto');
+    if (sel && sel.tipo === 'n') abrirNoticias(true); // notícia em foco (esteira): mostra direto as matérias
   }
 
   function ligarControles() {
@@ -1211,7 +1233,9 @@
       });
     });
     document.getElementById('lentes-select').addEventListener('change', function (e) { mudarCor(e.target.value); });
-    document.getElementById('alca').addEventListener('click', function () { document.getElementById('painel').classList.toggle('aberto'); });
+    document.getElementById('alca').addEventListener('click', function () { abrirNoticias(false); });
+    document.getElementById('noticias-botao').addEventListener('click', function () { abrirNoticias(!document.getElementById('painel').classList.contains('aberto')); });
+    document.getElementById('voltar-mundo').addEventListener('click', function () { selecionar(null, false); voarMundo(); });
     document.getElementById('tema').addEventListener('click', function () { aplicarTema(temaAtual() === 'escuro' ? 'claro' : 'escuro', true); });
     try {
       var mq = window.matchMedia('(prefers-color-scheme: dark)'), siga = function (e) {
