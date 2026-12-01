@@ -50,6 +50,7 @@ def arrumar_pontuacao(orig, trad):
     t = re.sub(r"\s+([.,;:!?)])", r"\1", t)             # espaço antes da pontuação
     t = re.sub(r"([(])\s+", r"\1", t)
     t = re.sub(r"\s{2,}", " ", t)
+    t = re.sub(r"(?<=\w)- (?=[A-ZÀ-Ý])", "-", t)  # "segurança- Xinhua" -> "segurança-Xinhua"
     o = orig.strip()
     if t.endswith(".") and not o.endswith((".", "!", "?", "…")):
         t = t[:-1].rstrip()
