@@ -1220,15 +1220,14 @@
   // o código delas fica, para voltar se precisar: ['volume', 'corNoticias'], ['tom', 'corTom'].
   var LENTES = [['paises', 'corPaises'], ['conflitos', 'corConflitos']];
   function renderLentes() {
-    var bs = document.getElementById('lentes-botoes'), sl = document.getElementById('lentes-select');
-    if (!bs || !sl) return;
-    bs.textContent = ''; sl.textContent = '';
-    bs.setAttribute('aria-label', t('corPor')); sl.setAttribute('aria-label', t('corPor'));
+    // Mudança 55: só os dois botões (Países e Conflitos), sem o rótulo "Cor por", também no celular
+    var bs = document.getElementById('lentes-botoes');
+    if (!bs) return;
+    bs.textContent = '';
+    bs.setAttribute('aria-label', t('corPor'));
     LENTES.forEach(function (x) {
       bs.appendChild(el('button', { type: 'button', 'aria-pressed': estado.cor === x[0] ? 'true' : 'false', text: t(x[1]), on: { click: function () { mudarCor(x[0]); } } }));
-      sl.appendChild(el('option', { value: x[0], text: t(x[1]) }));
     });
-    sl.value = estado.cor;
   }
   function renderLegenda() {
     var g = document.getElementById('legenda'); g.textContent = ''; g.removeAttribute('aria-hidden');
@@ -1400,7 +1399,6 @@
         selecionar({ tipo: v.slice(0, 1), id: v.slice(2) }, true);
       });
     });
-    document.getElementById('lentes-select').addEventListener('change', function (e) { mudarCor(e.target.value); });
     arrastarParaFechar();
     document.getElementById('noticias-botao').addEventListener('click', function () { abrirNoticias(!document.getElementById('painel').classList.contains('aberto')); });
     document.getElementById('voltar-mundo').addEventListener('click', function () { selecionar(null, false); voarMundo(); });
