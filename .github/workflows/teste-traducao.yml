@@ -43,7 +43,11 @@ jobs:
 
       - name: Resumo
         if: always()
-        run: '[ -f resultado.md ] && cat resultado.md >> "$GITHUB_STEP_SUMMARY" || true'
+        run: |
+          [ -f resultado.md ] && cat resultado.md >> "$GITHUB_STEP_SUMMARY" || true
+          echo "===== RESULTADO-JSON-INICIO ====="
+          [ -f resultado.json ] && python -c "import json; print(json.dumps(json.load(open('resultado.json')), ensure_ascii=False))" || true
+          echo "===== RESULTADO-JSON-FIM ====="
 
       - uses: actions/upload-artifact@v4
         if: always()
