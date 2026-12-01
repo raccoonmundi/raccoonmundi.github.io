@@ -596,14 +596,23 @@ def main():
                    and anterior.get("niveis_versao") == NIVEIS_VERSAO and "tons" in anterior)
     if not mesma_regra:
         anteriores = {}
-    if anterior.get("ultimo_arquivo") and set(anterior.get("paises_coletados", [])) >= alvo and mesma_regra:
-        desde = max(desde, ler_carimbo(anterior["ultimo_arquivo"]))
-    pedidos, ultimo = [], None
+    # Cada fluxo do GDELT tem o seu marcador: o das matérias traduzidas (Brasil, Irã, Costa Rica...) sai
+    # alguns minutos depois do inglês. Com um marcador só, rodando a cada 15 min, o traduzido ficava sempre
+    # "para trás" e nunca era lido (bug visto em 01/12/2026: Brasil e Irã zerados desde 27/11).
+    continua = bool(set(anterior.get("paises_coletados", [])) >= alvo and mesma_regra)
+    marcadores = {False: anterior.get("ultimo_arquivo"), True: anterior.get("ultimo_arquivo_traducao")}
+    pedidos, ultimos, resumo_fluxos = [], {}, []
     for traduzido in (False, True):
         u = ultimo_carimbo(traduzido)
-        ultimo = max(ultimo or u, u)
-        pedidos += [(c, traduzido) for c in carimbos_desde(u, desde)]
-    log(f"{len(pedidos)} arquivos de 15 min para ler (desde {iso_utc(desde)})")
+        ultimos[traduzido] = u
+        desde_f = desde
+        if continua and marcadores[traduzido]:
+            desde_f = max(desde, ler_carimbo(marcadores[traduzido]))
+        novos = carimbos_desde(u, desde_f)
+        pedidos += [(c, traduzido) for c in novos]
+        resumo_fluxos.append(f"{'traduzido' if traduzido else 'inglês'}: {len(novos)} (último {u}, desde {iso_utc(desde_f)})")
+    ultimo, ultimo_trad = ultimos[False], ultimos[True]
+    log(f"{len(pedidos)} arquivos de 15 min para ler — " + "; ".join(resumo_fluxos))
 
     # 2. lê os arquivos e separa as matérias geopolíticas da imprensa de cada país
     candidatas, contagem, soma_tom, n_registros, n_arquivos = {}, {}, {}, 0, 0
@@ -816,6 +825,7 @@ def main():
         "niveis_versao": NIVEIS_VERSAO,
         "janela_h": cfg["janela_horas"],
         "ultimo_arquivo": ultimo,
+        "ultimo_arquivo_traducao": ultimo_trad,
         "paises_coletados": sorted(alvo),
         "volume": volume,
         "relatorio": relatorio,
