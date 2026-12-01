@@ -1,0 +1,522 @@
+[
+ {
+  "id": "da4138918753",
+  "lc": "pt",
+  "idioma": "Portuguese",
+  "pais": "BR",
+  "veiculo_nome": "Gazeta do Povo",
+  "titulo_original": "Messias condecora 14 senadores em meio a discussões sobre nova indicação ao STF",
+  "titulo_en": "Messiah awards 14 senators amid discussions about new appointment to the Supreme Court",
+  "titulo_pt": "Messias condecora 14 senadores em meio a discussões sobre nova indicação ao STF"
+ },
+ {
+  "id": "6550b2883337",
+  "lc": "pt",
+  "idioma": "Portuguese",
+  "pais": "BR",
+  "veiculo_nome": "Estadão",
+  "titulo_original": "Bastidores: Durigan sai de cena e Trabuco muda clima do almoço dos banqueiros após anos de tensão",
+  "titulo_en": "Bastors: Durigan leaves the scene and Trabuco changes the climate of the bankers' lunch after years of tension",
+  "titulo_pt": "Bastidores: Durigan sai de cena e Trabuco muda clima do almoço dos banqueiros após anos de tensão"
+ },
+ {
+  "id": "dd185fd31394",
+  "lc": "es",
+  "idioma": "Spanish",
+  "pais": "CR",
+  "veiculo_nome": "La República",
+  "titulo_original": "Referéndum de Crucitas inicia camino con la meta de ir a votaciones antes de mayo",
+  "titulo_en": "Retirement of Crucias begins with the goal of voting before May",
+  "titulo_pt": "A aposentadoria de Crucias começa com o objetivo de votar antes de maio"
+ },
+ {
+  "id": "808ac4d19522",
+  "lc": "uk",
+  "idioma": "Ukrainian",
+  "pais": "UA",
+  "veiculo_nome": "TSN",
+  "titulo_original": "ЗСУ уразили завод для виробництва Іскандерів і літак МіГ-31 у Росії",
+  "titulo_en": "The ZPD developed a Iscaler production plant and a G-31 plane in Russia",
+  "titulo_pt": "A ZPD desenvolveu uma fábrica de escalar e um avião G-31 na Rússia"
+ },
+ {
+  "id": "71e76fbc4211",
+  "lc": "he",
+  "idioma": "Hebrew",
+  "pais": "IL",
+  "veiculo_nome": "Ynet",
+  "titulo_original": "כ\"ץ על הצתת הכנסיות: \"מגנה בתוקף את המעשים של קומץ עבריינים\"",
+  "titulo_en": "About the Order of the Churches: “I condemn the actions of a criminal handful.”",
+  "titulo_pt": "Sobre a Ordem das Igrejas: \"Eu condeno as ações de um punhado de criminosos.\""
+ },
+ {
+  "id": "aea0598e1d5d",
+  "lc": "fa",
+  "idioma": "Persian",
+  "pais": "IR",
+  "veiculo_nome": "Radio Farda",
+  "titulo_original": "جدل بسنت و همتی بر سر سقوط ریال، هم‌زمان با تشدید فشارهای اقتصادی آمریکا، بالا گرفت",
+  "titulo_en": "The Battle of the Conclusivity and Conti over the fall of the rial, increased at the same time by intensifying U.S. economic pressures",
+  "titulo_pt": "A Batalha da Conclusão e Conti sobre a queda do Rial, aumentou ao mesmo tempo, intensificando as pressões econômicas dos EUA"
+ },
+ {
+  "id": "9ed956334663",
+  "lc": "en",
+  "idioma": "English",
+  "pais": "US",
+  "veiculo_nome": "The Christian Science Monitor",
+  "titulo_original": "Mideast braces for Democratic probes of Trump-era dealmaking",
+  "titulo_en": "Mideast braces for Democratic probes of Trump-era dealmaking",
+  "titulo_pt": "Suportes do Oriente Médio para sondas democráticas da era Trump"
+ },
+ {
+  "id": "c9006dfb9339",
+  "lc": "es",
+  "idioma": "Spanish",
+  "pais": "CN",
+  "veiculo_nome": "Xinhua",
+  "titulo_original": "Líder opositor israelí Eisenkot conversa por teléfono con Trump",
+  "titulo_en": "Israeli opposition leader Eisenkot converts by phone with Trump",
+  "titulo_pt": "Líder da oposição israelense Eisenkot converte por telefone com Trump"
+ },
+ {
+  "id": "e010e23b5499",
+  "lc": "uk",
+  "idioma": "Ukrainian",
+  "pais": "UA",
+  "veiculo_nome": "24 Kanal",
+  "titulo_original": "Допомога від Норвегії - куди спрямують 30 мільйонів крон",
+  "titulo_en": "Help from Norway - Where 30 million crowns are hidden",
+  "titulo_pt": "Ajuda da Noruega - Onde 30 milhões de coroas estão escondidas"
+ },
+ {
+  "id": "e867c9da95fe",
+  "lc": "uk",
+  "idioma": "Ukrainian",
+  "pais": "UA",
+  "veiculo_nome": "TSN",
+  "titulo_original": "Росія атакує Київ — як київські хірурги проводять операції під час російських атак",
+  "titulo_en": "Russia attacks Kiev — Just like a killer surgeons do operations during Russian attacks",
+  "titulo_pt": "Rússia ataca Kiev — Assim como cirurgiões assassinos fazem operações durante ataques russos"
+ },
+ {
+  "id": "9cf82eb69b9b",
+  "lc": "zh",
+  "idioma": "Chinese",
+  "pais": "CN",
+  "veiculo_nome": "Xinhua",
+  "titulo_original": "云南石屏以党建引领异龙湖蝶变_新华网",
+  "titulo_en": "The Yunnan Stone Screen has been set up as a party to lead the evolution of the Dragon Lake. Xinhua Network",
+  "titulo_pt": "A Tela de Pedra de Yunnan foi criada como uma festa para liderar a evolução do Lago Dragão. Rede Xinhua"
+ },
+ {
+  "id": "5298368f82c8",
+  "lc": "ru",
+  "idioma": "Russian",
+  "pais": "RU",
+  "veiculo_nome": "RIA Novosti",
+  "titulo_original": "Сальвини выступил против запрета для граждан ЕС на работу в России",
+  "titulo_en": "Salvini opposed the ban for EU citizens to work in Russia",
+  "titulo_pt": "Salvini se opôs à proibição de os cidadãos da UE trabalharem na Rússia"
+ },
+ {
+  "id": "84e74d02555c",
+  "lc": "de",
+  "idioma": "German",
+  "pais": "DE",
+  "veiculo_nome": "t-online",
+  "titulo_original": "Israel: Netanjahu ruft zu Massenprotest gegen Regierungsbildung auf",
+  "titulo_en": "Israel: Netanyahu calls for mass protest against government formation",
+  "titulo_pt": "Israel: Netanyahu pede protesto em massa contra a formação do governo"
+ },
+ {
+  "id": "433f7e4d91a2",
+  "lc": "es",
+  "idioma": "Spanish",
+  "pais": "CR",
+  "veiculo_nome": "La Nación",
+  "titulo_original": "Allan Mora, viceminsitro de Salud, renuncia a su cargo",
+  "titulo_en": "Allan Mora, Deputy Health Officer, resigned from office",
+  "titulo_pt": "Allan Mora, Suboficial de Saúde, demitiu-se"
+ },
+ {
+  "id": "ee8e7abbc8f6",
+  "lc": "en",
+  "idioma": "English",
+  "pais": "CN",
+  "veiculo_nome": "Xinhua",
+  "titulo_original": "Missile attack kills at least 10 Yemeni soldiers in Saudi Arabia: official-Xinhua",
+  "titulo_en": "Missile attack kills at least 10 Yemeni soldiers in Saudi Arabia: official-Xinhua",
+  "titulo_pt": "Ataque de mísseis mata pelo menos 10 soldados iemenitas na Arábia Saudita: Oficial-Xinhua"
+ },
+ {
+  "id": "b928a6b913ac",
+  "lc": "en",
+  "idioma": "English",
+  "pais": "CN",
+  "veiculo_nome": "Xinhua",
+  "titulo_original": "Israel says to keep control of 70 pct of Gaza as security zone-Xinhua",
+  "titulo_en": "Israel says to keep control of 70 pct of Gaza as security zone-Xinhua",
+  "titulo_pt": "Israel diz para manter o controle de 70 pct de Gaza como zona de segurança-Xinhua"
+ },
+ {
+  "id": "77715f35a23f",
+  "lc": "en",
+  "idioma": "English",
+  "pais": "CN",
+  "veiculo_nome": "Xinhua",
+  "titulo_original": "4 killed, 20 injured in Russian attack on Ukrainian capital: Kiev mayor-Xinhua",
+  "titulo_en": "4 killed, 20 injured in Russian attack on Ukrainian capital: Kiev mayor-Xinhua",
+  "titulo_pt": "4 mortos, 20 feridos no ataque russo à capital ucraniana: Prefeito de Kiev, Xinhua"
+ },
+ {
+  "id": "5d5b75e311af",
+  "lc": "en",
+  "idioma": "English",
+  "pais": "CN",
+  "veiculo_nome": "Xinhua",
+  "titulo_original": "Israeli settlers attack 2 churches in West Bank-Xinhua",
+  "titulo_en": "Israeli settlers attack 2 churches in West Bank-Xinhua",
+  "titulo_pt": "Os colonos israelenses atacam 2 igrejas na Cisjordânia-Xinhua"
+ },
+ {
+  "id": "adbd7f46e3ac",
+  "lc": "en",
+  "idioma": "English",
+  "pais": "CN",
+  "veiculo_nome": "Xinhua",
+  "titulo_original": "UN accuses Israel of possible war crimes, crimes against humanity in Lebanon-Xinhua",
+  "titulo_en": "UN accuses Israel of possible war crimes, crimes against humanity in Lebanon-Xinhua",
+  "titulo_pt": "ONU acusa Israel de possíveis crimes de guerra, crimes contra a humanidade no Líbano-Xinhua"
+ },
+ {
+  "id": "795702077358",
+  "lc": "en",
+  "idioma": "English",
+  "pais": "CN",
+  "veiculo_nome": "Xinhua",
+  "titulo_original": "Israel announces completion of Yellow Line barrier in southern Gaza-Xinhua",
+  "titulo_en": "Israel announces completion of Yellow Line barrier in southern Gaza-Xinhua",
+  "titulo_pt": "Israel anuncia a conclusão da barreira da Linha Amarela no sul de Gaza-Xinhua"
+ },
+ {
+  "id": "ccbbd2291f35",
+  "lc": "en",
+  "idioma": "English",
+  "pais": "DE",
+  "veiculo_nome": "Deutsche Welle",
+  "titulo_original": "Israel might have committed war crimes in Lebanon",
+  "titulo_en": "Israel might have committed war crimes in Lebanon",
+  "titulo_pt": "Israel pode ter cometido crimes de guerra no Líbano"
+ },
+ {
+  "id": "d5d9ee2e0ac9",
+  "lc": "en",
+  "idioma": "English",
+  "pais": "DE",
+  "veiculo_nome": "Deutsche Welle",
+  "titulo_original": "North Korea's Kim Jong Un meets China's Xi in Beijing",
+  "titulo_en": "North Korea's Kim Jong Un meets China's Xi in Beijing",
+  "titulo_pt": "Kim Jong Un da Coréia do Norte encontra Xi da China em Pequim"
+ },
+ {
+  "id": "73b58c203efb",
+  "lc": "pt",
+  "idioma": "Portuguese",
+  "pais": "BR",
+  "veiculo_nome": "Diário do Grande ABC",
+  "titulo_original": "Trump conversa pela primeira vez com Eisenkot, encarregado de formar governo em Israel",
+  "titulo_en": "Trump talks for the first time with Eisenkot, in charge of forming government in Israel",
+  "titulo_pt": "Trump conversa pela primeira vez com Eisenkot, encarregado de formar governo em Israel"
+ },
+ {
+  "id": "a33862e65770",
+  "lc": "pt",
+  "idioma": "Portuguese",
+  "pais": "BR",
+  "veiculo_nome": "Diário do Grande ABC",
+  "titulo_original": "UFABC e governo assinam parceria para curso de eletromobilidade",
+  "titulo_en": "UFABC and government sign partnership for electromobility course",
+  "titulo_pt": "UFABC e governo assinam parceria para curso de eletromobilidade"
+ },
+ {
+  "id": "b0de8dac8907",
+  "lc": "es",
+  "idioma": "Spanish",
+  "pais": "CN",
+  "veiculo_nome": "Xinhua",
+  "titulo_original": "Israel puede haber cometido crímenes de guerra y crímenes contra la humanidad en el Líbano, según la ONU",
+  "titulo_en": "Israel may have committed war crimes and crimes against humanity in Lebanon, according to the UN",
+  "titulo_pt": "Israel pode ter cometido crimes de guerra e crimes contra a humanidade no Líbano, de acordo com a ONU"
+ },
+ {
+  "id": "714a297d9be9",
+  "lc": "es",
+  "idioma": "Spanish",
+  "pais": "CN",
+  "veiculo_nome": "Xinhua",
+  "titulo_original": "PCCh conmemora 140º aniversario del nacimiento del veterano líder Zhu De",
+  "titulo_en": "The CCP commemorates 140th anniversary of the birth of veteran leader Zhu De",
+  "titulo_pt": "O PCC comemora o 140o aniversário do nascimento do líder veterano Zhu De"
+ },
+ {
+  "id": "313c8a51b007",
+  "lc": "es",
+  "idioma": "Spanish",
+  "pais": "CR",
+  "veiculo_nome": "La Nación",
+  "titulo_original": "¿Quiénes han sido los secretarios generales de la ONU y cómo son recordados?",
+  "titulo_en": "Who have been the UN Secretaries General and how are they remembered?",
+  "titulo_pt": "Quem tem sido o Secretário Geral da ONU e como eles são lembrados?"
+ },
+ {
+  "id": "8a4dccd1f6f0",
+  "lc": "es",
+  "idioma": "Spanish",
+  "pais": "CR",
+  "veiculo_nome": "La Nación",
+  "titulo_original": "Editorial: Conmemoración sin don Pepe: un mazazo a la memoria",
+  "titulo_en": "Editorial: Commemoration without Don Pepe: a pounding to memory",
+  "titulo_pt": "Editorial: Comemoração sem Don Pepe: uma batida na memória"
+ },
+ {
+  "id": "0636109649cb",
+  "lc": "de",
+  "idioma": "German",
+  "pais": "DE",
+  "veiculo_nome": "Tagesspiegel",
+  "titulo_original": "Alle Brücken der Stadt geschlossen: Ukrainische Hauptstadt Kyjiw unter heftigem russischen Beschuss – Explosionen und Tote",
+  "titulo_en": "All bridges of the city closed: Ukrainian capital Kyiv under heavy Russian shelling – Explosions and deaths",
+  "titulo_pt": "Todas as pontes da cidade fechadas: Capital ucraniana Kiev sob pesado bombardeio russo – Explosões e mortes"
+ },
+ {
+  "id": "963f4828fbb6",
+  "lc": "de",
+  "idioma": "German",
+  "pais": "DE",
+  "veiculo_nome": "t-online",
+  "titulo_original": "China: Satellitenbilder zeigen offenbar neuartiges Kriegsschiff",
+  "titulo_en": "China: Satellite images reveal novel warship",
+  "titulo_pt": "China: Imagens de satélite revelam uma nova nave de guerra"
+ },
+ {
+  "id": "252453fa5b8b",
+  "lc": "de",
+  "idioma": "German",
+  "pais": "DE",
+  "veiculo_nome": "Tagesspiegel",
+  "titulo_original": "„Blut an Ihren Händen\": Pro-palästinensische Aktivisten stören Auftritt von Scholz an Uni Heidelberg",
+  "titulo_en": "“Blood on your hands”: Pro-Palestinian activists disrupt Scholz's appearance at Heidelberg University",
+  "titulo_pt": "\"Sangue em suas mãos\": Ativistas pró-palestinianos interrompem a aparição de Scholz na Universidade de Heidelberg"
+ },
+ {
+  "id": "7b2cf58e2ed8",
+  "lc": "de",
+  "idioma": "German",
+  "pais": "DE",
+  "veiculo_nome": "t-online",
+  "titulo_original": "Nato übt Krieg gegen Russland: Einsätze vor allem unter der Erde?",
+  "titulo_en": "NATO makes war on Russia: Operations mainly underground?",
+  "titulo_pt": "A OTAN faz guerra à Rússia: Operações principalmente subterrâneas?"
+ },
+ {
+  "id": "f6aa8fa5ef21",
+  "lc": "ru",
+  "idioma": "Russian",
+  "pais": "RU",
+  "veiculo_nome": "RIA Novosti",
+  "titulo_original": "Генсек НАТО заявил, что альянс не угрожает России",
+  "titulo_en": "NATO Secretary General said that the Alliance does not threaten Russia",
+  "titulo_pt": "O Secretário Geral da OTAN disse que a Aliança não ameaça a Rússia"
+ },
+ {
+  "id": "0d98d6d34b40",
+  "lc": "ru",
+  "idioma": "Russian",
+  "pais": "RU",
+  "veiculo_nome": "Kommersant",
+  "titulo_original": "В Новой Зеландии не могут сформировать коалицию",
+  "titulo_en": "New Zealand cannot form a coalition",
+  "titulo_pt": "Nova Zelândia não pode formar uma coalizão"
+ },
+ {
+  "id": "2b6344908669",
+  "lc": "ru",
+  "idioma": "Russian",
+  "pais": "RU",
+  "veiculo_nome": "RIA Novosti",
+  "titulo_original": "В Катаре заявили о работе над реанимацией переговоров между США и Ираном",
+  "titulo_en": "In Qatar announced the work on the resuscitation of negotiations between the United States and Iran",
+  "titulo_pt": "No Catar anunciou o trabalho sobre a ressuscitação das negociações entre os Estados Unidos e o Irã"
+ },
+ {
+  "id": "32605b022df9",
+  "lc": "ru",
+  "idioma": "Russian",
+  "pais": "RU",
+  "veiculo_nome": "Kommersant",
+  "titulo_original": "Ким Чен Ын прибыл в Китай с первым государственным визитом",
+  "titulo_en": "Kim Jong-un arrives in China on first state visit",
+  "titulo_pt": "Kim Jong-un chega à China na primeira visita estatal"
+ },
+ {
+  "id": "532143569703",
+  "lc": "uk",
+  "idioma": "Ukrainian",
+  "pais": "UA",
+  "veiculo_nome": "24 Kanal",
+  "titulo_original": "Росія атакувала Київ - п'ятеро загиблих, 22 людини постраждало",
+  "titulo_en": "Russia attacked Kiev - Five dead, 22 people suffered",
+  "titulo_pt": "A Rússia atacou Kiev - Cinco mortos, 22 pessoas sofreram"
+ },
+ {
+  "id": "afc153ab146b",
+  "lc": "pt",
+  "idioma": "Portuguese",
+  "pais": "BR",
+  "veiculo_nome": "G1",
+  "titulo_original": "ONU diz ter 'evidências razoáveis' para acreditar que Israel cometeu crimes de guerra no Líbano; Tel Aviv rejeita acusações",
+  "titulo_en": "UN claims to have 'reasonable evidence' to believe that Israel committed war crimes in Lebanon; Tel Aviv rejects accusations",
+  "titulo_pt": "ONU diz ter 'evidências razoáveis' para acreditar que Israel cometeu crimes de guerra no Líbano; Tel Aviv rejeita acusações"
+ },
+ {
+  "id": "09d4c0fa6825",
+  "lc": "pt",
+  "idioma": "Portuguese",
+  "pais": "BR",
+  "veiculo_nome": "Estadão",
+  "titulo_original": "Eisenkot conversa com Trump após fim das negociações com Netanyahu",
+  "titulo_en": "Eisenkot talks to Trump after negotiations with Netanyahu",
+  "titulo_pt": "Eisenkot conversa com Trump após fim das negociações com Netanyahu"
+ },
+ {
+  "id": "6ef9b746733e",
+  "lc": "zh",
+  "idioma": "Chinese",
+  "pais": "CN",
+  "veiculo_nome": "Xinhua",
+  "titulo_original": "辽宁：专项立法保障辽宁材料实验室创新发展-新华网辽宁频道",
+  "titulo_en": "Liaoning: Special legislation to guarantee the innovative development of the Liaoning Materials Laboratory - Xinhua Network Liaoning Channel",
+  "titulo_pt": "Liaoning: Legislação especial para garantir o desenvolvimento inovador do Laboratório de Materiais Liaoning - Xinhua Network Liaoning Channel"
+ },
+ {
+  "id": "f6235bc449a4",
+  "lc": "he",
+  "idioma": "Hebrew",
+  "pais": "IL",
+  "veiculo_nome": "Ynet",
+  "titulo_original": "נתניהו: \"מגנה בתוקף את הניסיון לחלל כנסיות, מעשה שפל\"",
+  "titulo_en": "Netanyahu: “I strongly condemn the attempt to penetrate churches, a low act.”",
+  "titulo_pt": "Netanyahu: \"Eu condeno fortemente a tentativa de penetrar igrejas, um ato baixo.\""
+ },
+ {
+  "id": "9ac41d1213af",
+  "lc": "he",
+  "idioma": "Hebrew",
+  "pais": "IL",
+  "veiculo_nome": "Ynet",
+  "titulo_original": "דיווח: ישראל הייתה \"במרחק צעד אחד\" מתקיפה באיראן השבוע",
+  "titulo_en": "reported: Israel was “one step away” from Iran this week",
+  "titulo_pt": "reportado: Israel estava a um passo do Irã esta semana"
+ },
+ {
+  "id": "e6f87478ecbf",
+  "lc": "sw",
+  "idioma": "Swahili",
+  "pais": "DE",
+  "veiculo_nome": "Deutsche Welle",
+  "titulo_original": "Waasi wa FRN wameuteka mji muhimu wa Luvungi",
+  "titulo_en": null,
+  "titulo_pt": null
+ },
+ {
+  "id": "a23824949534",
+  "lc": "he",
+  "idioma": "Hebrew",
+  "pais": "IL",
+  "veiculo_nome": "Ynet",
+  "titulo_original": "דוח האו\"ם קבע שישראל ביצעה פשעי מלחמה בלבנון: \"ממליצים לחקור אישים בצה\"ל\"",
+  "titulo_en": "The UN report concluded that Israel committed war crimes in Lebanon: “I recommend exploring people in the IDF.”",
+  "titulo_pt": "O relatório da ONU concluiu que Israel cometeu crimes de guerra no Líbano: \"Recomendo explorar pessoas na IDF.\""
+ },
+ {
+  "id": "fffcc998bae9",
+  "lc": "zh",
+  "idioma": "Chinese",
+  "pais": "CN",
+  "veiculo_nome": "Yicai",
+  "titulo_original": "智界第20万辆整车下线，鸿蒙智行推出新一代巨鲸电池平台｜一周车闻",
+  "titulo_en": "The 200,000 cars of the intellectual community are off the line, and Hong is launching a new generation of whale battery platforms",
+  "titulo_pt": "Os 200.000 carros da comunidade intelectual estão fora da linha, e Hong está lançando uma nova geração de plataformas de bateria de baleias"
+ },
+ {
+  "id": "e5f7ea5d56a5",
+  "lc": "zh",
+  "idioma": "Chinese",
+  "pais": "CN",
+  "veiculo_nome": "Xinhua",
+  "titulo_original": "怒江公安机关开展全警基本能力训练_新华网",
+  "titulo_en": "The public security organs of Anger Gang conduct basic police competency training   Xinhua Network",
+  "titulo_pt": "Os órgãos de segurança pública da gangue de raiva conduzem treinamento básico de competência policial Xinhua Network"
+ },
+ {
+  "id": "fe6ab8364242",
+  "lc": "zh",
+  "idioma": "Chinese",
+  "pais": "CN",
+  "veiculo_nome": "Xinhua",
+  "titulo_original": "云南农信：把民族团结进步答卷写进云岭山山水水-新华网",
+  "titulo_en": "Yunnan Non-Shin: Write the National Unity Progress Report into the Mountain Mountain Water-Sinhua Network",
+  "titulo_pt": "Yunnan Non-shin: Escreva o relatório de progresso da unidade nacional na rede Mountain Mountain Water-Sinhua"
+ },
+ {
+  "id": "2d0c8f327d3d",
+  "lc": "fa",
+  "idioma": "Persian",
+  "pais": "IR",
+  "veiculo_nome": "Radio Farda",
+  "titulo_original": "آکسفورد «اسلوپاگاندا» را به‌عنوان واژه سال ۲۰۲۶ برگزید",
+  "titulo_en": "Oxford chose “Sildeanda” as the word 2026",
+  "titulo_pt": "Oxford escolheu \"Sildeanda\" como a palavra 2026"
+ },
+ {
+  "id": "7e327a0a3a58",
+  "lc": "sw",
+  "idioma": "Swahili",
+  "pais": "DE",
+  "veiculo_nome": "Deutsche Welle",
+  "titulo_original": "Korea Kaskazini yamfukuza balozi wa Uswisi baada ya vikwazo",
+  "titulo_en": null,
+  "titulo_pt": null
+ },
+ {
+  "id": "bc06dcc9d47b",
+  "lc": "hi",
+  "idioma": "Hindi",
+  "pais": "IN",
+  "veiculo_nome": "Dainik Bhaskar",
+  "titulo_original": "UAE भारत से 7300 करोड़ की ब्रह्मोस मिसाइलें खरीदेगा: अगले साल हो सकती है डील; अमेरिकी हथियारों पर निर्भरता कम करना चाहता है UAE - India UAE BrahMos Missile Deal",
+  "titulo_en": "UAE will purchase 7300 crore Brahmaos missiles from India: The next year can be deal; the U.S. wants to reduce dependence on arms UAE - India UAE BrahMos Missile Deal",
+  "titulo_pt": "Os Emirados Árabes comprarão mísseis Brahmaos da Índia: O próximo ano pode ser combinado, os EUA querem reduzir a dependência de armas - Índia Acordo de Mísseis BrahMos"
+ },
+ {
+  "id": "0b6d4b0dbe76",
+  "lc": "ar",
+  "idioma": "Arabic",
+  "pais": "CN",
+  "veiculo_nome": "People's Daily",
+  "titulo_original": "الصين تدعو إلى وقف حقيقي ودائم لإطلاق النار في غزة",
+  "titulo_en": "China calls for a genuine and lasting ceasefire in Gaza",
+  "titulo_pt": "A China pede um cessar-fogo genuíno e duradouro em Gaza"
+ },
+ {
+  "id": "fa7b1b6aa6e7",
+  "lc": "fr",
+  "idioma": "French",
+  "pais": "CN",
+  "veiculo_nome": "Xinhua",
+  "titulo_original": "La Chine soutient la conduite d'enquêtes impartiales sur l'attentat terroriste de Pahalgam (porte-parole)",
+  "titulo_en": "China supports impartial investigations into the terrorist attack in Pahalgam (spokesperson)",
+  "titulo_pt": "A China apoia investigações imparciais sobre o ataque terrorista em Pahalgam"
+ }
+]
