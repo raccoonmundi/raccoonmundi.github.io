@@ -3,8 +3,12 @@
 Licença do modelo: CC-BY-NC 4.0 (uso sem fins lucrativos, com crédito à Meta). Escolhido em 01/12/2026 depois
 do teste lado a lado (ferramentas/teste_traducao): no inglês, ganhou do Argos em cerca de metade dos títulos.
 
-Ajustes (vistos no teste):
-  - traduz o título em partes, separando por ":" e travessão (o modelo perde o travessão e às vezes uma parte);
+Ajustes (vistos nos testes de 01/12/2026):
+  - só divide o título em ":" ou travessão quando as duas partes são longas (3+ palavras): parte curta sozinha
+    vira lixo ("Israel:" -> "The European Union:", "Netanyahu:" -> "- What?");
+  - português: direto do original só para línguas próximas (espanhol, francês, italiano, romeno, catalão, galego);
+    das outras, a partir do inglês do NLLB — o direto inverteu o sentido no hebraico ("condena" -> "defendo")
+    e trocou "Forças Armadas" por "Força Aérea" no ucraniano;
   - pontuação: tira o ponto final que o título não tem, junta "can 't" e " .", devolve aspas perdidas;
   - português: o NLLB escreve em português de Portugal ("Irão", "Médio Oriente", "está a praticar",
     "prepara-se"); a função portugues_do_brasil troca pelo do Brasil;
@@ -27,6 +31,8 @@ NLLB = {"en": "eng_Latn", "pt": "por_Latn", "es": "spa_Latn", "ru": "rus_Cyrl", 
         "si": "sin_Sinh", "my": "mya_Mymr", "km": "khm_Khmr", "ps": "pbt_Arab", "ku": "ckb_Arab", "be": "bel_Cyrl"}
 
 RE_PARTES = re.compile(r"(\s+[|—–-]\s+|\s*:\s+)")
+PT_DIRETO = {"es", "fr", "it", "ro", "ca", "gl", "pt", "en"}  # de onde o português sai direto (e não pelo inglês)
+MIN_PALAVRAS_PARTE = 3
 ASPAS = "\"“”„«»"
 RE_SITE_ZH = re.compile(r"\s*[_\-－|｜]\s*(新华网|人民网|央视网|中国新闻网)[^\s]*$")
 
@@ -69,7 +75,10 @@ _TROCAS = [  # (Portugal, Brasil); casa palavra inteira e respeita maiúscula in
     ("autocarro", "ônibus"), ("contacto", "contato"), ("contactos", "contatos"), ("planeia", "planeja"),
     ("planear", "planejar"), ("planeado", "planejado"), ("guarda-redes", "goleiro"), ("adepto", "torcedor"),
     ("adeptos", "torcedores"), ("comboio de passageiros", "trem de passageiros"),
+    ("vossas", "suas"), ("vossos", "seus"), ("vossa", "sua"), ("vosso", "seu"), ("connosco", "conosco"),
 ]
+_MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro",
+          "Novembro", "Dezembro"]
 _ACENTOS = [  # grafia de Portugal com acento agudo -> circunflexo no Brasil
     "económic", "académic", "atómic", "anatómic", "agronómic", "astronómic", "autónom", "fenómen", "polémic",
     "prémio", "génio", "género", "anónim", "sinónim", "António", "Antónia", "ténis", "bónus", "cómodo", "tónic",
@@ -102,11 +111,31 @@ def portugues_do_brasil(t):
     t = re.sub(r"\b(está|estão|estava|estavam|estar|estamos|estou|esteve|estiveram|continua|continuam)\s+a\s+(\w+?)(ar|er|ir)\b",
                _gerundio, t, flags=re.I)
     # "X prepara-se" -> "X se prepara" (no Brasil o pronome vem antes, menos no começo da frase)
-    t = re.sub(r"(?<=\w) (\w+)-se\b", r" se \1", t)
+    t = re.sub(r"(?<=[\w,]) (\w+)-se\b", r" se \1", t)
+    for m in _MESES:  # mês com maiúscula no meio da frase -> minúscula
+        t = re.sub(r"(?<=[\w,] )" + m + r"\b", m.lower(), t)
     return t
 
 
 # ---------------------------------------------------------------- tradutor
+def _palavras(t):
+    return len(re.findall(r"\w+", t))
+
+
+def _blocos(texto):
+    """Divide o título em ":" ou travessão só onde as duas partes têm 3+ palavras; o resto fica junto.
+    Devolve [texto, separador, texto, separador, ...] (separadores nas posições ímpares)."""
+    partes = RE_PARTES.split(texto)
+    blocos = [partes[0]]
+    for k in range(1, len(partes), 2):
+        sep, prox = partes[k], partes[k + 1]
+        if _palavras(blocos[-1]) >= MIN_PALAVRAS_PARTE and _palavras(prox) >= MIN_PALAVRAS_PARTE:
+            blocos += [sep, prox]
+        else:
+            blocos[-1] = blocos[-1] + sep + prox
+    return blocos
+
+
 class TradutorNLLB:
     def __init__(self, pasta_modelo, nome_hf="facebook/nllb-200-distilled-600M", beam=4):
         import ctranslate2
@@ -134,7 +163,7 @@ class TradutorNLLB:
         textos = [limpar_original(t, de) for t in textos]
         pecas, mapa = [], []
         for i, t in enumerate(textos):
-            partes = RE_PARTES.split(t)
+            partes = _blocos(t)
             mapa.append(partes)
             for j, p in enumerate(partes):
                 if j % 2 == 0 and re.search(r"\w", p):
@@ -150,3 +179,20 @@ class TradutorNLLB:
                 r = portugues_do_brasil(r)
             res.append(r or None)
         return res
+
+    def titulos(self, textos, lc):
+        """Inglês e português de títulos no idioma lc: (lista_en, lista_pt). None onde o NLLB não traduziu."""
+        n = len(textos)
+        if not self.sabe(lc):
+            return [None] * n, [None] * n
+        en = list(textos) if lc == "en" else self.traduzir(textos, lc, "en")
+        if lc == "pt":
+            pt = list(textos)
+        elif lc in PT_DIRETO:
+            pt = self.traduzir(textos, lc, "pt")
+        else:  # línguas distantes: português a partir do inglês do NLLB
+            ok = [i for i, e in enumerate(en) if e]
+            pt = [None] * n
+            for i, t in zip(ok, self.traduzir([en[i] for i in ok], "en", "pt")):
+                pt[i] = t
+        return en, pt
