@@ -73,6 +73,7 @@ Desde 01/12/2026 (mudança 48), o tradutor principal é o **NLLB-200 distilled 1
 - **Português:** direto do original para línguas próximas (espanhol, francês, italiano, romeno, catalão, galego) e, das outras, a partir do inglês do NLLB (o direto inverteu o sentido no hebraico). Ajustado para o português do Brasil (Irão → Irã, Médio Oriente → Oriente Médio, "está a praticar" → "está praticando"…).
 - **Título dividido** em ":" ou travessão só quando as duas partes têm 3+ palavras (parte curta sozinha vira lixo).
 - **Reserva:** o Argos Translate traduz o que o NLLB não traduziu e o chinês (o NLLB inventa nomes em chinês).
+- **China (mudança 49):** as notícias em chinês ficam de fora; entram as edições em inglês, espanhol, russo etc. dos próprios veículos chineses (Xinhua, China Daily, Global Times, CGTN…). Regra em `robo/config.json`, `idiomas_fora_por_pais`.
 - **Conferência:** toda tradução passa por `traducao_ruim` (repetição, tamanho absurdo, texto não traduzido…); a ruim é descartada e o site mostra o título original.
 - **Cache por título** (`.estado-robo/traducoes.json`, 10 dias): a mesma manchete não é traduzida de novo.
 - O modelo fica no cache do Actions (`nllb-1.3b-ct2-int8-v1`); se o cache sumir, o workflow converte de novo (~2 min) a partir do Hugging Face.

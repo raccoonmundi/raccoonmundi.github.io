@@ -165,5 +165,10 @@
  ],
  "max_nivel1_por_pais": 8,
  "max_nivel2_por_pais": 10,
- "max_por_estado": 8
+ "max_por_estado": 8,
+ "idiomas_fora_por_pais": {
+  "CN": [
+   "zh"
+  ]
+ }
 }

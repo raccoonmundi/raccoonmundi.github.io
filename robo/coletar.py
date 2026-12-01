@@ -728,6 +728,9 @@ def main():
 
     inicio = time.time()
     cfg = json.load(open(os.path.join(RAIZ, "robo", "config.json"), encoding="utf-8"))
+    # idiomas que não entram por país (ex.: China: notícias em chinês ficam de fora; entram as edições em inglês,
+    # espanhol, russo... dos próprios veículos chineses — decisão do Kauê em 01/12/2026, mudança 49)
+    idiomas_fora = {k: set(v) for k, v in cfg.get("idiomas_fora_por_pais", {}).items()}
     paises = carregar("paises.json", {})
     temas = preparar_temas(carregar("temas.json", []))
     areas = preparar_areas(carregar("areas.json", []))
@@ -842,6 +845,8 @@ def main():
                     mm = re.search(r"srclc:(\w+)", c[25])
                     lang3 = mm.group(1) if mm else "?"
                 nome_idioma, lc = IDIOMAS.get(lang3, (lang3, None))
+                if lc and lc in idiomas_fora.get(iso, ()):
+                    continue  # ex.: China só com as edições estrangeiras dos veículos chineses (mudança 49)
                 id_ = hashlib.sha1(url.encode("utf-8")).hexdigest()[:12]
                 if id_ in candidatas:
                     continue
@@ -862,6 +867,8 @@ def main():
     for id_, it in anteriores.items():
         if it["pais"] not in alvo or id_ in candidatas or ler_iso(it["visto_em"]) < limite:
             continue
+        if it.get("lc") in idiomas_fora.get(it["pais"], ()):
+            continue  # a regra de idioma por país vale também para o histórico
         dom = it["veiculo"]
         host = host_da_url(it["url"]) or dom
         fonte = fontes(host)
