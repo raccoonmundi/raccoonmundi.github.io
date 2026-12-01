@@ -1084,6 +1084,44 @@
     if (b) b.setAttribute('aria-expanded', abrir ? 'true' : 'false');
     if (abrir) p.scrollTop = 0;
   }
+  /* Mudança 52: no celular, arrastar as notícias para baixo fecha o painel e mostra o mapa.
+     Vale pela alça ou pela lista quando ela já está no topo (aí puxar para baixo não rola nada).
+     Soltando depois de 1/4 da altura, ou num puxão rápido, fecha; senão o painel volta para o lugar. */
+  function arrastarParaFechar() {
+    var p = document.getElementById('painel'), alca = document.getElementById('alca');
+    var celular = window.matchMedia('(max-width: 820px)');
+    var x0 = 0, y0 = 0, yAnt = 0, tAnt = 0, vel = 0, dy = 0, modo = 'nada', pelaAlca = false, arrastou = false;
+    p.addEventListener('touchstart', function (e) {
+      arrastou = false;
+      if (!celular.matches || !p.classList.contains('aberto') || e.touches.length !== 1) { modo = 'nada'; return; }
+      x0 = e.touches[0].clientX; y0 = yAnt = e.touches[0].clientY; tAnt = Date.now(); vel = 0; dy = 0;
+      modo = 'decidir'; pelaAlca = alca.contains(e.target);
+    }, { passive: true });
+    p.addEventListener('touchmove', function (e) {
+      if (modo !== 'decidir' && modo !== 'puxar') return;
+      var y = e.touches[0].clientY, mx = e.touches[0].clientX - x0, my = y - y0, agora = Date.now();
+      if (modo === 'decidir') {
+        if (Math.abs(my) < 6 && Math.abs(mx) < 6) return;
+        if (my <= 0 || Math.abs(my) < Math.abs(mx) || (!pelaAlca && p.scrollTop > 0)) { modo = 'rolar'; return; }
+        modo = 'puxar'; arrastou = true; y0 = y; p.style.transition = 'none';
+      }
+      if (e.cancelable) e.preventDefault();
+      vel = 0.7 * ((y - yAnt) / Math.max(1, agora - tAnt)) + 0.3 * vel; yAnt = y; tAnt = agora;
+      dy = Math.max(0, y - y0);
+      p.style.transform = 'translateY(' + dy + 'px)';
+    }, { passive: false });
+    function soltar() {
+      if (modo !== 'puxar') { modo = 'nada'; return; }
+      modo = 'nada';
+      var fecha = dy > p.offsetHeight * 0.25 || (dy > 30 && vel > 0.35);
+      p.style.transition = ''; p.style.transform = ''; // a transição do CSS leva do ponto do dedo até o fim
+      if (fecha) abrirNoticias(false);
+    }
+    p.addEventListener('touchend', soltar);
+    p.addEventListener('touchcancel', soltar);
+    // "Mapa ✕" continua fechando com um toque; depois de um arrasto, o clique que o navegador às vezes solta é ignorado
+    alca.addEventListener('click', function () { if (arrastou) { arrastou = false; return; } abrirNoticias(false); });
+  }
   function dadosGuerra(m) { // área ocupada, zona contestada e variação na última semana
     var linhas = [el('p', { class: 'grande', text: t('ocupadoKm')(num(m.ocupado_km2), num(m.ocupado_pct) + '%') })];
     if (m.contestado_km2) linhas.push(el('p', { text: t('contestadoKm')(num(m.contestado_km2)) }));
@@ -1294,7 +1332,7 @@
       });
     });
     document.getElementById('lentes-select').addEventListener('change', function (e) { mudarCor(e.target.value); });
-    document.getElementById('alca').addEventListener('click', function () { abrirNoticias(false); });
+    arrastarParaFechar();
     document.getElementById('noticias-botao').addEventListener('click', function () { abrirNoticias(!document.getElementById('painel').classList.contains('aberto')); });
     document.getElementById('voltar-mundo').addEventListener('click', function () { selecionar(null, false); voarMundo(); });
     document.getElementById('tema').addEventListener('click', function () { aplicarTema(temaAtual() === 'escuro' ? 'claro' : 'escuro', true); });

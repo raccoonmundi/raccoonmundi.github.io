@@ -305,6 +305,7 @@ button { font: inherit; color: inherit; }
     border-left: 0; border-top: 1px solid var(--linha); border-radius: 14px 14px 0 0;
     box-shadow: 0 -6px 20px var(--sombra); transform: translateY(105%); visibility: hidden;
     transition: transform .25s ease, visibility 0s linear .25s;
+    overscroll-behavior-y: contain; /* puxar para baixo fecha o painel (mudança 52), sem recarregar a página */
   }
   .painel.aberto { transform: none; visibility: visible; transition: transform .25s ease; }
   .alca {
