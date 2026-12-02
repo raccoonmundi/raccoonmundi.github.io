@@ -1,0 +1,16 @@
+# Mudança 73 (segurança, item 1): as actions estão fixadas por commit (SHA); o Dependabot propõe as
+# atualizações num pull request semanal, que o Claude confere antes de entrar no main.
+# Pacotes Python: só os alertas e as correções de segurança (ligados na organização). Versões novas
+# entram pelo workflow "Travar dependências" (robo/requirements.in -> robo/requirements.txt).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "Dependabot (actions)"

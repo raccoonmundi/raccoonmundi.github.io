@@ -1,5 +1,5 @@
 # Versões que o robô de coleta instalava em 02/12/2026 (log da rodada da mudança 71). Usadas como
-# restrição ao gerar robo/requirements.lock, para o lock reproduzir o ambiente que já funcionava.
+# restrição ao gerar robo/requirements.txt, para o lock reproduzir o ambiente que já funcionava.
 # Para atualizar os pacotes: tirar a linha do pacote (ou o arquivo todo) e rodar "Travar dependências".
 annotated-doc==0.0.7
 annotated-types==0.8.0

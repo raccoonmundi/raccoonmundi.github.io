@@ -1,4 +1,4 @@
-# Pacotes do job coletar (mudança 72). O lock com versões e hashes é robo/requirements.lock,
+# Pacotes do job coletar (mudança 72). O lock com versões e hashes é robo/requirements.txt,
 # gerado pelo workflow "Travar dependências" (Python 3.12, Ubuntu) e conferido antes de entrar no main.
 -c versoes-atuais.txt
 

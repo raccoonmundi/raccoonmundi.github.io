@@ -116,12 +116,14 @@ O workflow "Atualizar mapa" não dá poder nenhum por padrão (`permissions: {}`
 
 Assim, um pacote comprometido na coleta não consegue alterar o código que grava, publicar JavaScript no site nem chegar ao banco.
 
-## Pacotes do robô (mudança 72)
+## Pacotes do robô e actions (mudanças 72 e 73)
 
-O job coletar instala só o que está em `robo/requirements.lock`, com versão exata e hash de cada arquivo (`pip install --require-hashes --no-deps`); um arquivo diferente do esperado, ou um pacote fora da lista, para a instalação. Para atualizar:
+O job coletar instala só o que está em `robo/requirements.txt`, com versão exata e hash de cada arquivo (`pip install --require-hashes --no-deps`); um arquivo diferente do esperado, ou um pacote fora da lista, para a instalação. Para atualizar:
 1. editar `robo/requirements.in` (e tirar de `robo/versoes-atuais.txt` o que deve subir de versão);
 2. rodar Actions > **Travar dependências** (gera o lock no Python 3.12 do runner, mostra no log e testa a instalação);
-3. copiar o lock do log para `robo/requirements.lock`, conferir a diferença e gravar.
+3. copiar o lock do log para `robo/requirements.txt`, conferir a diferença e gravar.
+
+As actions dos workflows estão fixadas por commit (SHA, com a versão num comentário); o Dependabot propõe as atualizações num pull request semanal (`.github/dependabot.yml`, mudança 73), conferido antes de entrar.
 
 O modelo NLLB, quando precisa ser convertido de novo, vem de uma revisão fixa do Hugging Face (`NLLB_REVISAO` no workflow). O job banco tem o próprio `robo/requirements-banco.txt`.
 
