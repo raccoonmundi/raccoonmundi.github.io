@@ -105,6 +105,11 @@ Para abrir uma região:
 3. `robo/sinais.json`: gentílicos, capitais e líderes em português, espanhol e inglês (confirmam o nível 1).
 O resumo da coleta mostra, por país, os veículos que o GDELT viu e que estão fora da lista. Serve para achar algum grande veículo esquecido, não para incluir os pequenos.
 
+## Segurança do site (mudanças 75 e 76)
+
+- **Nada de fora:** a fonte Inter fica em `site/vendor/inter` (antes vinha do Google Fonts, que recebia o IP de cada visitante) e o MapLibre em `site/vendor/maplibre`. A página não faz pedido nenhum a outro domínio; os links das notícias abrem com `rel="noopener noreferrer"`.
+- **Política de segurança de conteúdo** (`<meta http-equiv="Content-Security-Policy">` no `index.html`): o navegador só aceita scripts, estilos, fontes, dados e o worker do mapa vindos do próprio site. Por isso não há código nem estilo dentro do HTML: o tema fica em `tema.js`, o carregador do MapLibre em `inicio.js` (passa a versão carimbada para o `globo.js`), os estilos do globo em `globo.css`, e estilos montados pelo JavaScript entram pelo `element.style` (nunca pelo atributo `style`). Ao mexer no site, testar com o console aberto: qualquer bloqueio aparece como "Refused to … Content Security Policy".
+
 ## Jobs do robô e permissões (mudança 71)
 
 O workflow "Atualizar mapa" não dá poder nenhum por padrão (`permissions: {}`); cada job pede só o que precisa:

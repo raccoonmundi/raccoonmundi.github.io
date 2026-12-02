@@ -2,11 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Raccoon Mundi</title>
 <!-- Mudança 53: o globo virou a página principal. Este endereço antigo só leva para lá, mantendo o link (#p=BR, &l=pt...). -->
 <link rel="canonical" href="./">
-<script>location.replace('./' + location.search + location.hash);</script>
+<script src="redireciona.js"></script>
 <meta http-equiv="refresh" content="0; url=./">
 </head>
 <body><p><a href="./">Raccoon Mundi</a></p></body>

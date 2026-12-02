@@ -285,6 +285,7 @@
     if (attrs) Object.keys(attrs).forEach(function (k) {
       if (k === 'text') e.textContent = attrs[k];
       else if (k === 'on') Object.keys(attrs.on).forEach(function (ev) { e.addEventListener(ev, attrs.on[ev]); });
+      else if (k === 'style') e.style.cssText = attrs[k]; // pelo CSSOM: a política de segurança barra o atributo style (mudança 76)
       else e.setAttribute(k, attrs[k]);
     });
     (filhos || []).forEach(function (f) { if (f) e.appendChild(typeof f === 'string' ? document.createTextNode(f) : f); });
@@ -1341,7 +1342,7 @@
   function cartao(it, opc) {
     var exib = tituloExib(it);
     var link = urlSegura(it.url) ? it.url : null;
-    var titulo = el('h3', { class: 'titulo' }, [link ? el('a', { href: link, target: '_blank', rel: 'noopener', text: exib }) : exib]);
+    var titulo = el('h3', { class: 'titulo' }, [link ? el('a', { href: link, target: '_blank', rel: 'noopener noreferrer', text: exib }) : exib]);
     var filhos = [titulo];
     if (exib !== it.titulo_original) filhos.push(el('p', { class: 'original', lang: it.lc || '', text: it.titulo_original }));
     var fora = etiquetaExterior(it);
@@ -1691,11 +1692,11 @@
     if (D.teste && D.coletados) r.appendChild(el('p', { text: t('teste')(D.coletados.length) }));
     r.appendChild(el('p', { text: t(D.fontesConhecidas ? 'avisoFontes' : 'aviso') }));
     r.appendChild(el('p', { text: t('fronteiras') }));
-    if (G.guerraMeta) r.appendChild(el('p', {}, [t('creditoGuerra'), el('a', { href: 'https://deepstatemap.live', target: '_blank', rel: 'noopener', text: 'DeepStateMap' }), ', ' + dataCurta(G.guerraMeta.data) + '.']));
-    r.appendChild(el('p', {}, [t('creditos'), el('a', { href: 'https://www.naturalearthdata.com', target: '_blank', rel: 'noopener', text: 'Natural Earth' }),
-      t('creditosE'), el('a', { href: 'https://www.gdeltproject.org', target: '_blank', rel: 'noopener', text: 'GDELT' }), '.']));
+    if (G.guerraMeta) r.appendChild(el('p', {}, [t('creditoGuerra'), el('a', { href: 'https://deepstatemap.live', target: '_blank', rel: 'noopener noreferrer', text: 'DeepStateMap' }), ', ' + dataCurta(G.guerraMeta.data) + '.']));
+    r.appendChild(el('p', {}, [t('creditos'), el('a', { href: 'https://www.naturalearthdata.com', target: '_blank', rel: 'noopener noreferrer', text: 'Natural Earth' }),
+      t('creditosE'), el('a', { href: 'https://www.gdeltproject.org', target: '_blank', rel: 'noopener noreferrer', text: 'GDELT' }), '.']));
     // crédito pedido pela licença do NLLB (CC-BY-NC 4.0) — mudança 48
-    r.appendChild(el('p', {}, [t('creditoTraducao'), el('a', { href: 'https://ai.meta.com/research/no-language-left-behind/', target: '_blank', rel: 'noopener', text: 'NLLB-200 (Meta)' }),
+    r.appendChild(el('p', {}, [t('creditoTraducao'), el('a', { href: 'https://ai.meta.com/research/no-language-left-behind/', target: '_blank', rel: 'noopener noreferrer', text: 'NLLB-200 (Meta)' }),
       ', CC BY-NC 4.0' + t('creditoArgos')]));
   }
   function mudarCor(m) { estado.cor = m; gravarRota(); renderLentes(); renderLegenda(); renderTemas(); renderPainel(); restyle(); }
