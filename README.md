@@ -105,6 +105,17 @@ Para abrir uma região:
 3. `robo/sinais.json`: gentílicos, capitais e líderes em português, espanhol e inglês (confirmam o nível 1).
 O resumo da coleta mostra, por país, os veículos que o GDELT viu e que estão fora da lista. Serve para achar algum grande veículo esquecido, não para incluir os pequenos.
 
+## Jobs do robô e permissões (mudança 71)
+
+O workflow "Atualizar mapa" não dá poder nenhum por padrão (`permissions: {}`); cada job pede só o que precisa:
+- **coletar** (só leitura): roda tudo que vem de terceiros (pacotes Python, modelos de tradução, GDELT, DeepStateMap). Não tem token no disco e não escreve em nada; entrega os dados prontos (JSON e os arquivos do histórico) como artefato.
+- **gravar** (escrita no repositório e nas issues): parte de um checkout limpo do main, sem instalar nada, confere que os dados são JSON válidos, roda o vigia, grava os dados (o token só existe no passo de gravar) e monta o site.
+- **publicar** (Pages): só publica o site montado pelo gravar.
+- **banco** (leitura e login no Azure): carga diária do histórico (seção abaixo).
+- **revezar** (disparar a próxima rodada e avisar se o robô falhar).
+
+Assim, um pacote comprometido na coleta não consegue alterar o código que grava, publicar JavaScript no site nem chegar ao banco.
+
 ## Histórico e banco de dados (mudanças 68 e 69)
 
 O mapa mostra só as últimas 48 h. Desde 02/12/2026, cada dia fica guardado (`robo/historico.py`):

@@ -34,17 +34,17 @@ on:
   schedule:
     - cron: "52 * * * *"
 
-permissions:
-  contents: write
-  pages: write
-  id-token: write
-  actions: write  # o revezamento dispara a próxima rodada
-  issues: write   # o vigia abre avisos (robo/vigia.py)
+# Mudança 71 (segurança, item 1): nenhum poder por padrão; cada job pede só o que precisa.
+# coletar roda o código de terceiros (pacotes, modelos, GDELT) e por isso só lê; quem escreve no repositório,
+# abre avisos e publica são jobs que partem de um checkout limpo e só recebem os dados prontos (JSON).
+permissions: {}
 
 jobs:
   coletar:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: read
     outputs:
       banco: ${{ steps.banco.outputs.carregar }}
       banco_modo: ${{ steps.banco.outputs.modo }}
@@ -57,6 +57,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main  # parte sempre dos dados mais recentes, mesmo numa execução que ficou na fila
+          persist-credentials: false  # nenhum token no disco enquanto roda código de terceiros
 
       - uses: actions/setup-python@v5
         with:
@@ -188,22 +189,78 @@ jobs:
           path: .estado-robo
           key: estado-robo-${{ github.run_id }}
 
-      # Avisos para o Kauê (issues com a etiqueta aviso-robo): possível ataque ou escalada e país sem notícias
+      # Só os dados (JSON) seguem para o job gravar; o código que ele roda vem de um checkout limpo.
+      - name: Separar os dados para o job gravar
+        run: |
+          mkdir -p dados-coleta/site/data dados-coleta/site/geo dados-coleta/historico
+          cp site/data/noticias.json dados-coleta/site/data/
+          cp site/geo/zonas_guerra.geojson dados-coleta/site/geo/ 2>/dev/null || true
+          python robo/historico.py recentes dados-coleta/historico
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dados-coleta
+          path: dados-coleta
+          retention-days: 1
+
+  # Mudança 71: grava os dados no repositório, roda o vigia e monta o site. Parte de um checkout limpo do main,
+  # sem nenhum pacote de terceiros (só o Python do sistema, com a biblioteca padrão).
+  gravar:
+    needs: coletar
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write  # gravar os dados
+      issues: write    # avisos do vigia
+    concurrency:
+      group: gravar-dados
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: dados-coleta
+          path: dados-coleta
+
+      - name: Pôr os dados da coleta no lugar
+        run: |
+          python3 - <<'PY'
+          import json
+          for nome in ("dados-coleta/site/data/noticias.json", "dados-coleta/site/geo/zonas_guerra.geojson"):
+              try:
+                  json.load(open(nome, encoding="utf-8"))  # só aceita JSON válido
+              except FileNotFoundError:
+                  pass
+          PY
+          cp dados-coleta/site/data/noticias.json site/data/noticias.json
+          [ -f dados-coleta/site/geo/zonas_guerra.geojson ] && cp dados-coleta/site/geo/zonas_guerra.geojson site/geo/zonas_guerra.geojson
+          find dados-coleta/historico -name '*.json.gz' | while read -r f; do
+            alvo="historico/${f#dados-coleta/historico/}"
+            mkdir -p "$(dirname "$alvo")" && cp "$f" "$alvo"
+          done
+          rm -rf dados-coleta
+
+      # Avisos para o mantenedor (issues com a etiqueta aviso-robo): possível ataque ou escalada e país sem notícias
       - name: Vigia (avisos)
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
           TESTE_AVISO: ${{ github.event.inputs.teste_aviso }}
         run: |
-          python robo/vigia.py noticias
-          if [ "$TESTE_AVISO" = "sim" ]; then python robo/vigia.py teste; fi
+          python3 robo/vigia.py noticias
+          if [ "$TESTE_AVISO" = "sim" ]; then python3 robo/vigia.py teste; fi
 
       - name: Gravar dados no repositório (rodada de push ou manual, e 1x por dia nas automáticas)
         env:
           GATILHO: ${{ github.event_name }}
           REVEZAMENTO: ${{ github.event.inputs.revezamento }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          horas=$(git show HEAD:site/data/noticias.json | python -c "import json,sys,datetime as d; g=json.load(sys.stdin)['gerado_em']; print(int((d.datetime.now(d.timezone.utc)-d.datetime.fromisoformat(g.replace('Z','+00:00'))).total_seconds()//3600))" || echo 99)
+          horas=$(git show HEAD:site/data/noticias.json | python3 -c "import json,sys,datetime as d; g=json.load(sys.stdin)['gerado_em']; print(int((d.datetime.now(d.timezone.utc)-d.datetime.fromisoformat(g.replace('Z','+00:00'))).total_seconds()//3600))" || echo 99)
           if [ "$GATILHO" = "push" ] || { [ "$GATILHO" = "workflow_dispatch" ] && [ "$REVEZAMENTO" != "sim" ]; } || [ "$horas" -ge 23 ]; then
             echo "Gravando (gatilho: $GATILHO; último registro no repositório há ${horas} h)."
           else
@@ -217,12 +274,12 @@ jobs:
           if git diff --cached --quiet; then
             echo "Sem mudanças nos dados."
           else
+            # O token só existe neste passo (o checkout não o deixa no disco)
+            auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
             git commit -m "Dados: coleta de $(date -u +%Y-%m-%dT%H:%MZ)"
-            git pull --rebase -X theirs origin main  # em conflito, vale a coleta desta execução
-            git push origin HEAD:main
+            git -c http.https://github.com/.extraheader="$auth" pull --rebase -X theirs origin main  # em conflito, vale a coleta desta execução
+            git -c http.https://github.com/.extraheader="$auth" push origin HEAD:main
           fi
-
-      - uses: actions/configure-pages@v5
 
       # Carimba a versão nos links do CSS e do JS (style.css?v=..., app.js?v=..., globo.js?v=...):
       # assim o navegador busca o código novo a cada publicação, em vez de usar a cópia guardada.
@@ -237,8 +294,11 @@ jobs:
           path: site
 
   publicar:
-    needs: coletar
+    needs: gravar
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     concurrency:
       group: publicar-site
       cancel-in-progress: false
@@ -315,13 +375,18 @@ jobs:
   # Passa o bastão: espera o próximo horário de coleta e dispara a rodada seguinte.
   # Roda mesmo se a coleta falhar (o robô tenta de novo daqui a 15 min); rodada cancelada à mão não passa o bastão.
   revezar:
-    needs: [coletar, publicar]
+    needs: [coletar, gravar, publicar]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: write  # disparar a próxima rodada
+      issues: write   # aviso de robô falhando
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           sparse-checkout: |
             robo/revezar.py
             robo/vigia.py
@@ -330,7 +395,8 @@ jobs:
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          RESULTADO: ${{ needs.coletar.result }}
+          # falha na coleta, ou coleta boa e falha ao gravar/publicar
+          RESULTADO: ${{ needs.coletar.result != 'success' && needs.coletar.result || needs.gravar.result }}
         run: python3 robo/vigia.py robo --resultado "$RESULTADO"
       - name: Esperar o próximo arquivo do GDELT e disparar a próxima rodada
         env:

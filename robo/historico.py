@@ -128,6 +128,20 @@ def juntar():
               f"{' (atualizado)' if mudou else ' (sem mudança)'}")
 
 
+def recentes(destino, dias=3):
+    """Copia os arquivos dos últimos dias para <destino>/AAAA/MM/ (vão do job coletar para o job gravar)."""
+    limite = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=dias)).strftime("%Y-%m-%d")
+    n = 0
+    for caminho in glob.glob(os.path.join(PASTA, "*", "*", "*.json.gz")):
+        if os.path.basename(caminho)[:10] >= limite:
+            alvo = os.path.join(destino, os.path.relpath(caminho, PASTA))
+            os.makedirs(os.path.dirname(alvo), exist_ok=True)
+            with open(caminho, "rb") as a, open(alvo, "wb") as b:
+                b.write(a.read())
+            n += 1
+    print(f"Histórico: {n} dias recentes separados para gravar")
+
+
 # Entre as rodadas, os dias recentes ficam no cache (robo/estado.py chama estas duas funções)
 
 def guardar_no_cache(pasta_cache, dias=3):
@@ -354,6 +368,8 @@ if __name__ == "__main__":
     acao = sys.argv[1] if len(sys.argv) > 1 else ""
     if acao == "juntar":
         juntar()
+    elif acao == "recentes":
+        recentes(sys.argv[2])
     elif acao == "decidir":
         decidir(tudo="--tudo" in sys.argv, forcar="--forcar" in sys.argv)
     elif acao == "carregar":
