@@ -213,5 +213,5 @@
  "silencio_ignorar": [
   "FK"
  ],
- "_fase1": "Fase 1 por regiões (pedido do Kauê em 01/12/2026): América do Sul primeiro. paises_estreia: o vigia não avisa \"24 h sem notícias\" nos 7 primeiros dias de um país; silencio_ignorar: territórios onde um dia sem notícia é normal."
+ "_fase1": "Fase 1 por regiões (pedido do mantenedor em 01/12/2026): América do Sul primeiro. paises_estreia: o vigia não avisa \"24 h sem notícias\" nos 7 primeiros dias de um país; silencio_ignorar: territórios onde um dia sem notícia é normal."
 }

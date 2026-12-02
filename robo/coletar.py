@@ -46,7 +46,14 @@ import requests
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DADOS = os.path.join(RAIZ, "site", "data")
-BASE = "http://data.gdeltproject.org/gdeltv2/"
+# Mudança 78: o GDELT por https. data.gdeltproject.org é um bucket do Google Cloud Storage e só responde
+# por http; o mesmo bucket responde por https em storage.googleapis.com. Se o https falhar, a rodada
+# segue por http (fica no log) para o mapa não parar.
+BASE_HTTPS = "https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/"
+BASE_HTTP = "http://data.gdeltproject.org/gdeltv2/"
+BASE = BASE_HTTPS
+LIMITE_ZIP = 200 * 1024 * 1024  # um arquivo GKG de 15 min tem dezenas de MB; acima disso é erro ou abuso
+LIMITE_CSV = 1024 * 1024 * 1024  # descompactado
 USER_AGENT = "mapa-raccoon-mundi/1.0 (+https://github.com/raccoonmundi/raccoonmundi.github.io)"
 TABELA_URL = "https://blog.gdeltproject.org/wp-content/uploads/2021-news-outlets-by-countrycode-2015-2021.csv"
 TABELA_ARQ = os.path.join(os.path.expanduser("~"), ".cache", "mapa-raccoon-mundi", "outlets-by-country.csv")
@@ -144,9 +151,32 @@ def carregar(nome, padrao):
         return json.load(f)
 
 
-def baixar(url, timeout=120):
-    r = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=timeout)
-    return r
+def baixar(url, timeout=120, limite=None):
+    if limite is None:
+        return requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=timeout)
+    # com limite: baixa em partes e para se passar do tamanho (mudança 78)
+    with requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=timeout, stream=True) as r:
+        if r.status_code != 200:
+            return r
+        tam = int(r.headers.get("Content-Length") or 0)
+        if tam > limite:
+            raise ValueError(f"arquivo grande demais ({tam} bytes)")
+        partes, total = [], 0
+        for parte in r.iter_content(1024 * 1024):
+            total += len(parte)
+            if total > limite:
+                raise ValueError("arquivo grande demais")
+            partes.append(parte)
+        r._content = b"".join(partes)
+        return r
+
+
+def usar_http(motivo):
+    """O https do GDELT falhou nesta rodada: o resto vai por http."""
+    global BASE
+    if BASE != BASE_HTTP:
+        BASE = BASE_HTTP
+        print(f"[coleta] GDELT por https falhou ({motivo}); esta rodada segue por http", flush=True)
 
 
 # ---------------------------------------------------------------- país do veículo
@@ -241,8 +271,16 @@ def casa(lista, *dominios):
 
 
 def ultimo_carimbo(traduzido):
-    r = baixar(BASE + ("lastupdate-translation.txt" if traduzido else "lastupdate.txt"), timeout=60)
-    r.raise_for_status()
+    nome = "lastupdate-translation.txt" if traduzido else "lastupdate.txt"
+    try:
+        r = baixar(BASE + nome, timeout=60)
+        r.raise_for_status()
+    except Exception as e:  # noqa: BLE001
+        if BASE == BASE_HTTP:
+            raise
+        usar_http(type(e).__name__)
+        r = baixar(BASE + nome, timeout=60)
+        r.raise_for_status()
     for linha in r.text.splitlines():
         m = re.search(r"/(\d{14})\.(?:translation\.)?gkg\.csv\.zip", linha)
         if m:
@@ -267,13 +305,16 @@ def baixar_gkg(pedido):
     nome = f"{carimbo}.{'translation.' if traduzido else ''}gkg.csv.zip"
     for tentativa in range(3):
         try:
-            r = baixar(BASE + nome)
+            r = baixar(BASE + nome, limite=LIMITE_ZIP)
             if r.status_code == 404:  # o GDELT anuncia o arquivo um pouco antes de ele existir: fica para a próxima rodada
                 MOTIVO_FALHA[pedido] = "404"
                 return carimbo, traduzido, None
             r.raise_for_status()
-            with zipfile.ZipFile(io.BytesIO(r.content)) as z:
-                return carimbo, traduzido, z.read(z.namelist()[0]).decode("utf-8", errors="replace")
+            with zipfile.ZipFile(io.BytesIO(r.content)) as z, z.open(z.namelist()[0]) as f:
+                csv = f.read(LIMITE_CSV + 1)  # lê no máximo o limite, mesmo que o zip minta o tamanho
+                if len(csv) > LIMITE_CSV:
+                    raise ValueError("csv grande demais")
+                return carimbo, traduzido, csv.decode("utf-8", errors="replace")
         except Exception as e:  # noqa: BLE001
             MOTIVO_FALHA[pedido] = type(e).__name__
             time.sleep(5 * (tentativa + 1))
@@ -801,7 +842,7 @@ def main():
     inicio = time.time()
     cfg = json.load(open(os.path.join(RAIZ, "robo", "config.json"), encoding="utf-8"))
     # idiomas que não entram por país (ex.: China: notícias em chinês ficam de fora; entram as edições em inglês,
-    # espanhol, russo... dos próprios veículos chineses — decisão do Kauê em 01/12/2026, mudança 49)
+    # espanhol, russo... dos próprios veículos chineses — decisão do mantenedor em 01/12/2026, mudança 49)
     idiomas_fora = {k: set(v) for k, v in cfg.get("idiomas_fora_por_pais", {}).items()}
     paises = carregar("paises.json", {})
     temas = preparar_temas(carregar("temas.json", []))
@@ -868,6 +909,7 @@ def main():
             if p not in pedidos and p not in repescagem and ler_carimbo(p[0]) >= desde:
                 repescagem.append(p)
     pedidos += repescagem
+    log(f"GDELT por {'https' if BASE == BASE_HTTPS else 'http'}")
     log(f"{len(pedidos)} arquivos de 15 min para ler — " + "; ".join(resumo_fluxos)
         + (f"; de novo, os que faltaram antes: {len(repescagem)}" if repescagem else ""))
 

@@ -65,7 +65,7 @@ Arquivo que volta 404 (ou dá erro) fica em `faltando`, no noticias.json, e é p
 nas últimas 13 h; o log mostra "Arquivos que não vieram" e quantos foram recuperados. As contagens por arquivo (volume, tom e o vigia)
 separam os dois fluxos: chave `AAAAMMDDhhmmss` para o inglês e `AAAAMMDDhhmmsst` para o traduzido.
 
-## Fases do projeto (definidas pelo Kauê em 02/12/2026)
+## Fases do projeto (definidas pelo mantenedor em 02/12/2026)
 
 - **Fase 0 · Protótipo:** feita em 25/11/2026, com 11 países de teste. Falta a validação das notícias e das traduções.
 - **Fase 1 · MVP:** as 17 regiões, uma subfase por região (tabela abaixo).
@@ -75,8 +75,8 @@ separam os dois fluxos: chave `AAAAMMDDhhmmss` para o inglês e `AAAAMMDDhhmmsst
 
 ## Fase 1 por regiões (mudanças 60, 66 e 67)
 
-A coleta abre região por região (pedido do Kauê em 01/12/2026), e cada região é uma subfase: Fase 1.1, 1.2 e assim por diante (pedido do Kauê em 02/12/2026).
-Ordem confirmada pelo Kauê em 02/12/2026:
+A coleta abre região por região (pedido do mantenedor em 01/12/2026), e cada região é uma subfase: Fase 1.1, 1.2 e assim por diante (pedido do mantenedor em 02/12/2026).
+Ordem confirmada pelo mantenedor em 02/12/2026:
 
 | Fase | Região | Situação |
 | --- | --- | --- |
@@ -99,7 +99,7 @@ Ordem confirmada pelo Kauê em 02/12/2026:
 | — | Rússia | Região de um país só, coletada desde a Fase 0 |
 
 Para abrir uma região:
-1. `robo/fontes.json`: só os **principais** veículos de cada país (domínio → nome; o domínio mais específico vence). Regra do Kauê (01/12/2026): os grandes nacionais e, no máximo, os grandes jornais regionais, como Folha, Metrópoles, GZH e Estado de Minas no Brasil; sites pequenos, regionais menores e partidários ficam de fora.
+1. `robo/fontes.json`: só os **principais** veículos de cada país (domínio → nome; o domínio mais específico vence). Regra do mantenedor (01/12/2026): os grandes nacionais e, no máximo, os grandes jornais regionais, como Folha, Metrópoles, GZH e Estado de Minas no Brasil; sites pequenos, regionais menores e partidários ficam de fora.
 2. `robo/config.json`: os países em `paises_teste`, a mídia estatal em `midia_estatal` e a data de entrada em `paises_estreia`
    (nos 7 primeiros dias, o vigia não avisa "24 h sem notícias" daquele país; territórios como as Malvinas ficam em `silencio_ignorar`).
 3. `robo/sinais.json`: gentílicos, capitais e líderes em português, espanhol e inglês (confirmam o nível 1).
@@ -109,6 +109,11 @@ O resumo da coleta mostra, por país, os veículos que o GDELT viu e que estão 
 
 - **Nada de fora:** a fonte Inter fica em `site/vendor/inter` (antes vinha do Google Fonts, que recebia o IP de cada visitante) e o MapLibre em `site/vendor/maplibre`. A página não faz pedido nenhum a outro domínio; os links das notícias abrem com `rel="noopener noreferrer"`.
 - **Política de segurança de conteúdo** (`<meta http-equiv="Content-Security-Policy">` no `index.html`): o navegador só aceita scripts, estilos, fontes, dados e o worker do mapa vindos do próprio site. Por isso não há código nem estilo dentro do HTML: o tema fica em `tema.js`, o carregador do MapLibre em `inicio.js` (passa a versão carimbada para o `globo.js`), os estilos do globo em `globo.css`, e estilos montados pelo JavaScript entram pelo `element.style` (nunca pelo atributo `style`). Ao mexer no site, testar com o console aberto: qualquer bloqueio aparece como "Refused to … Content Security Policy".
+- **Endereço (#) só com ids conhecidos** (mudança 78): cada parâmetro (`p`, `e`, `a`, `t`, `g`, `r`) é conferido com `hasOwnProperty`, então `#p=constructor` e parecidos abrem o mapa normal em vez de quebrar a página.
+
+## Coleta do GDELT por https (mudança 78)
+
+`data.gdeltproject.org` é um bucket do Google Cloud Storage e só responde por http; o robô lê o mesmo bucket por https em `storage.googleapis.com/data.gdeltproject.org/gdeltv2/`. Se o https falhar, a rodada segue por http e o log mostra "GDELT por https falhou (…)"; a linha "GDELT por https" ou "GDELT por http" de cada rodada diz qual foi usado. Cada zip tem limite de 200 MB baixado e 1 GB descompactado (lido em partes, mesmo que o zip minta o tamanho).
 
 ## Jobs do robô e permissões (mudança 71)
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gera site/data/conflitos.json (lente Conflitos): a classificação curada, revista toda semana.
 
-Edite a lista abaixo (proposta pelo Claude a partir de UCDP, ACLED e Crisis Group, aprovada pelo Kauê)
+Edite a lista abaixo (proposta pelo Claude a partir de UCDP, ACLED e Crisis Group, aprovada pelo mantenedor)
 e rode: python3 ferramentas/gerar_conflitos.py
 """
 import json
@@ -173,7 +173,7 @@ for x in C:
         p = paises.setdefault(k, {"situacao": sit, "conflitos": []})
         if ordem[sit] > ordem[p["situacao"]]: p["situacao"] = sit
         p["conflitos"].append(x["id"])
-saida = {"_comentario": "Classificação de conflitos do Raccoon Mundi (lente Conflitos). Curada: proposta pelo Claude a partir de UCDP, ACLED e Crisis Group e aprovada pelo Kauê; revista toda semana. Situação do país: guerra (no território, 1.000+ mortes no ano), fora (luta fora do território, mesmo recebendo ataques em casa), conflito (combate abaixo disso ou guerra em cessar-fogo frágil), atingido (terceiro atingido, ex.: bases dos EUA no Golfo), tensao (ameaça militar sem combate). Mortes em 2026: até 31/10, levantamento do Blackwing a partir de UCDP e ACLED.",
+saida = {"_comentario": "Classificação de conflitos do Raccoon Mundi (lente Conflitos). Curada: proposta pelo Claude a partir de UCDP, ACLED e Crisis Group e aprovada pelo mantenedor; revista toda semana. Situação do país: guerra (no território, 1.000+ mortes no ano), fora (luta fora do território, mesmo recebendo ataques em casa), conflito (combate abaixo disso ou guerra em cessar-fogo frágil), atingido (terceiro atingido, ex.: bases dos EUA no Golfo), tensao (ameaça militar sem combate). Mortes em 2026: até 31/10, levantamento do Blackwing a partir de UCDP e ACLED.",
          "atualizado": "2026-12-01", "conflitos": C, "paises": dict(sorted(paises.items()))}
 json.dump(saida, open("site/data/conflitos.json","w",encoding="utf-8"), ensure_ascii=False, indent=1)
 from collections import Counter

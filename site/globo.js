@@ -292,6 +292,7 @@
     return e;
   }
   function urlSegura(u) { return typeof u === 'string' && /^https?:\/\//i.test(u); }
+  function tem(obj, k) { return !!obj && Object.prototype.hasOwnProperty.call(obj, k); }
   function nomePais(iso) { var p = D.paises[iso]; return p ? (L(p, 'nome') || iso) : iso; }
   function nomeRegiao(id) { var r = D.macroPorId[id]; return r ? (L(r, 'nome') || id) : id; }
   function itensDoEstado(id) {
@@ -650,13 +651,14 @@
     estado.cor = q.get('c') === 'conflitos' ? 'conflitos' : 'paises'; // ao abrir: cada país com a sua cor (links antigos com c=volume/tom abrem em Países)
     if (q.get('g')) estado.cor = 'conflitos'; // conflito aberto: sempre na lente de conflitos
     if (['12', '24', '48'].indexOf(q.get('h')) >= 0) estado.h = +q.get('h');
-    if (q.get('e') && D.estadoPorId[q.get('e')]) estado.sel = { tipo: 'e', id: q.get('e') };
-    else if (q.get('a') && D.areaPorId[q.get('a')]) estado.sel = { tipo: 'a', id: q.get('a') };
-    else if (q.get('t') && D.temaPorId[q.get('t')]) estado.sel = { tipo: 't', id: q.get('t') };
+    // Mudança 78: só chaves próprias (#p=constructor achava o Object.prototype e quebrava a página)
+    if (q.get('e') && tem(D.estadoPorId, q.get('e'))) estado.sel = { tipo: 'e', id: q.get('e') };
+    else if (q.get('a') && tem(D.areaPorId, q.get('a'))) estado.sel = { tipo: 'a', id: q.get('a') };
+    else if (q.get('t') && tem(D.temaPorId, q.get('t'))) estado.sel = { tipo: 't', id: q.get('t') };
     else if (q.get('n') && historiaPorId(q.get('n'))) estado.sel = { tipo: 'n', id: q.get('n') };
-    else if (q.get('g') && D.confPorId && D.confPorId[q.get('g')]) estado.sel = { tipo: 'g', id: q.get('g') };
-    else if (q.get('p') && D.paises[q.get('p')]) estado.sel = { tipo: 'p', id: q.get('p') };
-    else if (q.get('r') && D.macroPorId[q.get('r')]) estado.sel = { tipo: 'r', id: q.get('r') };
+    else if (q.get('g') && tem(D.confPorId, q.get('g'))) estado.sel = { tipo: 'g', id: q.get('g') };
+    else if (q.get('p') && tem(D.paises, q.get('p'))) estado.sel = { tipo: 'p', id: q.get('p') };
+    else if (q.get('r') && tem(D.macroPorId, q.get('r'))) estado.sel = { tipo: 'r', id: q.get('r') };
     else estado.sel = null;
     if (estado.sel && estado.sel.tipo !== 'r') estado.modo = 'paises';
   }
@@ -1338,7 +1340,7 @@
 
   /* ---------- painel ---------- */
   /* Cartão de notícia: o título é o único link para a matéria; numa linha só, veículo · idioma · hora e selos.
-     Mudança 63: saiu o atalho "Traduzir" (Google Tradutor), a pedido do Kauê; às vezes dava erro. */
+     Mudança 63: saiu o atalho "Traduzir" (Google Tradutor), a pedido do mantenedor; às vezes dava erro. */
   function cartao(it, opc) {
     var exib = tituloExib(it);
     var link = urlSegura(it.url) ? it.url : null;
