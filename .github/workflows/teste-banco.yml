@@ -1,0 +1,48 @@
+name: Teste do banco
+
+# Mudança 68: testa a estrutura do banco (sql/esquema.sql) e a carga do histórico (robo/historico.py)
+# num SQL Server descartável, criado e apagado dentro desta execução. Não toca no banco do Azure.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar o driver do banco
+        run: pip install pymssql==2.4.6
+
+      - name: Subir um SQL Server descartável
+        run: |
+          SENHA="T$(openssl rand -hex 16)!a"
+          echo "::add-mask::$SENHA"
+          echo "AZURE_SQL_SENHA=$SENHA" >> "$GITHUB_ENV"
+          docker run -d --name sql -e ACCEPT_EULA=Y -e "MSSQL_SA_PASSWORD=$SENHA" -p 1433:1433 \
+            mcr.microsoft.com/mssql/server:2022-latest
+          for i in $(seq 1 40); do
+            if docker exec sql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$SENHA" -Q "SELECT 1" >/dev/null 2>&1; then
+              echo "SQL Server pronto."; break
+            fi
+            sleep 3
+          done
+          docker exec sql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$SENHA" -Q "CREATE DATABASE teste"
+
+      - name: Montar o histórico com as notícias do repositório
+        run: python robo/historico.py juntar
+
+      - name: Carregar e conferir
+        env:
+          AZURE_SQL_SERVIDOR: localhost
+          AZURE_SQL_BANCO: teste
+          AZURE_SQL_USUARIO: sa
+        run: python ferramentas/teste_banco.py

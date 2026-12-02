@@ -105,6 +105,15 @@ Para abrir uma região:
 3. `robo/sinais.json`: gentílicos, capitais e líderes em português, espanhol e inglês (confirmam o nível 1).
 O resumo da coleta mostra, por país, os veículos que o GDELT viu e que estão fora da lista. Serve para achar algum grande veículo esquecido, não para incluir os pequenos.
 
+## Histórico e banco de dados (mudança 68)
+
+O mapa mostra só as últimas 48 h. Desde 02/12/2026, cada dia fica guardado (`robo/historico.py`):
+- **Arquivos:** `historico/AAAA/MM/AAAA-MM-DD.json.gz` (dia em UTC), com as notícias que apareceram no mapa (só título, veículo, link e metadados, nunca o texto), as contagens do GDELT por país e a classificação dos conflitos daquele dia. Cada rodada junta as notícias no arquivo do dia; os dias recentes viajam no cache e vão para o repositório no registro diário. São a cópia de segurança: o banco pode ser refeito a partir deles.
+- **Banco:** Azure SQL (oferta grátis), esquema `hist` em `sql/esquema.sql` (tabelas `noticia`, `noticia_marca`, `contagem_dia`, `conflito_dia`, `pais_situacao_dia`, `pais`, `regiao`, `carga` e a view `v_noticia`). O robô aplica o esquema e carrega 1x por dia, na primeira rodada depois das 00:00 UTC (21h de Brasília), porque a cota grátis do Azure acaba se o banco nunca pausa. Se a carga falhar, o mapa segue e o robô tenta de novo 3 h depois.
+- **Segredos** (Settings > Secrets and variables > Actions): `AZURE_SQL_SERVIDOR` (ex.: `nome.database.windows.net`), `AZURE_SQL_BANCO`, `AZURE_SQL_USUARIO`, `AZURE_SQL_SENHA`. Sem eles, só os arquivos são gravados.
+- **Carregar à mão:** Actions > Atualizar mapa > Run workflow, campo `carregar_banco`: `sim` (agora) ou `tudo` (todos os dias de novo).
+- **Testar mudanças no esquema:** Actions > Teste do banco (SQL Server descartável, não toca no Azure).
+
 ## Em foco (faixa no topo)
 
 Montado no navegador, sem o Claude, a partir das notícias de nível 1 e 2 do período (12, 24 ou 48 h). Junta as matérias que contam a mesma história e ordena pela repercussão (países e veículos). Muda com o "Cor por" (mudança 54):

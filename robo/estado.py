@@ -7,11 +7,16 @@ zonas_guerra.geojson, com o histórico da área ocupada) fica na pasta .estado-r
 
   python robo/estado.py restaurar   # antes da coleta: usa o que for mais novo (cache ou repositório)
   python robo/estado.py guardar     # depois da coleta: copia os arquivos para .estado-robo
+
+Desde a mudança 68, os arquivos dos últimos dias do histórico (historico/, robo/historico.py) também viajam
+no cache, juntados com os do repositório na volta.
 """
 import json
 import os
 import shutil
 import sys
+
+import historico
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PASTA = os.path.join(RAIZ, ".estado-robo")
@@ -41,6 +46,7 @@ def restaurar():
             print(f"{os.path.basename(caminho)}: usando o do cache ({vc}; repositório: {vr})")
         else:
             print(f"{os.path.basename(caminho)}: o do repositório é mais novo ({vr} > {vc})")
+    historico.restaurar_do_cache(PASTA)
 
 
 def guardar():
@@ -49,6 +55,7 @@ def guardar():
         if os.path.exists(caminho):
             shutil.copyfile(caminho, os.path.join(PASTA, os.path.basename(caminho)))
             print(f"guardado: {os.path.basename(caminho)} ({versao(caminho, campo)})")
+    historico.guardar_no_cache(PASTA)
 
 
 if __name__ == "__main__":

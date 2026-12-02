@@ -16,6 +16,10 @@ on:
         description: "Escreva sim para abrir e fechar um aviso de teste (confere se a notificação chega)"
         required: false
         default: ""
+      carregar_banco:
+        description: "Banco do histórico: sim = carregar agora; tudo = recarregar todos os dias"
+        required: false
+        default: ""
   # Qualquer mudança no site, no robô ou nos temas (a rodada do Raccoon Mundi grava site/data/temas.json)
   push:
     branches: [main]
@@ -119,6 +123,10 @@ jobs:
           if [ -n "$PAISES" ]; then python robo/coletar.py --paises "$PAISES"; else python robo/coletar.py; fi
           ls ~/.local/share/argos-translate/packages 2>/dev/null > .argos-list || true
 
+      # Mudança 68: o mapa só mostra 48 h; cada dia fica guardado em historico/AAAA/MM/AAAA-MM-DD.json.gz
+      - name: Histórico (juntar as notícias do dia)
+        run: python robo/historico.py juntar
+
       - name: Guardar modelos de tradução novos
         uses: actions/cache/save@v4
         continue-on-error: true
@@ -132,6 +140,24 @@ jobs:
 
       - name: Guardar o estado desta coleta
         run: python robo/estado.py guardar
+
+      # Banco do histórico (Azure SQL, oferta grátis): 1x por dia, na primeira rodada depois das 00:00 UTC.
+      # Só roda com os segredos AZURE_SQL_*; se falhar, o mapa segue e o robô tenta de novo 3 h depois.
+      - name: Banco (carregar o histórico)
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          AZURE_SQL_SERVIDOR: ${{ secrets.AZURE_SQL_SERVIDOR }}
+          AZURE_SQL_BANCO: ${{ secrets.AZURE_SQL_BANCO }}
+          AZURE_SQL_USUARIO: ${{ secrets.AZURE_SQL_USUARIO }}
+          AZURE_SQL_SENHA: ${{ secrets.AZURE_SQL_SENHA }}
+          CARREGAR: ${{ github.event.inputs.carregar_banco }}
+        run: |
+          case "$CARREGAR" in
+            tudo) python robo/historico.py carregar --tudo ;;
+            sim) python robo/historico.py carregar --forcar ;;
+            *) python robo/historico.py carregar ;;
+          esac
 
       - name: Salvar o estado no cache
         uses: actions/cache/save@v4
@@ -165,6 +191,7 @@ jobs:
           git config user.name "robo-raccoon-mundi"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add site/data/noticias.json site/geo/zonas_guerra.geojson 2>/dev/null || git add site/data/noticias.json
+          git add historico 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "Sem mudanças nos dados."
           else
