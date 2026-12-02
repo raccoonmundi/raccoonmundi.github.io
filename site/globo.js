@@ -41,7 +41,7 @@
       aviso: 'Automatic collection (GDELT), not checked item by item. Headlines are machine-translated.',
       avisoFontes: 'Only well-known outlets from each country, from a reviewed list. Automatic collection (GDELT), not checked item by item. Headlines are machine-translated.',
       fronteiras: 'Borders: Natural Earth (de facto status); disputed areas are hatched.',
-      creditos: 'Map: Raccoon Mundi, with data from ', creditosE: ' and ', creditoArgos: ', and Argos Translate.',
+      creditos: 'Map: Raccoon Mundi, with data from ', creditosE: ' and ',
       relogioDia: 'Day and night now', relogioHora: function (h) { return h + ' Brasília time'; },
       legTitulo: 'Geopolitical stories, last 24 h', menos: 'fewer', mais: 'more',
       corPor: 'Color by', corPaises: 'World', corConflitos: 'Conflicts', corNoticias: 'News',
@@ -104,7 +104,7 @@
       aviso: 'Coleta automática da imprensa local (GDELT), sem checagem item a item. Títulos com tradução automática.',
       avisoFontes: 'Só veículos conhecidos de cada país, de uma lista revisada. Coleta automática (GDELT), sem checagem item a item. Títulos com tradução automática.',
       fronteiras: 'Fronteiras: Natural Earth (situação de fato); áreas disputadas hachuradas.',
-      creditos: 'Mapa: Raccoon Mundi, com dados do ', creditosE: ' e do ', creditoArgos: ', e Argos Translate.',
+      creditos: 'Mapa: Raccoon Mundi, com dados do ', creditosE: ' e do ',
       relogioDia: 'Dia e noite agora', relogioHora: function (h) { return h + ' em Brasília'; },
       legTitulo: 'Notícias geopolíticas, últimas 24 h', menos: 'menos', mais: 'mais',
       corPor: 'Cor por', corPaises: 'Mundo', corConflitos: 'Conflitos', corNoticias: 'Notícias',
@@ -167,7 +167,7 @@
       aviso: 'Recopilación automática de la prensa local (GDELT), sin verificación nota por nota. Títulos con traducción automática.',
       avisoFontes: 'Solo medios conocidos de cada país, de una lista revisada. Recopilación automática (GDELT), sin verificación nota por nota. Títulos con traducción automática.',
       fronteiras: 'Fronteras: Natural Earth (situación de hecho); áreas en disputa rayadas.',
-      creditos: 'Mapa: Raccoon Mundi, con datos de ', creditosE: ' y del ', creditoArgos: ', y Argos Translate.',
+      creditos: 'Mapa: Raccoon Mundi, con datos de ', creditosE: ' y del ',
       relogioDia: 'Día y noche ahora', relogioHora: function (h) { return h + ' en Brasilia'; },
       legTitulo: 'Noticias geopolíticas, últimas 24 h', menos: 'menos', mais: 'más',
       corPor: 'Color por', corPaises: 'Mundo', corConflitos: 'Conflictos', corNoticias: 'Noticias',
@@ -1697,7 +1697,7 @@
       t('creditosE'), el('a', { href: 'https://www.gdeltproject.org', target: '_blank', rel: 'noopener noreferrer', text: 'GDELT' }), '.']));
     // crédito pedido pela licença do NLLB (CC-BY-NC 4.0) — mudança 48
     r.appendChild(el('p', {}, [t('creditoTraducao'), el('a', { href: 'https://ai.meta.com/research/no-language-left-behind/', target: '_blank', rel: 'noopener noreferrer', text: 'NLLB-200 (Meta)' }),
-      ', CC BY-NC 4.0' + t('creditoArgos')]));
+      ', CC BY-NC 4.0.']));  // o Argos saiu na mudança 77
   }
   function mudarCor(m) { estado.cor = m; gravarRota(); renderLentes(); renderLegenda(); renderTemas(); renderPainel(); restyle(); }
   /* Lentes (Cor por): no alto do mapa, à direita; no celular, uma lista compacta */
