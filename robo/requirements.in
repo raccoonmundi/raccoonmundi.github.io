@@ -9,4 +9,4 @@ ctranslate2==4.9.1              # tradutor NLLB (mudança 48)
 transformers==5.24.1
 sentencepiece==0.2.3
 setuptools>=84.1.0              # alertas do Dependabot (mudança 77)
-# Sem o Argos desde a mudança 77: ele exigia stanza==1.10.1 (CVE-2026-54499) e já não traduzia nada
+# Sem o Argos desde a mudança 77: ele prendia o Stanza numa versão com falha (CVE-2026-54499) e já não traduzia nada
