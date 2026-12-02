@@ -298,9 +298,6 @@ jobs:
           AZURE_GRUPO: raccoon-mundi
           AZURE_SQL_SERVIDOR: ${{ secrets.AZURE_SQL_SERVIDOR }}
           AZURE_SQL_BANCO: ${{ secrets.AZURE_SQL_BANCO }}
-          # Só enquanto o login sem senha não está pronto (sai no fechamento do item 3)
-          AZURE_SQL_USUARIO: ${{ secrets.AZURE_SQL_USUARIO }}
-          AZURE_SQL_SENHA: ${{ secrets.AZURE_SQL_SENHA }}
           MODO: ${{ needs.coletar.outputs.banco_modo }}
         run: python robo/historico.py carregar --pasta carga-banco/historico --modo "$MODO"
 

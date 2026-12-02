@@ -232,8 +232,9 @@ def erro_curto(e):
 
 
 def conectar():
-    """Com AZURE_CLIENT_ID (job banco, ambiente banco): token do Entra, sem senha (azure_oidc.py).
-    Sem ele: usuário e senha (o SQL Server descartável do "Teste do banco")."""
+    """Com AZURE_CLIENT_ID (job banco, ambiente banco): token do Entra, sem senha (azure_oidc.py); é o único jeito
+    de entrar no Azure (o servidor só aceita Entra desde 02/12/2026). Sem ele: usuário e senha, só para o SQL Server
+    descartável do "Teste do banco"."""
     import struct
     import pyodbc
     import azure_oidc
