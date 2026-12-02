@@ -24,7 +24,7 @@ def main():
               "/* Raccoon Mundi · Mapa geopolítico (protótipo em globo)\n"
               " * Mesmo site do mapa plano (app.js), com o mapa desenhado num globo pelo MapLibre GL JS.\n"
               " * Gerado por ferramentas/montar_globo.py a partir de app.js + ferramentas/motor_globo.js: edite esses, não este.")
-    c = troca(c, "selecionar(null, false); mapa.flyTo([28, 15], 2, { duration: 0.6 }); }", "selecionar(null, false); voarInicio(); }")
+    c = troca(c, "selecionar(null, false); mapa.flyTo([28, 15], 2, { duration: 0.6 }); }", "selecionar(null, false); voarMundo(); }")  # mudança 80: sem voltar à posição inicial
     c = troca(c, "    criarHachura();\n    camadaDisputa.setStyle(estiloDisputa);\n    if (camadaGuerra) camadaGuerra.setStyle(estiloGuerra);\n    renderLegenda(); restyle();",
               "    atualizarCoresMapa();\n    renderLegenda(); restyle();")
     open(os.path.join(RAIZ, "site", "globo.js"), "w", encoding="utf-8").write(a + motor + c)

@@ -494,7 +494,13 @@
   }
   function zoomInicial() { return pequeno() ? 1.12 : 2; } // o globo inteiro ocupa a área do mapa
   function voarInicio() { if (!mapa) return; mapa.flyTo({ center: [15, 22], zoom: zoomInicial(), pitch: 0, padding: folga(0), duration: 900 }); }
-  function voarMundo() { voarInicio(); }
+  /* Mudança 80: "← Mundo" não volta mais à posição inicial do globo. Fica onde está e só se afasta até o zoom de
+     região (o inicial + 1: no celular, mais ou menos um continente na tela), sem inclinação. Mais longe que isso, não mexe. */
+  function voarMundo() {
+    if (!mapa) return;
+    var z = Math.min(mapa.getZoom(), zoomInicial() + 1);
+    mapa.easeTo({ center: mapa.getCenter(), zoom: z, pitch: 0, padding: folga(0), duration: 700 });
+  }
   function caixa(features) {
     var c = [180, 90, -180, -90];
     var anda = function (co) {
