@@ -45,6 +45,10 @@ jobs:
   coletar:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    outputs:
+      banco: ${{ steps.banco.outputs.carregar }}
+      banco_modo: ${{ steps.banco.outputs.modo }}
+      banco_hoje: ${{ steps.banco.outputs.hoje }}
     # Uma coleta por vez (a espera do revezamento fica fora disso, para não segurar as rodadas de push)
     concurrency:
       group: atualizar-mapa
@@ -142,22 +146,40 @@ jobs:
         run: python robo/estado.py guardar
 
       # Banco do histórico (Azure SQL, oferta grátis): 1x por dia, na primeira rodada depois das 00:00 UTC.
-      # Só roda com os segredos AZURE_SQL_*; se falhar, o mapa segue e o robô tenta de novo 3 h depois.
-      - name: Banco (carregar o histórico)
-        continue-on-error: true
-        timeout-minutes: 15
+      # Aqui só se decide e se separam os dias; a carga roda no job "banco" (mudança 69), sem senha e sem
+      # nada do robô de coleta instalado. Uma carga sem confirmação só é pedida de novo 3 h depois.
+      - name: Banco (data de hoje)
+        id: hoje
+        run: echo "data=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: Banco (última carga confirmada)
+        id: banco_ok
+        uses: actions/cache/restore@v4
+        with:
+          path: .banco-ok
+          key: banco-ok-${{ steps.hoje.outputs.data }}
+          restore-keys: banco-ok-
+
+      - name: Banco (decidir se carrega agora)
+        id: banco
         env:
-          AZURE_SQL_SERVIDOR: ${{ secrets.AZURE_SQL_SERVIDOR }}
-          AZURE_SQL_BANCO: ${{ secrets.AZURE_SQL_BANCO }}
-          AZURE_SQL_USUARIO: ${{ secrets.AZURE_SQL_USUARIO }}
-          AZURE_SQL_SENHA: ${{ secrets.AZURE_SQL_SENHA }}
+          BANCO_CONFIGURADO: ${{ secrets.AZURE_SQL_SERVIDOR != '' }}
+          HOJE_OK: ${{ steps.banco_ok.outputs.cache-hit }}
           CARREGAR: ${{ github.event.inputs.carregar_banco }}
         run: |
           case "$CARREGAR" in
-            tudo) python robo/historico.py carregar --tudo ;;
-            sim) python robo/historico.py carregar --forcar ;;
-            *) python robo/historico.py carregar ;;
+            tudo) python robo/historico.py decidir --tudo ;;
+            sim) python robo/historico.py decidir --forcar ;;
+            *) python robo/historico.py decidir ;;
           esac
+
+      - name: Banco (separar os dias para o job banco)
+        if: steps.banco.outputs.carregar == 'sim'
+        uses: actions/upload-artifact@v4
+        with:
+          name: historico-para-banco
+          path: carga-banco
+          retention-days: 1
 
       - name: Salvar o estado no cache
         uses: actions/cache/save@v4
@@ -226,6 +248,72 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@v4
+
+  # Mudança 69 (segurança, item 3): carga do histórico no banco num job à parte, no ambiente "banco" (só o main).
+  # Entra no Azure sem senha (OIDC: o token do GitHub é trocado por um do aplicativo raccoonmundi-robo) e abre o
+  # firewall do servidor só para o IP deste runner durante a carga. Não instala nada do robô de coleta.
+  banco:
+    needs: coletar
+    if: ${{ needs.coletar.outputs.banco == 'sim' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: banco
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: banco
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            robo/historico.py
+            robo/azure_oidc.py
+            robo/instalar_odbc.sh
+            robo/requirements-banco.txt
+            sql/esquema.sql
+            site/data/paises.json
+            site/data/macrorregioes.json
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Driver do banco (ODBC 18 da Microsoft e pyodbc com hash)
+        run: bash robo/instalar_odbc.sh && pip install --require-hashes --no-deps -r robo/requirements-banco.txt
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: historico-para-banco
+          path: carga-banco
+
+      - name: Carregar no banco
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          AZURE_GRUPO: raccoon-mundi
+          AZURE_SQL_SERVIDOR: ${{ secrets.AZURE_SQL_SERVIDOR }}
+          AZURE_SQL_BANCO: ${{ secrets.AZURE_SQL_BANCO }}
+          # Só enquanto o login sem senha não está pronto (sai no fechamento do item 3)
+          AZURE_SQL_USUARIO: ${{ secrets.AZURE_SQL_USUARIO }}
+          AZURE_SQL_SENHA: ${{ secrets.AZURE_SQL_SENHA }}
+          MODO: ${{ needs.coletar.outputs.banco_modo }}
+        run: python robo/historico.py carregar --pasta carga-banco/historico --modo "$MODO"
+
+      - name: Marcar a carga de hoje como feita
+        env:
+          HOJE: ${{ needs.coletar.outputs.banco_hoje }}
+        run: mkdir -p .banco-ok && echo "$HOJE" > .banco-ok/data.txt
+
+      - uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: .banco-ok
+          key: banco-ok-${{ needs.coletar.outputs.banco_hoje }}
 
   # Passa o bastão: espera o próximo horário de coleta e dispara a rodada seguinte.
   # Roda mesmo se a coleta falhar (o robô tenta de novo daqui a 15 min); rodada cancelada à mão não passa o bastão.

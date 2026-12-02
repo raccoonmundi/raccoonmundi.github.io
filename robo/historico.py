@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Histórico das notícias e banco de dados (mudança 68, pedido do Kauê em 02/12/2026).
+"""Histórico das notícias e banco de dados (mudanças 68 e 69, 02/12/2026).
 
 O mapa mostra só as últimas 48 h (site/data/noticias.json). Este script guarda cada dia e manda os dias
 para o banco (Azure SQL):
 
-  python robo/historico.py juntar            # a cada rodada: junta as notícias do mapa nos arquivos do dia
-  python robo/historico.py carregar          # 1x por dia: manda os dias recentes para o banco
-  python robo/historico.py carregar --forcar # agora, sem esperar o dia virar (rodada manual "carregar_banco")
-  python robo/historico.py carregar --tudo   # todos os arquivos (primeira carga ou banco refeito)
+  python robo/historico.py juntar     # job coletar, toda rodada: junta as notícias do mapa nos arquivos do dia
+  python robo/historico.py decidir    # job coletar: é hora de carregar? separa os dias em carga-banco/
+                     [--forcar|--tudo]  (rodada manual com carregar_banco = sim ou tudo)
+  python robo/historico.py carregar --pasta carga-banco/historico --modo diaria   # job banco
 
 Arquivos: historico/AAAA/MM/AAAA-MM-DD.json.gz (dia em UTC). Cada um tem:
   itens      as notícias vistas naquele dia (a versão mais recente de cada uma, por id);
@@ -15,11 +15,11 @@ Arquivos: historico/AAAA/MM/AAAA-MM-DD.json.gz (dia em UTC). Cada um tem:
   tons       soma do tom dessas matérias, com as mesmas chaves;
   conflitos  a classificação dos conflitos e dos países (site/data/conflitos.json) como estava no dia.
 Os arquivos de hoje e de ontem viajam no cache entre as rodadas (robo/estado.py) e vão para o repositório no
-registro diário. Os arquivos são a cópia de segurança: o banco pode ser refeito a partir deles (--tudo).
+registro diário. Os arquivos são a cópia de segurança: o banco pode ser refeito a partir deles (carregar_banco = tudo).
 
-O banco só é usado quando os quatro segredos existem no GitHub: AZURE_SQL_SERVIDOR, AZURE_SQL_BANCO,
-AZURE_SQL_USUARIO e AZURE_SQL_SENHA. A estrutura do banco está em sql/esquema.sql e é aplicada a cada carga
-(só cria o que falta). A oferta grátis do Azure SQL tem uma cota de processamento por mês e o banco pausa
+Banco: a estrutura está em sql/esquema.sql e é aplicada a cada carga (só cria o que falta, só no esquema hist).
+O job banco entra sem senha, com o login do GitHub no Azure (robo/azure_oidc.py), e abre o firewall só para o
+IP dele durante a carga. A oferta grátis do Azure SQL tem uma cota de processamento por mês e o banco pausa
 sozinho quando fica parado; por isso a carga é 1x por dia, e uma carga que falhou só é tentada de novo 3 h depois.
 """
 import datetime as dt
@@ -39,7 +39,6 @@ PAISES = os.path.join(RAIZ, "site", "data", "paises.json")
 REGIOES = os.path.join(RAIZ, "site", "data", "macrorregioes.json")
 ESQUEMA = os.path.join(RAIZ, "sql", "esquema.sql")
 MARCA_BANCO = os.path.join(RAIZ, ".estado-robo", "banco.json")
-SEGREDOS = ("AZURE_SQL_SERVIDOR", "AZURE_SQL_BANCO", "AZURE_SQL_USUARIO", "AZURE_SQL_SENHA")
 ESPERA_NOVA_TENTATIVA_H = 3
 
 
@@ -156,6 +155,11 @@ def restaurar_do_cache(pasta_cache):
 
 
 # ---------------------------------------------------------------- banco (Azure SQL)
+#
+# Desde a mudança 69 a carga é feita em duas partes:
+#   - no job "coletar", "decidir" vê se é hora de carregar e separa os dias em carga-banco/ (vira um artefato);
+#   - no job "banco" (ambiente banco, só leitura e id-token), "carregar" manda esses dias para o banco.
+# O job banco não instala nada do robô de coleta: só o driver pyodbc (versão e hash fixos) e o ODBC da Microsoft.
 
 def ler_marca():
     try:
@@ -171,23 +175,83 @@ def gravar_marca(m):
         json.dump(m, f)
 
 
+def saida_github(**valores):
+    destino = os.environ.get("GITHUB_OUTPUT")
+    if destino:
+        with open(destino, "a", encoding="utf-8") as f:
+            for k, v in valores.items():
+                f.write(f"{k}={v}\n")
+
+
+def decidir(tudo=False, forcar=False):
+    """Job coletar. Carrega 1x por dia (primeira rodada depois das 00:00 UTC); se a carga falhar, tenta de novo
+    3 h depois. HOJE_OK=true quando o cache "banco-ok-<hoje>" existe (o job banco grava ao terminar bem);
+    .banco-ok/data.txt traz o dia da última carga boa (restaurado do cache mais recente "banco-ok-")."""
+    if os.environ.get("BANCO_CONFIGURADO") != "true":
+        print("Banco não configurado (falta o segredo AZURE_SQL_SERVIDOR): só os arquivos do histórico são gravados.")
+        saida_github(carregar="nao")
+        return
+    agora = dt.datetime.now(dt.timezone.utc)
+    marca = ler_marca()
+    if not (tudo or forcar):
+        if os.environ.get("HOJE_OK") == "true":
+            print(f"Banco: já carregado hoje ({agora:%Y-%m-%d} UTC); próxima carga depois das 00:00 UTC.")
+            saida_github(carregar="nao")
+            return
+        tentou = marca.get("ultima_tentativa")
+        if tentou and agora - dt.datetime.fromisoformat(tentou) < dt.timedelta(hours=ESPERA_NOVA_TENTATIVA_H):
+            print(f"Banco: carga pedida às {tentou} ainda sem confirmação; nova tentativa "
+                  f"{ESPERA_NOVA_TENTATIVA_H} h depois dela.")
+            saida_github(carregar="nao")
+            return
+    try:
+        with open(os.path.join(RAIZ, ".banco-ok", "data.txt"), encoding="utf-8") as f:
+            ultima_ok = f.read().strip()
+    except OSError:
+        ultima_ok = ""
+    arquivos = sorted(glob.glob(os.path.join(PASTA, "*", "*", "*.json.gz")))
+    if not tudo and re.fullmatch(r"\d{4}-\d{2}-\d{2}", ultima_ok):
+        desde = (dt.date.fromisoformat(ultima_ok) - dt.timedelta(days=1)).isoformat()
+        arquivos = [a for a in arquivos if os.path.basename(a)[:10] >= desde]
+    destino = os.path.join(RAIZ, "carga-banco")
+    for a in arquivos:
+        alvo = os.path.join(destino, os.path.relpath(a, RAIZ))
+        os.makedirs(os.path.dirname(alvo), exist_ok=True)
+        with open(a, "rb") as x, open(alvo, "wb") as y:
+            y.write(x.read())
+    marca["ultima_tentativa"] = agora.isoformat(timespec="seconds")
+    gravar_marca(marca)
+    modo = "tudo" if tudo else ("manual" if forcar else "diaria")
+    print(f"Banco: carga {modo} pedida ao job banco, {len(arquivos)} dias "
+          f"(última carga boa: {ultima_ok or 'nenhuma registrada'}).")
+    saida_github(carregar="sim", modo=modo, hoje=agora.strftime("%Y-%m-%d"))
+
+
 def erro_curto(e):
     return str(e).replace("\n", " ")[:300]
 
 
 def conectar():
-    import pymssql
-    for tentativa in range(1, 7):
+    """Com AZURE_CLIENT_ID (job banco, ambiente banco): token do Entra, sem senha (azure_oidc.py).
+    Sem ele: usuário e senha (o SQL Server descartável do "Teste do banco")."""
+    import struct
+    import pyodbc
+    import azure_oidc
+    texto = (f"Driver={{ODBC Driver 18 for SQL Server}};Server=tcp:{os.environ['AZURE_SQL_SERVIDOR']},1433;"
+             f"Database={os.environ['AZURE_SQL_BANCO']};Encrypt=yes;Connection Timeout=60;")
+    for tentativa in range(1, 11):
         try:
-            return pymssql.connect(
-                server=os.environ["AZURE_SQL_SERVIDOR"], database=os.environ["AZURE_SQL_BANCO"],
-                user=os.environ["AZURE_SQL_USUARIO"], password=os.environ["AZURE_SQL_SENHA"],
-                login_timeout=60, timeout=600, tds_version="7.4", charset="UTF-8")
-        except pymssql.Error as e:
-            if tentativa == 6:
+            if azure_oidc.configurado():
+                token = azure_oidc.token_entra(azure_oidc.ESCOPO_BANCO).encode("utf-16-le")
+                return pyodbc.connect(texto + "TrustServerCertificate=no;",
+                                      attrs_before={1256: struct.pack(f"<I{len(token)}s", len(token), token)})
+            return pyodbc.connect(texto + f"UID={os.environ['AZURE_SQL_USUARIO']};PWD={os.environ['AZURE_SQL_SENHA']};"
+                                  f"TrustServerCertificate={os.environ.get('CONFIAR_CERTIFICADO', 'no')};")
+        except pyodbc.Error as e:
+            if tentativa == 10:
                 raise
-            print(f"Banco: tentativa {tentativa} de conexão falhou ({erro_curto(e)}). "
-                  "Se estava pausado, ele leva até 1 min para acordar; tentando de novo em 20 s.")
+            print(f"Banco: tentativa {tentativa} de conexão falhou ({erro_curto(e)}). O banco pode estar acordando "
+                  "(até 1 min) ou a regra do firewall ainda propagando; tentando de novo em 20 s.")
             time.sleep(20)
 
 
@@ -240,60 +304,48 @@ def carga_do_dia(d):
                        "conflitos": conflitos, "situacao": situacao}, ensure_ascii=False)
 
 
-def carregar(tudo=False, forcar=False):
-    faltam = [s for s in SEGREDOS if not os.environ.get(s)]
-    if faltam:
-        print(f"Banco não configurado (faltam os segredos {', '.join(faltam)}): nada a carregar. "
-              "Os arquivos do histórico continuam sendo gravados.")
-        return 0
-    agora = dt.datetime.now(dt.timezone.utc)
-    hoje = agora.strftime("%Y-%m-%d")
-    marca = ler_marca()
-    if not (tudo or forcar):
-        if marca.get("ultima_carga_ok") == hoje:
-            print(f"Banco: já carregado hoje ({hoje} UTC); próxima carga no primeiro horário depois das 00:00 UTC.")
-            return 0
-        tentou = marca.get("ultima_tentativa")
-        if tentou and agora - dt.datetime.fromisoformat(tentou) < dt.timedelta(hours=ESPERA_NOVA_TENTATIVA_H):
-            print(f"Banco: a última tentativa falhou às {tentou}; nova tentativa {ESPERA_NOVA_TENTATIVA_H} h depois dela.")
-            return 0
-    arquivos = sorted(glob.glob(os.path.join(PASTA, "*", "*", "*.json.gz")))
-    if not (tudo or not marca.get("ultima_carga_ok")):
-        desde = (dt.date.fromisoformat(marca["ultima_carga_ok"]) - dt.timedelta(days=1)).isoformat()
-        arquivos = [a for a in arquivos if os.path.basename(a)[:10] >= desde]
-    marca["ultima_tentativa"] = agora.isoformat(timespec="seconds")
-    gravar_marca(marca)
+def _carregar_arquivos(arquivos, modo):
     inicio = time.time()
-    try:
-        con = conectar()
-        cur = con.cursor()
-        aplicar_esquema(cur)
+    con = conectar()
+    cur = con.cursor()
+    aplicar_esquema(cur)
+    con.commit()
+    reg, pai = referencias()
+    cur.execute("EXEC hist.carregar_referencias @regioes = ?, @paises = ?", reg, pai)
+    con.commit()
+    total = novas = 0
+    for a in arquivos:
+        d = ler_dia(a)
+        cur.execute("EXEC hist.carregar_dia @data = ?, @dados = ?", d["data"], carga_do_dia(d))
+        linha = cur.fetchone() or (0, 0)
         con.commit()
-        reg, pai = referencias()
-        cur.execute("EXEC hist.carregar_referencias @regioes=%s, @paises=%s", (reg, pai))
-        con.commit()
-        total = novas = 0
-        for a in arquivos:
-            d = ler_dia(a)
-            cur.execute("EXEC hist.carregar_dia @data=%s, @dados=%s", (d["data"], carga_do_dia(d)))
-            linha = cur.fetchone() or (0, 0)
-            con.commit()
-            total += linha[0]
-            novas += linha[1]
-            print(f"Banco {d['data']}: {linha[0]} notícias no arquivo, {linha[1]} novas no banco")
-        cur.execute("INSERT hist.carga (dias, noticias, novas, segundos, origem) VALUES (%s, %s, %s, %s, %s)",
-                    (len(arquivos), total, novas, int(time.time() - inicio),
-                     "tudo" if tudo else ("manual" if forcar else "diaria")))
-        con.commit()
-        con.close()
-    except Exception as e:  # não derruba a rodada: o mapa continua; tenta de novo daqui a 3 h
-        print(f"Banco: a carga falhou ({type(e).__name__}: {erro_curto(e)}). "
-              f"Os arquivos do histórico estão salvos; nova tentativa em {ESPERA_NOVA_TENTATIVA_H} h.")
-        return 1
-    marca["ultima_carga_ok"] = hoje
-    marca.pop("ultima_tentativa", None)
-    gravar_marca(marca)
+        total += linha[0]
+        novas += linha[1]
+        print(f"Banco {d['data']}: {linha[0]} notícias no arquivo, {linha[1]} novas no banco")
+    cur.execute("INSERT hist.carga (dias, noticias, novas, segundos, origem) VALUES (?, ?, ?, ?, ?)",
+                len(arquivos), total, novas, int(time.time() - inicio), modo)
+    con.commit()
+    con.close()
     print(f"Banco: {len(arquivos)} dias, {total} notícias, {novas} novas, em {int(time.time() - inicio)} s.")
+
+
+def carregar(pasta=PASTA, modo="manual"):
+    """Job banco: manda para o banco todos os dias que estão em <pasta>/historico/ (ou em historico/)."""
+    arquivos = sorted(glob.glob(os.path.join(pasta, "*", "*", "*.json.gz")))
+    if not arquivos:
+        print("Banco: nenhum dia para carregar.")
+        return 0
+    import azure_oidc
+    try:
+        if azure_oidc.configurado() and os.environ.get("AZURE_SUBSCRIPTION_ID"):
+            with azure_oidc.Firewall():
+                _carregar_arquivos(arquivos, modo)
+        else:
+            _carregar_arquivos(arquivos, modo)
+    except Exception as e:
+        print(f"Banco: a carga falhou ({type(e).__name__}: {erro_curto(e)}). Os arquivos do histórico estão salvos; "
+              f"nova tentativa em {ESPERA_NOVA_TENTATIVA_H} h.")
+        return 1
     return 0
 
 
@@ -301,8 +353,12 @@ if __name__ == "__main__":
     acao = sys.argv[1] if len(sys.argv) > 1 else ""
     if acao == "juntar":
         juntar()
+    elif acao == "decidir":
+        decidir(tudo="--tudo" in sys.argv, forcar="--forcar" in sys.argv)
     elif acao == "carregar":
-        sys.exit(carregar(tudo="--tudo" in sys.argv, forcar="--forcar" in sys.argv))
+        pasta = sys.argv[sys.argv.index("--pasta") + 1] if "--pasta" in sys.argv else PASTA
+        modo = sys.argv[sys.argv.index("--modo") + 1] if "--modo" in sys.argv else "manual"
+        sys.exit(carregar(pasta, modo))
     else:
         print(__doc__)
         sys.exit(2)

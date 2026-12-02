@@ -1,0 +1,4 @@
+# Job "banco" (mudança 69): só o driver do banco, com versão e hash fixos (segurança, item 1).
+# O ODBC Driver 18 vem do repositório apt da Microsoft. Para atualizar: nova versão do PyPI com o hash do
+# arquivo manylinux cp312 x86_64 (https://pypi.org/pypi/pyodbc/<versão>/json) e rodar o "Teste do banco".
+pyodbc==5.5.0 --hash=sha256:4ee64db80a3cdcf87be2234d3793833b324fbd11fbe738afdaba46ca478cac13

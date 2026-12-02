@@ -1,4 +1,3 @@
 requests>=2.31
 argostranslate==1.11.0
 shapely>=2.0
-pymssql==2.4.6  # banco do histórico no Azure SQL (mudança 68)

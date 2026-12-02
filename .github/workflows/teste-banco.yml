@@ -1,6 +1,6 @@
 name: Teste do banco
 
-# Mudança 68: testa a estrutura do banco (sql/esquema.sql) e a carga do histórico (robo/historico.py)
+# Mudanças 68 e 69: testa a estrutura do banco (sql/esquema.sql) e a carga do histórico (robo/historico.py)
 # num SQL Server descartável, criado e apagado dentro desta execução. Não toca no banco do Azure.
 on:
   workflow_dispatch:
@@ -19,8 +19,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Instalar o driver do banco
-        run: pip install pymssql==2.4.6
+      - name: Instalar o driver do banco (o mesmo do job banco)
+        run: bash robo/instalar_odbc.sh && pip install --require-hashes --no-deps -r robo/requirements-banco.txt
 
       - name: Subir um SQL Server descartável
         run: |
@@ -45,4 +45,5 @@ jobs:
           AZURE_SQL_SERVIDOR: localhost
           AZURE_SQL_BANCO: teste
           AZURE_SQL_USUARIO: sa
+          CONFIAR_CERTIFICADO: "yes"  # o SQL Server descartável usa certificado próprio
         run: python ferramentas/teste_banco.py

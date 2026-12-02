@@ -3,3 +3,5 @@ __pycache__/
 .argos-list
 .estado-robo/
 modelos/
+carga-banco/
+.banco-ok/

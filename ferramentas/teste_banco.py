@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Teste do banco do histórico (mudança 68) contra um SQL Server descartável (workflow "Teste do banco").
+"""Teste do banco do histórico (mudanças 68 e 69) contra um SQL Server descartável (workflow "Teste do banco").
 
 Carrega todos os arquivos de historico/ duas vezes (a segunda não pode criar nada novo), confere as contagens
 contra os arquivos e confere se títulos em alfabetos não latinos voltam iguais do banco.
@@ -20,7 +20,7 @@ itens = {i: it for d in dias for i, it in d["itens"].items()}
 print(f"Arquivos: {len(arquivos)} dias, {len(itens)} notícias")
 
 for rodada in (1, 2):
-    if h.carregar(tudo=True) != 0:
+    if h.carregar(h.PASTA, "tudo") != 0:
         erros.append(f"carga {rodada} falhou")
 
 con = h.conectar()
@@ -41,7 +41,7 @@ for tabela in ("regiao", "pais", "noticia_marca", "contagem_dia", "conflito_dia"
 
 amostra = [it for it in itens.values() if any(ord(c) > 0x2FF for c in it["titulo_original"])][:8]
 for it in amostra:
-    cur.execute("SELECT titulo_original, titulo_pt FROM hist.noticia WHERE id = %s", (it["id"],))
+    cur.execute("SELECT titulo_original, titulo_pt FROM hist.noticia WHERE id = ?", it["id"])
     linha = cur.fetchone()
     ok = linha and linha[0] == it["titulo_original"] and linha[1] == it.get("titulo_pt")
     print(f"{'ok ' if ok else 'ERRO'} {it['lc']}: {linha[0] if linha else None}")
