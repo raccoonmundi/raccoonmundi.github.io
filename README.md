@@ -60,11 +60,11 @@ Mapa: Raccoon Mundi, com dados do Natural Earth e do GDELT.
 ## Fase 1 por regiões (mudança 60)
 
 A coleta abre região por região (pedido do Kauê em 01/12/2026). Primeira: **América do Sul**. Para abrir uma região:
-1. `robo/fontes.json`: veículos reconhecidos de cada país (domínio → nome; o domínio mais específico vence).
+1. `robo/fontes.json`: só os **principais** veículos de cada país (domínio → nome; o domínio mais específico vence). Regra do Kauê (01/12/2026): os grandes nacionais e, no máximo, os grandes jornais regionais, como Folha, Metrópoles, GZH e Estado de Minas no Brasil; sites pequenos, regionais menores e partidários ficam de fora.
 2. `robo/config.json`: os países em `paises_teste`, a mídia estatal em `midia_estatal` e a data de entrada em `paises_estreia`
    (nos 7 primeiros dias, o vigia não avisa "24 h sem notícias" daquele país; territórios como as Malvinas ficam em `silencio_ignorar`).
 3. `robo/sinais.json`: gentílicos, capitais e líderes em português, espanhol e inglês (confirmam o nível 1).
-Depois de algumas rodadas, o resumo da coleta mostra, por país, os veículos que o GDELT viu e que estão fora da lista: é dali que a lista melhora.
+O resumo da coleta mostra, por país, os veículos que o GDELT viu e que estão fora da lista. Serve para achar algum grande veículo esquecido, não para incluir os pequenos.
 
 ## Em foco (faixa no topo)
 
