@@ -45,4 +45,4 @@ jobs:
           python -m venv /tmp/teste
           /tmp/teste/bin/pip install --require-hashes --no-deps -r robo/requirements.txt \
             --extra-index-url https://download.pytorch.org/whl/cpu
-          /tmp/teste/bin/python -c "import torch, ctranslate2, transformers, argostranslate, shapely, requests; print('ok', torch.__version__)"
+          /tmp/teste/bin/python -c "import torch, ctranslate2, transformers, sentencepiece, shapely, requests; print('ok', torch.__version__)"
