@@ -168,6 +168,7 @@ Depois de mudar qualquer um dos dois, rode `python3 ferramentas/montar_globo.py`
 Sem WebGL (navegador antigo ou placa de vídeo bloqueada), não há globo: aparece um aviso no lugar dele e as notícias continuam pelos menus.
 No globo, a seleção sobe em 3D e a câmera inclina; `?3d=0` volta ao destaque plano (sombra, área erguida e contorno).
 Monumentos 3D em estilo maquete (blocos próprios, sem modelos de terceiros): `site/data/monumentos.json` é gerado por `python3 ferramentas/gerar_monumentos.py` (edite o gerador). A referência de cada país aparece a partir do zoom de país ou com o país selecionado; as referências dos estados brasileiros, só com o estado selecionado. Maquetes vizinhas que encavalariam ficam só com a mais conhecida (ou a da seleção). `?monumentos=0` desliga.
+Desde a mudança 79, todos os 197 países soberanos têm uma referência (214 maquetes: 197 países e 17 estados). O segundo lote (130 países) sai de moldes simples do gerador (`forte`, `castelo`, `igreja`, `catedral`, `cupulada`, `mesquita`, `mesquita_barro`, `palacio`, `templo`, `arco`, `figura`, `casarao`, `cabana`, `penhasco` e outros), com medidas e cores de cada lugar; o nome do país no lugar ("cidade, país") vem de `site/data/paises.json`. A lista foi validada com o mantenedor; Israel tem Massada (o Muro das Lamentações fica em Jerusalém Oriental, território ocupado), Ruanda o Palácio Real de Nyanza e Jamaica a Devon House.
 
 ## Tradução dos títulos
 

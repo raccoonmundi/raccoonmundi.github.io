@@ -18,7 +18,8 @@ Campos de cada monumento: id, pais, estado (Brasil), nivel ("estado" = só apare
 selecionado), prio (1 = mais conhecido; ganha quando duas maquetes vizinhas encavalariam),
 escala (opcional), lat, lon, nome_pt/en, lugar_pt/en, pecas.
 
-Critério da lista: só países e estados com uma referência conhecida (pesquisada); quem não tem, fica sem.
+Critério da lista: uma referência conhecida por país (desde a mudança 79, todos os 197 países soberanos têm uma;
+os territórios sem soberania ficam sem) e, no Brasil, uma por estado.
 Rode: python3 ferramentas/gerar_monumentos.py
 """
 import json
@@ -551,6 +552,682 @@ ES = {
 }
 
 
+
+# ---------- segundo lote (02/12/2026, mudança 79): um monumento para cada país que faltava ----------
+# Lista validada com o mantenedor (claude/monumentos-lista.md no projeto): 130 países. Trocas decididas:
+# Israel = Massada (o Muro das Lamentações fica em Jerusalém Oriental, território ocupado), Ruanda = Palácio
+# Real de Nyanza (no lugar do memorial do genocídio), Jamaica = Devon House (no lugar de uma casa-grande
+# escravista). Itens com dois monumentos viraram um só. As peças saem de moldes simples (abaixo), com
+# medidas e cores próprias de cada lugar. O lugar (cidade, país) usa o nome do país de site/data/paises.json.
+PEDRA, CAL, TELHA, TIJOLO = "#b9ab8e", "#f1ede4", "#b5523b", "#a5533f"
+COBRE, OURO, MADEIRA, PALHA = "#6fa58e", "#d4ac4a", "#6b4a33", "#a88d55"
+BARRO, CINZA, ESCURO, ROCHA, MORRO = "#b98552", "#9a958c", "#4f545c", "#8a8172", "#6f9a58"
+
+
+def telhado(x, y, w, d, b, h, cor, k=3, eixo="x"):
+    """Telhado de duas águas em degraus; a cumeeira corre no eixo x (ou y)."""
+    out = []
+    for i in range(k):
+        f = 1 - i / k
+        ww, dd = (w, d * f) if eixo == "x" else (w * f, d)
+        out.append(R(x, y, ww, dd, b + h * i / k, b + h * (i + 1) / k, cor))
+    return out
+
+
+def agulha(x, y, r, b, h, cor, lados=8):
+    return cone(x, y, r, r * 0.15, b, b + h, cor, k=4, lados=lados)
+
+
+def chao(w, d, cor=GRAMA, y=0.0):
+    return [R(0, y, w, d, 0, 0.3, cor)] if cor else []
+
+
+def morro(r, h, cor=MORRO, topo=0.7, lados=12, k=4):
+    """Colina de topo plano (raio r embaixo, r*topo em cima); devolve as peças e a altura do topo."""
+    return cone(0, 0, r, r * topo, 0.3, h, cor, k=k, lados=lados), h
+
+
+def penhasco(w, d, h, cor=ROCHA, x=0.0, y=0.0, k=4):
+    """Paredão de pedra em camadas que recuam."""
+    return [R(x + (i % 2) * 0.3, y + i * 0.35, w * (1 - i * 0.08), d * (1 - i * 0.12), h * i / k, h * (i + 1) / k, cor) for i in range(k)]
+
+
+def muros(w, d, b, h, cor, e=1.0, y=0.0):
+    return [R(0, y - d / 2, w, e, b, b + h, cor), R(0, y + d / 2, w, e, b, b + h, cor),
+            R(-w / 2, y, e, d, b, b + h, cor), R(w / 2, y, e, d, b, b + h, cor)]
+
+
+def forte(w=14, d=11, h=2.6, cor=PEDRA, interno=CAL, teto=TELHA, base=GRAMA, alto=0.0, cor_morro=MORRO, bastioes=True, canhoes=True):
+    out = chao(w + 8, d + 8, base)
+    b = 0.3
+    if alto:
+        p, b = morro(max(w, d) * 0.8, alto, cor_morro)
+        out += p
+    out += muros(w, d, b, h, cor, 1.1)
+    if bastioes:
+        out += [R(sx * w / 2, sy * d / 2, 2.8, 2.8, b, b + h + 0.6, cor) for sx in (-1, 1) for sy in (-1, 1)]
+    out += [R(0, d * 0.12, w * 0.45, d * 0.32, b, b + h + 1.6, interno), *telhado(0, d * 0.12, w * 0.47, d * 0.34, b + h + 1.6, 1.4, teto)]
+    if canhoes:
+        out += [R(x, -d / 2 - 0.9, 0.5, 1.4, b + h - 0.3, b + h + 0.2, ESCURO) for x in (-w / 4, 0, w / 4)]
+    return out
+
+
+def castelo(w=12, d=10, h=4, cor=PEDRA, teto="#8c4a3a", menagem=10, base=GRAMA, alto=0.0, cor_morro=MORRO, redondas=True, pontas=True):
+    out = chao(w + 8, d + 8, base)
+    b = 0.3
+    if alto:
+        p, b = morro(max(w, d) * 0.85, alto, cor_morro)
+        out += p
+    out += muros(w, d, b, h, cor)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            x, y = sx * w / 2, sy * d / 2
+            if redondas:
+                out += [C(x, y, 1.7, b, b + h + 2, cor, 10)]
+                out += agulha(x, y, 1.9, b + h + 2, 3.2, teto) if pontas else [C(x, y, 1.9, b + h + 2, b + h + 2.6, cor, 10)]
+            else:
+                out += [R(x, y, 3, 3, b, b + h + 2, cor)]
+                out += telhado(x, y, 3.2, 3.2, b + h + 2, 2.2, teto) if pontas else [R(x, y, 3.3, 3.3, b + h + 2, b + h + 2.6, cor)]
+    out += [R(0, d * 0.1, 4, 4, b, b + menagem, cor)]
+    out += agulha(0, d * 0.1, 2.7, b + menagem, 3.5, teto) if pontas else [R(0, d * 0.1, 4.4, 4.4, b + menagem, b + menagem + 0.7, cor)]
+    return out
+
+
+def igreja(w=6, d=12, h=5, cor=CAL, teto=TELHA, torre=(0, -6.6, 2.8, 11), ponta="agulha", cor_ponta=None, base=GRAMA, b=0.3):
+    out = chao(w + 8, d + 8, base) if base else []
+    out += [R(0, 0, w, d, b, b + h, cor), *telhado(0, 0, w + 0.4, d, b + h, w * 0.45, teto, k=3, eixo="y")]
+    if torre:
+        tx, ty, tl, th = torre
+        out += [R(tx, ty, tl, tl, b, b + th, cor)]
+        cp = cor_ponta or teto
+        if ponta == "agulha":
+            out += agulha(tx, ty, tl * 0.62, b + th, th * 0.55, cp)
+        elif ponta == "cupula":
+            out += cupula(tx, ty, tl * 0.55, b + th, tl * 0.6, cp)
+        elif ponta == "cebola":
+            out += cebola(tx, ty, tl * 0.45, b + th, tl * 1.1, cp)
+        elif ponta == "piramide":
+            out += telhado(tx, ty, tl + 0.2, tl + 0.2, b + th, tl * 0.7, cp, k=3) + telhado(tx, ty, tl + 0.2, tl + 0.2, b + th, tl * 0.7, cp, k=3, eixo="y")
+    return out
+
+
+def catedral(w=10, d=16, h=7, cor=CAL, teto=TELHA, torre_h=15, ponta="agulha", cor_ponta=None, cupula_r=0.0, cor_cupula=None, base=PRACA):
+    out = chao(w + 10, d + 8, base)
+    out += [R(0, 1, w, d, 0.3, h, cor), *telhado(0, 1, w + 0.4, d, h, w * 0.4, teto, k=3, eixo="y")]
+    fy = 1 - d / 2 - 1.2
+    cp = cor_ponta or teto
+    for x in (-w / 2 + 1.4, w / 2 - 1.4):
+        out += [R(x, fy, 2.8, 2.8, 0.3, torre_h, cor)]
+        if ponta == "agulha":
+            out += agulha(x, fy, 1.8, torre_h, torre_h * 0.45, cp)
+        elif ponta == "cupula":
+            out += cupula(x, fy, 1.5, torre_h, 1.6, cp)
+        elif ponta == "cebola":
+            out += cebola(x, fy, 1.3, torre_h, 3, cp)
+        else:
+            out += [R(x, fy, 3.1, 3.1, torre_h, torre_h + 0.6, cor)]
+    out += [R(0, fy + 0.2, w - 5.6, 1.2, 0.3, h + 1.8, cor)]
+    if cupula_r:
+        out += [C(0, 3, cupula_r * 0.85, h, h + 1.6, cor, 12), *cupula(0, 3, cupula_r, h + 1.6, cupula_r, cor_cupula or teto)]
+    return out
+
+
+def cupulada(w=14, d=14, h=6, cor=CAL, r=4.0, tambor=2.5, cor_cupula=COBRE, peq=0.0, base=PRACA, portico=True, lanterna=True, praca=None):
+    out = chao(w + 10, d + 12, base, y=-2)
+    if praca:
+        rx, ry = praca
+        out += [A(0, -d / 2 - ry, rx, ry, rx - 1, ry - 1, 0.3, 2.6, cor, 24)]
+    out += [R(0, 0, w, d, 0.3, h, cor)]
+    if portico:
+        out += [R(0, -d / 2 - 0.9, w * 0.5, 1.8, 0.3, h, cor), *telhado(0, -d / 2 - 0.9, w * 0.55, 1.9, h, 1.6, cor, k=2, eixo="y")]
+    out += [C(0, 0, r * 0.95, h, h + tambor, cor, 14), *cupula(0, 0, r, h + tambor, r * 1.1, cor_cupula, k=4, lados=14)]
+    topo = h + tambor + r * 1.1
+    if lanterna:
+        out += [C(0, 0, r * 0.22, topo, topo + 1.4, cor, 8), *agulha(0, 0, r * 0.18, topo + 1.4, 1.3, OURO)]
+    if peq:
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                x, y = sx * (w / 2 - peq), sy * (d / 2 - peq)
+                out += [C(x, y, peq * 0.8, h, h + 1, cor, 10), *cupula(x, y, peq * 0.85, h + 1, peq, cor_cupula, k=3, lados=10)]
+    return out
+
+
+def mesquita(w=12, d=10, h=4, cor=CAL, r=3.5, cor_cupula=CAL, minaretes=((-7.5, -5.5, 15), (7.5, -5.5, 15)), cor_min=None, base=PRACA, peq=0):
+    out = chao(w + 10, d + 10, base)
+    out += [R(0, 0, w, d, 0.3, h, cor), C(0, 0, r * 0.9, h, h + 1, cor, 14), *cupula(0, 0, r, h + 1, r, cor_cupula, k=4, lados=14),
+            *agulha(0, 0, 0.3, h + 1 + r, 1.6, OURO, 6)]
+    for x, y, t in minaretes:
+        cm = cor_min or cor
+        out += [C(x, y, 0.9, 0.3, t * 0.75, cm, 8), C(x, y, 1.25, t * 0.75, t * 0.79, cm, 8), C(x, y, 0.7, t * 0.79, t * 0.92, cm, 8),
+                *agulha(x, y, 0.8, t * 0.92, t * 0.12, cor_cupula, 8)]
+    for i in range(peq):
+        x = -w / 2 + (i + 0.5) * w / peq
+        out += cupula(x, -d / 2 + 1.2, 1.1, h, 1.2, cor_cupula, k=3, lados=8)
+    return out
+
+
+def mesquita_barro(h=16, w0=4.5, w1=1.6, cor=BARRO, sala=(12, 8, 3.5), pinaculos=7, estacas=True, base=AREIA, torres=((0, -2.5),)):
+    out = chao(18, 16, base)
+    sw, sd, sh = sala
+    out += [R(0, 2, sw, sd, 0.3, sh, cor)]
+    out += [R(-sw / 2 + (i + 0.5) * sw / pinaculos, 2 - sd / 2, 0.8, 0.8, sh, sh + 1.3, cor) for i in range(pinaculos)]
+    for tx, ty in torres:
+        out += torre(tx, ty, w0, w1, 0.3, h, cor, k=6)
+        if estacas:
+            for i in range(1, 6):
+                z = h * i / 6.4
+                wz = w0 + (w1 - w0) * i / 6.4
+                out += [R(tx, ty, wz + 1.3, 0.25, z, z + 0.3, MADEIRA), R(tx, ty, 0.25, wz + 1.3, z, z + 0.3, MADEIRA)]
+    return out
+
+
+def palacio(w=24, d=7, h=5, cor="#e8c46a", teto="#7b8a8f", centro=(8, 2.0, 1.5), cupula_r=0.0, cor_cupula=None, base=PRACA, alas=0.0):
+    out = chao(w + 6, d + 12, base, y=-2)
+    out += [R(0, 0, w, d, 0.3, h, cor), *telhado(0, 0, w, d + 0.3, h, 1.6, teto, k=2)]
+    if alas:
+        out += [R(sx * (w / 2 - 1.5), -d / 2 - alas / 2, 3, alas, 0.3, h, cor) for sx in (-1, 1)]
+    cw, extra, frente = centro
+    if cw:
+        out += [R(0, -frente / 2, cw, d + frente, 0.3, h + extra, cor), *telhado(0, -frente / 2, cw, d + frente, h + extra, 1.8, teto, k=2, eixo="y")]
+    if cupula_r:
+        out += [C(0, 0.5, cupula_r * 0.9, h + extra, h + extra + 1.4, cor, 12), *cupula(0, 0.5, cupula_r, h + extra + 1.4, cupula_r, cor_cupula or teto)]
+    return out
+
+
+def relogio(x, y, l, b, h, cor, teto, mostrador=CAL):
+    """Torre do relógio com telhado em pirâmide."""
+    return [R(x, y, l, l, b, b + h, cor), R(x, y - l / 2 - 0.05, l * 0.55, 0.15, b + h - l * 0.9, b + h - l * 0.3, mostrador),
+            *telhado(x, y, l + 0.3, l + 0.3, b + h, l * 0.8, teto, k=3), *telhado(x, y, l + 0.3, l + 0.3, b + h, l * 0.8, teto, k=3, eixo="y")]
+
+
+def templo(w=14, d=8, h=6, cor=PEDRA, ruina=False, base=AREIA, n=6, cella=True, x0=0.0):
+    out = chao(w + 6, d + 6, base)
+    out += [R(x0, 0, w, d, 0.3, 1.2, cor)]
+    xs = [x0 - w / 2 + 1 + i * (w - 2) / (n - 1) for i in range(n)]
+    altos = [h - (2.5 if ruina and i % 3 == 1 else 0) for i in range(n)]
+    out += [C(x, -d / 2 + 1, 0.55, 1.2, 1.2 + a, cor, 8) for x, a in zip(xs, altos)]
+    if not ruina:
+        out += [C(x, d / 2 - 1, 0.55, 1.2, 1.2 + h, cor, 8) for x in xs]
+        out += [R(x0, 0, w - 0.5, d - 0.5, 1.2 + h, 2.2 + h, cor), *telhado(x0, 0, w - 0.5, d - 0.5, 2.2 + h, 1.4, cor, k=2)]
+    if cella:
+        out += [R(x0, 0.8, w * 0.55, d * 0.45, 1.2, 1.2 + (h * 0.45 if ruina else h), cor)]
+    return out
+
+
+def arco(w=10, h=10, cor=CAL, d=3.0, base=PRACA, vao=0.45, topo=None):
+    out = chao(w + 8, d + 10, base)
+    p = w * (1 - vao) / 2
+    out += [R(-w / 2 + p / 2, 0, p, d, 0.3, h, cor), R(w / 2 - p / 2, 0, p, d, 0.3, h, cor), R(0, 0, w, d, h, h + w * 0.18, cor)]
+    if topo:
+        out += topo(h + w * 0.18)
+    return out
+
+
+def figura(x, y, b, alt, cor, bracos="baixo", lado=1.0):
+    """Estátua humana simples de altura alt a partir de b, de frente para o sul."""
+    s = alt / 10
+    out = [R(x, y, 2.2 * s, 1.3 * s, b, b + 4.2 * s, cor), R(x, y, 2.6 * s, 1.4 * s, b + 4.2 * s, b + 7.8 * s, cor),
+           C(x, y, 0.75 * s, b + 7.8 * s, b + 8.2 * s, cor, 6), C(x, y, 0.95 * s, b + 8.2 * s, b + 9.8 * s, cor, 8)]
+    if bracos == "abertos":
+        out += [R(x, y, 9 * s, 0.9 * s, b + 6.7 * s, b + 7.6 * s, cor)]
+    elif bracos == "cima":
+        out += [R(x - 1.6 * s, y, 0.8 * s, 0.8 * s, b + 6.5 * s, b + 12 * s, cor), R(x + 1.6 * s, y, 0.8 * s, 0.8 * s, b + 6.5 * s, b + 12 * s, cor)]
+    elif bracos == "um":
+        out += [R(x + 1.7 * s * lado, y, 0.8 * s, 0.8 * s, b + 6.5 * s, b + 12 * s, cor), R(x - 1.6 * s * lado, y, 0.8 * s, 0.8 * s, b + 4.5 * s, b + 7.6 * s, cor)]
+    else:
+        out += [R(x - 1.6 * s, y, 0.7 * s, 0.8 * s, b + 4.4 * s, b + 7.6 * s, cor), R(x + 1.6 * s, y, 0.7 * s, 0.8 * s, b + 4.4 * s, b + 7.6 * s, cor)]
+    return out
+
+
+def casarao(w=14, d=8, h=6, cor=CAL, teto="#7e7a72", varanda=True, cor_varanda=CAL, andares=2, base=GRAMA):
+    out = chao(w + 8, d + 10, base, y=-1)
+    out += [R(0, 0, w, d, 0.3, h, cor), *telhado(0, 0, w + 0.4, d + 0.4, h, 2.2, teto, k=3)]
+    if varanda:
+        vy = -d / 2 - 1.2
+        out += [C(-w / 2 + 0.8 + i * (w - 1.6) / 5, vy - 0.9, 0.25, 0.3, h - 0.3, cor_varanda, 6) for i in range(6)]
+        for a in range(1, andares):
+            z = 0.3 + (h - 0.3) * a / andares
+            out += [R(0, vy, w, 2.2, z - 0.3, z, cor_varanda)]
+        out += [R(0, vy, w, 2.4, h - 0.3, h + 0.2, teto)]
+    return out
+
+
+def cabana(x, y, r, h, b=0.3, parede="#8a6a45", palha=PALHA, ponta=0.0):
+    """Casa redonda de palha (o teto cobre quase tudo)."""
+    out = [C(x, y, r * 0.9, b, b + h * 0.25, parede, 12), *cupula(x, y, r, b + h * 0.2, h * 0.8, palha, k=4, lados=12)]
+    if ponta:
+        out += agulha(x, y, 0.5, b + h, ponta, palha, 6)
+    return out
+
+
+def agua(w, d, y=0.0, x=0.0):
+    return [R(x, y, w, d, 0, 0.25, AGUA)]
+
+
+def ilha(r, b=0.25, cor=GRAMA, x=0.0, y=0.0):
+    return [C(x, y, r, 0.25, b + 0.8, ROCHA, 14), C(x, y, r * 0.92, b + 0.8, b + 1.3, cor, 14)]
+
+
+def arvores(pts, h=2.6, cor=MATA):
+    return [C(x, y, 0.9, 0.3, h, cor, 7) for x, y in pts]
+
+
+def colunas_linha(x0, x1, y, n, r, b, t, cor):
+    return [C(x0 + i * (x1 - x0) / (n - 1), y, r, b, t, cor, 8) for i in range(n)]
+
+
+def lote2():
+    PA = json.load(open(os.path.join(RAIZ, "site", "data", "paises.json"), encoding="utf-8"))
+    PA = PA.get("paises", PA)
+    M = []
+
+    def add(id_, pais, lat, lon, nomes, cidade, pecas, prio=3, escala=None):
+        """nomes = (pt, en, es); cidade = texto único ou (pt, en, es)."""
+        cid = (cidade, cidade, cidade) if isinstance(cidade, str) else cidade
+        p = PA[pais]
+        m = {"id": id_, "pais": pais, "prio": prio, "lat": lat, "lon": lon, "nome_pt": nomes[0], "nome_en": nomes[1],
+             "lugar_pt": f"{cid[0]}, {p['nome_pt']}", "lugar_en": f"{cid[1]}, {p['nome_en']}", "pecas": pecas}
+        if escala:
+            m["escala"] = escala
+        ES[id_] = (nomes[2], f"{cid[2]}, {p['nome_es']}")
+        M.append(m)
+
+    # ---------------- Américas ----------------
+    add("estaleiro-nelson", "AG", 17.0072, -61.7623, ("Estaleiro Naval de Nelson", "Nelson's Dockyard", "Astillero de Nelson"), "English Harbour", [
+        *agua(26, 8, y=-6), R(0, 2, 26, 10, 0, 0.3, GRAMA), R(-5, 3, 10, 4.5, 0.3, 3.4, "#c9b48c"), *telhado(-5, 3, 10.4, 4.8, 3.4, 1.6, "#8a5a44"),
+        R(6, 3.5, 8, 4, 0.3, 3, "#d8c7a4"), *telhado(6, 3.5, 8.4, 4.3, 3, 1.4, "#8a5a44"),
+        *colunas_linha(-9.5, -0.5, -0.6, 6, 0.45, 0.3, 2.8, "#c9b48c"), R(-2, -4.5, 3, 1.2, 0.2, 0.9, CAL), C(-2, -4.5, 0.12, 0.9, 9, "#5b4a3a", 4),
+        R(4, -5.2, 5, 1.4, 0.2, 1.1, "#3f5f7a"), C(4, -5.2, 0.12, 1.1, 8, "#5b4a3a", 4)])
+    degraus = [R(0, -7 + i * 0.9, 3.2, 1.0, 0.3, 0.3 + i * 0.55, "#d9cfb6") for i in range(12)]
+    add("escadaria-da-rainha", "BS", 25.0729, -77.3384, ("Escadaria da Rainha", "Queen's Staircase", "Escalera de la Reina"), "Nassau", [
+        *chao(18, 18, MATA), *penhasco(5, 16, 7.5, "#cdbf98", x=-4.6), *penhasco(5, 16, 7.5, "#c7b891", x=4.6), *degraus,
+        R(0, 6, 12, 5, 6.9, 7.2, GRAMA), *muros(6, 4, 7.2, 1.6, "#d9cfb6", 0.7, y=6.5), *arvores([(-7, -6), (7, -5), (-7, 2), (7.5, 1)], 4)])
+    add("parlamento-barbados", "BB", 13.0970, -59.6146, ("Edifícios do Parlamento", "Parliament Buildings", "Edificios del Parlamento"), "Bridgetown", [
+        *palacio(20, 6, 5, "#d9cdb4", "#7d8a6f", centro=(0, 0, 0), base=PRACA), *relogio(7.5, -3.5, 2.6, 0.3, 11, "#d9cdb4", "#7d8a6f"),
+        *colunas_linha(-8, 4, -3.4, 7, 0.4, 0.3, 4.6, "#cfc2a6")])
+    add("caana-caracol", "BZ", 16.7639, -89.1174, ("Pirâmide de Caana (Caracol)", "Caana Pyramid (Caracol)", "Pirámide de Caana (Caracol)"), "Caracol", [
+        *chao(24, 24, "#4f7d45"), DEG(0, 0, 18, 6, 11, "#bdb3a0", "#b0a692", 0.3), R(0, -6.5, 3, 5, 0.3, 9, "#c4baa6"),
+        R(-3, 1.5, 3, 3, 11.3, 14, "#b0a692"), R(3, 1.5, 3, 3, 11.3, 14, "#b0a692"), R(0, 2.5, 3, 3, 11.3, 15, "#a89e8a"),
+        *arvores([(-10, -9), (10, -8), (-10, 9), (10, 9)], 3.2, "#3f6e3a")], prio=4)
+    add("porta-do-sol", "BO", -16.5547, -68.6736, ("Porta do Sol (Tiwanaku)", "Gate of the Sun (Tiwanaku)", "Puerta del Sol (Tiwanaku)"), "Tiwanaku", [
+        *chao(18, 12, "#b9a77d"), R(0, 0, 12, 4, 0.3, 0.8, "#9c9384"), R(-3.9, 0, 3.2, 1.4, 0.8, 6.4, "#8f877a"), R(3.9, 0, 3.2, 1.4, 0.8, 6.4, "#8f877a"),
+        R(0, 0, 11, 1.4, 6.4, 9.6, "#8f877a"), R(0, -0.75, 3, 0.15, 7.2, 9.2, "#7d7568"), R(-7.5, 3.5, 1.2, 1.2, 0.3, 4.5, "#9c9384"), R(7.5, 3.5, 1.2, 1.2, 0.3, 4.5, "#9c9384")])
+    nv = [R(0, 0, 18 - i * 3.6, 14 - i * 2.8, 0.3 + i * 2.2, 2.5 + i * 2.2, "#b7ab92" if i % 2 else "#c2b79e") for i in range(4)]
+    add("castelo-san-felipe", "CO", 10.4227, -75.5393, ("Castelo de San Felipe de Barajas", "Castillo San Felipe de Barajas", "Castillo San Felipe de Barajas"), "Cartagena", [
+        *chao(24, 20, MORRO), *nv, *[C(x, y, 0.6, 9.1, 10.6, "#c2b79e", 6) for x, y in ((-3, -2), (3, -2), (0, 2))],
+        R(0, -7.2, 2.5, 1.2, 0.3, 4.4, "#a99d84")], prio=3)
+    add("teatro-nacional-cr", "CR", 9.9334, -84.0770, ("Teatro Nacional", "National Theatre", "Teatro Nacional"), "San José", [
+        *palacio(18, 9, 6, "#e7dcc6", "#6e7b82", centro=(7, 1.8, 2), base=PRACA), *colunas_linha(-2.8, 2.8, -6.3, 4, 0.4, 0.3, 6, CAL),
+        *figura(-2.5, -1, 9.5, 2.2, "#4c5a5e"), *figura(2.5, -1, 9.5, 2.2, "#4c5a5e"), *figura(0, -1, 9.5, 2.4, "#4c5a5e")])
+    add("forte-shirley", "DM", 15.5856, -61.4650, ("Forte Shirley", "Fort Shirley", "Fuerte Shirley"), "Portsmouth",
+        forte(13, 9, 2.4, "#a89d8a", "#c4b9a5", "#7d6a5a", base=MATA, alto=2.0, cor_morro="#5f8a4e"))
+    add("divino-salvador", "SV", 13.7016, -89.2243, ("Monumento ao Divino Salvador do Mundo", "Monument to the Divine Savior of the World", "Monumento al Divino Salvador del Mundo"), "San Salvador", [
+        *chao(14, 14, PRACA), R(0, 0, 5, 5, 0.3, 1.5, "#d9d5cc"), R(0, 0, 2.4, 2.4, 1.5, 14, "#e6e2d8"), *esfera(0, 0, 2.2, 16, "#5d84b3", k=4),
+        *figura(0, 0, 18.1, 4.5, "#e9e5dc")])
+    add("forte-george-granada", "GD", 12.0503, -61.7533, ("Forte George", "Fort George", "Fuerte George"), ("St. George's", "St. George's", "Saint George"),
+        forte(14, 11, 2.8, "#b2a58f", "#d8c9ad", TELHA, base=MATA, alto=3.0, cor_morro="#5f8a4e"))
+    add("catedral-georgetown", "GY", 6.8134, -58.1599, ("Catedral Anglicana de São Jorge", "St. George's Anglican Cathedral", "Catedral anglicana de San Jorge"), "Georgetown", [
+        *catedral(9, 18, 8, "#f2efe8", "#7d8287", 12, ponta="nenhuma", base=GRAMA), R(0, 1, 3.6, 3.6, 8, 15, "#f2efe8"), *agulha(0, 1, 2.2, 15, 7, "#7d8287")])
+    citadela = [(-8, 5), (8, 5), (6, -3), (0, -9), (-6, -3)]
+    add("cidadela-laferriere", "HT", 19.5733, -72.2436, ("Cidadela Laferrière", "Citadelle Laferrière", "Ciudadela Laferrière"), "Milot", [
+        *chao(24, 24, "#4f7d45"), *cone(0, 0, 11, 7, 0.3, 5, ["#5f8a4e", "#5f8a4e", "#6b7f52", "#7d7a62"], k=4, lados=12),
+        P([citadela], 5, 11, "#9a8f7c"), P([[(x * 0.85, y * 0.85 + 0.3) for x, y in citadela]], 11, 12.2, "#8a7f6c"),
+        R(0, 3, 6, 3, 12.2, 13.4, "#a49985")], prio=3)
+    add("copan", "HN", 14.8378, -89.1422, ("Ruínas Maias de Copán", "Copán Maya Ruins", "Ruinas mayas de Copán"), "Copán Ruinas", [
+        *chao(24, 22, "#5f8a4e"), DEG(3, 4, 13, 5, 8, "#a99f8b", "#9c927e", 0.3), R(3, -2.5, 3.5, 3, 0.3, 6, "#b0a692"),
+        R(-6, -4, 8, 2, 0.3, 1.6, "#a99f8b"), R(-6, 0, 8, 2, 0.3, 1.6, "#a99f8b"), *[R(x, -8, 0.9, 0.7, 0.3, 4, "#9a907c") for x in (-8, -4, 0, 6)],
+        *arvores([(-10, 8), (10, 9), (-10, -9)], 3.4, "#3f6e3a")])
+    add("devon-house", "JM", 18.0114, -76.7854, ("Devon House", "Devon House", "Devon House"), "Kingston", [
+        *casarao(14, 8, 6, "#f3efe6", "#6d7268", varanda=True, cor_varanda="#f6f3ec", andares=2, base=GRAMA),
+        R(0, 0, 4, 3, 8.2, 9.2, "#f3efe6"), *telhado(0, 0, 4.2, 3.2, 9.2, 1, "#6d7268", k=2),
+        *arvores([(-9, -6), (9, -6), (-9, 3), (9, 3)], 4, MATA), C(0, -9, 1.4, 0.3, 0.8, "#d9d5cc", 10)])
+    add("catedral-leon", "NI", 12.4347, -86.8781, ("Catedral de León", "León Cathedral", "Catedral de León"), "León", [
+        *cupulada(16, 18, 7, "#f4f1ea", 3.2, 1.5, "#f4f1ea", peq=2.2, base=PRACA, portico=False, lanterna=True),
+        *[p for x in (-6, 6) for p in [R(x, -9.5, 3.4, 3.4, 0.3, 12, "#f4f1ea"), *cupula(x, -9.5, 1.6, 12, 1.8, "#f4f1ea", k=3)]],
+        R(0, -9.6, 8.6, 1.4, 0.3, 10, "#f4f1ea")], prio=3)
+    add("eclusas-canal-panama", "PA", 8.9969, -79.5913, ("Eclusas do Canal do Panamá (Miraflores)", "Panama Canal Locks (Miraflores)", "Esclusas del Canal de Panamá (Miraflores)"), ("Cidade do Panamá", "Panama City", "Ciudad de Panamá"), [
+        *chao(30, 22, GRAMA), R(-3.5, 0, 5, 24, 0, 0.6, AGUA), R(3.5, 0, 5, 24, 0, 0.6, AGUA),
+        R(-6.6, 0, 1.2, 24, 0.3, 2, "#c9c5bb"), R(0, 0, 2, 24, 0.3, 2, "#c9c5bb"), R(6.6, 0, 1.2, 24, 0.3, 2, "#c9c5bb"),
+        R(-3.5, 2, 5, 0.6, 0.3, 2.2, ESCURO), R(3.5, -3, 5, 0.6, 0.3, 2.2, ESCURO),
+        R(-3.5, -5, 3.6, 11, 0.6, 2.4, "#b3402f"), R(-3.5, -7.5, 3.2, 3, 2.4, 6.5, "#f1efe9"), R(-3.5, -1, 3.6, 4, 2.4, 3.6, "#2f6fb3"),
+        R(10.5, 4, 5, 3.5, 0.3, 4.5, "#e8e4da"), *telhado(10.5, 4, 5.3, 3.8, 4.5, 1.2, TELHA)], prio=2)
+    add("palacio-de-los-lopez", "PY", -25.2786, -57.6377, ("Palácio de los López", "López Palace", "Palacio de los López"), ("Assunção", "Asunción", "Asunción"), [
+        *palacio(20, 8, 5, "#f2efe8", "#c9c5bb", centro=(0, 0, 0), base=GRAMA), R(0, -1, 4, 4, 5, 9, "#f2efe8"), R(0, -1, 3, 3, 9, 11, "#f2efe8"),
+        R(0, -1, 3.4, 3.4, 11, 11.5, "#e6e2d8"), *colunas_linha(-9, 9, -4.6, 10, 0.35, 0.3, 4.6, CAL)])
+    add("alcazar-de-colon", "DO", 18.4776, -69.8832, ("Alcázar de Colón", "Alcázar de Colón", "Alcázar de Colón"), "Santo Domingo", [
+        *chao(22, 16, PRACA), R(0, 0, 18, 6, 0.3, 7, "#c7b38a"), R(0, 0, 18.4, 6.4, 7, 7.5, "#bba67d"),
+        *[R(x, -3.3, 1.1, 0.8, 0.3, 7, "#bba67d") for x in (-8.5, -5.1, -1.7, 1.7, 5.1, 8.5)], R(0, -3.6, 18, 0.5, 3.4, 3.9, "#bba67d")])
+    add("forte-rodney", "LC", 14.0916, -60.9619, ("Forte Rodney", "Fort Rodney", "Fuerte Rodney"), "Pigeon Island", [
+        *agua(24, 6, y=-9), *cone(0, 1, 10, 4, 0.3, 7, ["#5f8a4e", "#6b9056", "#7a9a60", "#8a8172"], k=4, lados=11),
+        *muros(5, 4, 7, 1.4, "#9a8f7c", 0.7, y=1), *[R(x, -0.7, 0.4, 1.3, 7.8, 8.3, ESCURO) for x in (-1, 1)]])
+    add("brimstone-hill", "KN", 17.3473, -62.8376, ("Fortaleza de Brimstone Hill", "Brimstone Hill Fortress", "Fortaleza de Brimstone Hill"), ("São Cristóvão", "Saint Kitts", "San Cristóbal"),
+        forte(14, 10, 3.2, "#8e8576", "#a59b89", "#6e6458", base=MATA, alto=6.0, cor_morro="#5f8a4e"), prio=3)
+    add("forte-charlotte", "VC", 13.1600, -61.2445, ("Forte Charlotte", "Fort Charlotte", "Fuerte Charlotte"), "Kingstown",
+        forte(16, 7, 2.6, "#a49a88", "#d6c7a8", TELHA, base=MATA, alto=4.0, cor_morro="#5f8a4e"))
+    add("catedral-paramaribo", "SR", 5.8272, -55.1530, ("Catedral Basílica de São Pedro e São Paulo", "Cathedral Basilica of Saints Peter and Paul", "Catedral Basílica de San Pedro y San Pablo"), "Paramaribo",
+        catedral(10, 18, 8, "#efe7d6", "#8a8f94", 14, ponta="agulha", cor_ponta="#8a8f94", base=GRAMA))
+    add("red-house", "TT", 10.6545, -61.5115, ("Red House (Parlamento)", "Red House (Parliament)", "Red House (Parlamento)"), ("Port of Spain", "Port of Spain", "Puerto España"),
+        palacio(22, 9, 6, "#c0392b", "#8d8f8c", centro=(6, 2, 1.5), cupula_r=3.0, cor_cupula="#d8d2c4", base=PRACA, alas=3))
+    dedos = [(-4.5, 0.5, 0.9, 6), (-2.1, 1.3, 1, 9), (0.4, 1.4, 1.05, 10), (2.9, 0.9, 1, 8.5), (5.4, -1.5, 1, 5)]
+    add("la-mano", "UY", -34.9377, -54.9374, ("Monumento La Mano", "La Mano (The Hand)", "La Mano"), "Punta del Este", [
+        *chao(18, 14, "#e8d9b0"), *[p for x, y, r, t in dedos for p in cone(x, y, r * 1.1, r * 0.8, 0.3, t, "#e7e3da", k=3, lados=8)]])
+    add("panteao-venezuela", "VE", 10.5129, -66.9136, ("Panteão Nacional", "National Pantheon", "Panteón Nacional"), "Caracas", [
+        *igreja(9, 14, 7, "#f2efe8", "#c9c5bb", torre=(0, -7.4, 3.4, 13), ponta="agulha", cor_ponta="#e6e2d8", base=PRACA),
+        R(-3.6, -7.4, 1.8, 1.8, 0.3, 9, "#f2efe8"), R(3.6, -7.4, 1.8, 1.8, 0.3, 9, "#f2efe8"),
+        *agulha(-3.6, -7.4, 1.1, 9, 3, "#e6e2d8"), *agulha(3.6, -7.4, 1.1, 9, 3, "#e6e2d8")])
+
+    # ---------------- Europa ----------------
+    add("castelo-kruje", "AL", 41.5127, 19.7922, ("Castelo de Krujë", "Krujë Castle", "Castillo de Krujë"), "Krujë", [
+        *chao(22, 20, MORRO), *cone(0, 0, 10, 7, 0.3, 5, ["#6f9a58", "#77945a", "#8a8a6a", "#9a9078"], k=4, lados=11),
+        *muros(11, 9, 5, 1.8, "#b8a98c", 0.8), C(-3, 1, 1.3, 5, 13, "#c2b496", 10), C(-3, 1, 1.6, 13, 13.6, "#b8a98c", 10),
+        R(3, 1.5, 5, 3.5, 5, 7.5, "#e8e2d4"), *telhado(3, 1.5, 5.2, 3.7, 7.5, 1.2, TELHA)])
+    add("santa-coloma", "AD", 42.4936, 1.5078, ("Igreja de Santa Coloma", "Church of Santa Coloma", "Iglesia de Santa Coloma"), ("Andorra-a-Velha", "Andorra la Vella", "Andorra la Vieja"), [
+        *igreja(5, 9, 4, "#b5a68c", "#6b6560", torre=None, base=GRAMA), C(0, -6, 1.8, 0.3, 9, "#b5a68c", 12), *cupula(0, -6, 1.9, 9, 1.4, "#6b6560", k=2)])
+    add("schonbrunn", "AT", 48.1845, 16.3122, ("Palácio de Schönbrunn", "Schönbrunn Palace", "Palacio de Schönbrunn"), ("Viena", "Vienna", "Viena"), [
+        *palacio(28, 7, 6, "#e8c25c", "#7f8c8d", centro=(9, 1, 2), base=PRACA, alas=6), R(0, -12, 24, 8, 0.3, 0.4, GRAMA), C(0, -12, 2, 0.4, 0.8, AGUA, 12)], prio=2)
+    add("castelo-mir", "BY", 53.4513, 26.4728, ("Castelo de Mir", "Mir Castle", "Castillo de Mir"), "Mir",
+        castelo(12, 12, 6, "#b5523b", "#7c5a3f", menagem=11, base=GRAMA, redondas=False, pontas=True), prio=3)
+    arco_ponte = [R(x, 0, 1.8, 3, 0.3 + 6.5 * math.cos(math.radians(x * 11)) ** 0.6 - 0.8, 0.3 + 6.5 * math.cos(math.radians(x * 11)) ** 0.6, "#d6cfbf") for x in (-6, -4.2, -2.4, -0.6, 0.6, 2.4, 4.2, 6)]
+    add("stari-most", "BA", 43.3373, 17.8150, ("Ponte Velha (Stari Most)", "Old Bridge (Stari Most)", "Puente Viejo (Stari Most)"), "Mostar", [
+        R(0, 0, 26, 20, 0, 0.25, "#5f8a4e"), R(0, 0, 12, 20, 0, 0.35, "#4f9a8e"), *arco_ponte,
+        R(-10, 0, 8, 5, 0.3, 4.2, "#cfc7b6"), R(10, 0, 8, 5, 0.3, 4.2, "#cfc7b6"), R(-10, 0, 3.6, 3.6, 4.2, 9, "#d6cfbf"), *telhado(-10, 0, 4, 4, 9, 1.6, "#8c6a5a"),
+        R(10, 0, 3.6, 3.6, 4.2, 8, "#d6cfbf"), *telhado(10, 0, 4, 4, 8, 1.6, "#8c6a5a")])
+    add("alexandre-nevsky", "BG", 42.6959, 23.3328, ("Catedral de Alexandre Nevsky", "Alexander Nevsky Cathedral", "Catedral de Alejandro Nevski"), ("Sófia", "Sofia", "Sofía"), [
+        *cupulada(16, 16, 6, "#e4dfd2", 4, 2.5, OURO, peq=2.4, base=PRACA, portico=True), R(0, -9.5, 3.4, 3.4, 0.3, 14, "#e4dfd2"), *cupula(0, -9.5, 1.8, 14, 2.2, OURO, k=3),
+        *[p for x in (-5, 5) for p in cupula(x, 0, 1.8, 6, 1.6, "#5f9a82", k=3)]], prio=2)
+    add("muralhas-dubrovnik", "HR", 42.6412, 18.1100, ("Muralhas de Dubrovnik", "Walls of Dubrovnik", "Murallas de Dubrovnik"), "Dubrovnik", [
+        R(0, -6, 30, 12, 0, 0.25, AGUA), A(0, 1, 12, 8, 11, 7, 0.3, 4.5, "#d9cdb2", 24), R(0, 1, 21, 13, 0.3, 0.5, "#cfc4ab"),
+        *[R(x, y, 3.6, 3, 0.5, 3.6, "#e9e1cf") for x, y in ((-6, 3), (-2, 4), (2, 2), (6, 4), (-4, -1.5), (4, -1.5), (0, 6))],
+        *[p for x, y in ((-6, 3), (-2, 4), (2, 2), (6, 4), (-4, -1.5), (4, -1.5), (0, 6)) for p in telhado(x, y, 3.8, 3.2, 3.6, 1.2, "#c8553f", k=2)],
+        C(4, 8.5, 2.2, 0.3, 8, "#d9cdb2", 12), C(4, 8.5, 2.5, 8, 8.8, "#cfc4ab", 12)], prio=2)
+    add("castelo-bratislava", "SK", 48.1420, 17.1000, ("Castelo de Bratislava", "Bratislava Castle", "Castillo de Bratislava"), "Bratislava", [
+        *chao(22, 18, MORRO), *cone(0, 0, 9, 7, 0.3, 3.5, MORRO, k=2, lados=12), R(0, 0, 11, 8, 3.5, 10, "#f2efe8"),
+        *telhado(0, 0, 11.3, 8.3, 10, 2.2, "#c0503a"), *[p for sx in (-1, 1) for sy in (-1, 1) for p in [R(sx * 4.8, sy * 3.3, 2.2, 2.2, 10, 13, "#f2efe8"), *telhado(sx * 4.8, sy * 3.3, 2.5, 2.5, 13, 1.5, "#c0503a")]]])
+    add("igreja-bled", "SI", 46.3625, 14.0903, ("Igreja da Assunção (Ilha de Bled)", "Church of the Assumption (Bled Island)", "Iglesia de la Asunción (isla de Bled)"), "Bled", [
+        R(0, 0, 28, 24, 0, 0.25, "#5aa0b8"), *ilha(7.5, 0.25, GRAMA), *igreja(4, 7, 3.5, "#f4f1ea", "#b5523b", torre=(0, -4.4, 2, 9), ponta="agulha", cor_ponta="#c8a14a", base=None, b=1.55),
+        *arvores([(-4.5, 2), (4.5, 1), (3.5, -4), (-4, -3)], 4.5)])
+    add("prefeitura-tallinn", "EE", 59.4371, 24.7452, ("Prefeitura Medieval de Tallinn", "Tallinn Town Hall", "Ayuntamiento de Tallin"), ("Tallinn", "Tallinn", "Tallin"), [
+        *chao(20, 14, PRACA), R(0, 1, 14, 6, 0.3, 7, "#cfc6b2"), *telhado(0, 1, 14.4, 6.4, 7, 3, "#6b6560"), *colunas_linha(-6, 6, -2.5, 7, 0.35, 0.3, 2.6, "#bfb6a2"),
+        R(4.5, 0, 2.6, 2.6, 7, 13, "#cfc6b2"), C(4.5, 0, 1.3, 13, 15, "#cfc6b2", 8), *agulha(4.5, 0, 1.2, 15, 5, "#3f7a55")])
+    add("catedral-helsinque", "FI", 60.1705, 24.9522, ("Catedral de Helsinque", "Helsinki Cathedral", "Catedral de Helsinki"), ("Helsinque", "Helsinki", "Helsinki"), [
+        *[R(0, -9 - i * 0.6, 18, 0.7, 0.3, 0.3 + (i + 1) * 0.35, "#d9d5cc") for i in range(5)],
+        *cupulada(14, 14, 7, "#f6f4ef", 3.8, 3, "#5f9a82", peq=2.0, base=PRACA, portico=True)], prio=2)
+    add("rochedo-cashel", "IE", 52.5200, -7.8906, ("Rochedo de Cashel", "Rock of Cashel", "Roca de Cashel"), "Cashel", [
+        *chao(22, 20, "#6f9a58"), *cone(0, 0, 9.5, 7.5, 0.3, 4, ["#7d7a6a", "#8a8474", "#6f9a58", "#7ea468"], k=4, lados=11),
+        R(0, 1, 9, 4, 4, 9, "#a39e93"), R(0, 1, 4, 9, 4, 8.5, "#a39e93"), R(0, 1, 2.4, 2.4, 9, 11.5, "#a39e93"),
+        C(-5, 3.5, 1, 4, 15, "#b3ada2", 10), *agulha(-5, 3.5, 1.1, 15, 2, "#8f8a80")])
+    domos_k = [(x, y) for x in (-4.5, -1.5, 1.5, 4.5) for y in (-2.5, 0.5, 3.5)]
+    add("biblioteca-kosovo", "XK", 42.6575, 21.1616, ("Biblioteca Nacional do Kosovo", "National Library of Kosovo", "Biblioteca Nacional de Kosovo"), ("Pristina", "Pristina", "Pristina"), [
+        *chao(18, 16, PRACA), R(0, 0.5, 12, 9, 0.3, 4.5, "#c9c5bb"), *[R(x, -4.2, 0.2, 0.2, 0.3, 4.5, "#8f8b83") for x in (-5.5, -4, -2.5, -1, 0.5, 2, 3.5, 5)],
+        R(0, 0.5, 12.3, 9.3, 4.2, 4.6, "#8f8b83"), *[p for x, y in domos_k for p in cupula(x, y, 1.3, 4.6, 1.3, "#f1efe9", k=2, lados=10)], *cupula(0, 0.5, 2, 4.6, 2.2, "#f1efe9", k=3)])
+    add("cabecas-negras", "LV", 56.9474, 24.1064, ("Casa dos Cabeças Negras", "House of the Blackheads", "Casa de los Cabezas Negras"), ("Riga", "Riga", "Riga"), [
+        *chao(16, 12, PRACA), R(0, 1, 9, 6, 0.3, 8, "#b04a3a"), *[R(0, -2.1, 9 - i * 1.8, 0.5, 8 + i * 1.6, 9.6 + i * 1.6, "#b04a3a") for i in range(4)],
+        *telhado(0, 1, 9.2, 6.2, 8, 5, "#6b6560", k=4, eixo="y"), R(0, -2.4, 7, 0.2, 2.5, 7, "#e5dccb"), *agulha(0, -2.2, 0.4, 14.4, 2, OURO, 6)])
+    add("castelo-vaduz", "LI", 47.1394, 9.5241, ("Castelo de Vaduz", "Vaduz Castle", "Castillo de Vaduz"), "Vaduz", [
+        *chao(20, 18, "#5f8a4e"), *penhasco(16, 12, 6, "#7d8a5f"), R(0, 1, 9, 6, 6, 10, "#ece7db"), *telhado(0, 1, 9.3, 6.3, 10, 2, "#b5523b"),
+        R(-3, -1, 4, 4, 6, 14, "#ece7db"), *telhado(-3, -1, 4.3, 4.3, 14, 2.4, "#b5523b"), C(3.5, -2, 1.6, 6, 11, "#ece7db", 10), *agulha(3.5, -2, 1.8, 11, 2.4, "#b5523b")])
+    add("castelo-trakai", "LT", 54.6522, 24.9336, ("Castelo da Ilha de Trakai", "Trakai Island Castle", "Castillo de la isla de Trakai"), "Trakai", [
+        R(0, 0, 28, 24, 0, 0.25, "#5a8fb0"), *ilha(9, 0.25, GRAMA),
+        *castelo(10, 8, 4.5, "#b14b36", "#7c4a3a", menagem=11, base=None, redondas=True)])
+    add("casamatas-bock", "LU", 49.6116, 6.1366, ("Casamatas do Bock", "Bock Casemates", "Casamatas del Bock"), ("Cidade de Luxemburgo", "Luxembourg City", "Ciudad de Luxemburgo"), [
+        *chao(22, 18, "#5f8a4e"), R(0, 6, 22, 6, 0, 0.3, "#5a8fb0"), *penhasco(14, 10, 8, "#a39a86"), *[R(x, -5.1, 1, 0.3, 2, 3.4, ESCURO) for x in (-4, -1, 2, 5)],
+        *muros(12, 7, 8, 1.4, "#b8ad97", 0.8), R(-9, 0, 6, 2.5, 6.5, 7.5, "#b8ad97"), R(-9, 0, 1.2, 2.5, 0.3, 6.5, "#b8ad97")])
+    add("sao-joao-kaneo", "MK", 41.1108, 20.7887, ("Igreja de São João em Kaneo", "Church of St. John at Kaneo", "Iglesia de San Juan de Kaneo"), "Ohrid", [
+        R(0, -6, 26, 12, 0, 0.25, "#4f8fb0"), *penhasco(18, 10, 6, "#9c8f78", y=3), *igreja(5, 5, 3, "#b27a55", "#9a5a3a", torre=None, base=None, b=6),
+        C(0, 3, 1.6, 9, 11, "#b27a55", 10), *agulha(0, 3, 1.8, 11, 2, "#9a5a3a"), *arvores([(-6, 5), (6, 4)], 8)])
+    add("concatedral-sao-joao", "MT", 35.8978, 14.5125, ("Concatedral de São João", "St. John's Co-Cathedral", "Concatedral de San Juan"), ("Valeta", "Valletta", "La Valeta"),
+        catedral(12, 16, 7, "#e0c993", "#cdb57e", 11, ponta="cupula", cor_ponta="#d4bd86", base=PRACA))
+    add("orheiul-vechi", "MD", 47.3036, 28.9750, ("Mosteiro Rupestre de Orheiul Vechi", "Orheiul Vechi Cave Monastery", "Monasterio rupestre de Orheiul Vechi"), "Trebujeni", [
+        *chao(24, 18, "#7ea468"), R(0, -7, 24, 3, 0, 0.3, "#5a8fb0"), *penhasco(16, 10, 6, "#c9b98f"), *[R(x, -5.2, 0.9, 0.3, 2, 3.2, ESCURO) for x in (-3, 0, 3)],
+        *igreja(3, 4, 2.4, CAL, "#7d8a6a", torre=(0, -2.6, 1.6, 5.5), ponta="cupula", cor_ponta="#c8a14a", base=None, b=6)])
+    add("cassino-monte-carlo", "MC", 43.7393, 7.4283, ("Cassino de Monte Carlo", "Monte Carlo Casino", "Casino de Montecarlo"), ("Monte Carlo", "Monte Carlo", "Montecarlo"), [
+        *palacio(16, 8, 5, "#e8dcc0", "#5d7a6a", centro=(6, 1, 1.2), base=PRACA), *[p for x in (-6.5, 6.5) for p in [R(x, -3, 2.4, 2.4, 0.3, 9, "#e8dcc0"), *cupula(x, -3, 1.3, 9, 1.6, "#5d7a6a", k=3)]],
+        R(0, -10, 10, 5, 0.3, 0.4, GRAMA), C(0, -10, 1.6, 0.4, 0.8, AGUA, 10)])
+    add("mosteiro-ostrog", "ME", 42.6749, 19.0296, ("Mosteiro de Ostrog", "Ostrog Monastery", "Monasterio de Ostrog"), "Danilovgrad", [
+        *chao(22, 16, "#7d8a5f"), *penhasco(20, 8, 16, "#9b9384", y=3), R(0, -1.5, 8, 2.4, 6, 10, "#f6f4ef"), *telhado(0, -1.5, 8.2, 2.6, 10, 1, "#c8553f"),
+        R(-2, -1.5, 1.4, 2.4, 10, 11.5, "#f6f4ef"), R(-2, -1.5, 0.3, 0.3, 11.5, 13, "#d4ac4a")])
+    stave = []
+    for i in range(5):
+        z = 0.6 + i * 2.6
+        stave += [R(0, 0, 8 - i * 1.5, 7 - i * 1.3, z, z + 1.4, "#4a3324"), *telhado(0, 0, 8.4 - i * 1.5, 7.4 - i * 1.3, z + 1.4, 1.2, "#3a281c", k=2)]
+    add("igreja-borgund", "NO", 61.0472, 7.8122, ("Igreja de Madeira de Borgund", "Borgund Stave Church", "Iglesia de madera de Borgund"), "Lærdal", [
+        *chao(16, 14, GRAMA), R(0, 0, 10, 9, 0.3, 0.6, "#5b4636"), *stave, *agulha(0, 0, 0.8, 13.6, 3.5, "#3a281c", 6)], prio=3)
+    torres_sm = []
+    for x, z in ((-7, 4), (0, 6.5), (7, 5)):
+        torres_sm += [R(x, 0, 2.6, 2.6, z, z + 4.5, "#c9bfa9"), *agulha(x, 0, 1.6, z + 4.5, 2.4, "#9a8f7c", 6), *muros(4.6, 4, z, 1.2, "#c9bfa9", 0.6)]
+    add("tres-torres-san-marino", "SM", 43.9349, 12.4472, ("Três Torres de San Marino", "Three Towers of San Marino", "Tres Torres de San Marino"), "Monte Titano", [
+        *chao(26, 14, "#6f9a58"), R(-7, 0, 6, 8, 0.3, 4, "#8a8172"), R(0, 0, 8, 8, 0.3, 6.5, "#8a8172"), R(7, 0, 6, 8, 0.3, 5, "#8a8172"), *torres_sm])
+    add("templo-sao-sava", "RS", 44.7981, 20.4688, ("Templo de São Sava", "Church of Saint Sava", "Templo de San Sava"), ("Belgrado", "Belgrade", "Belgrado"), [
+        *cupulada(18, 18, 8, "#f4f2ec", 5, 2.5, "#4f9a7e", peq=2.6, base=PRACA, portico=True), *[p for x in (-6, 6) for p in cupula(x, -7, 1.8, 8, 1.8, "#4f9a7e", k=3)]], prio=2)
+    add("prefeitura-estocolmo", "SE", 59.3275, 18.0545, ("Prefeitura de Estocolmo", "Stockholm City Hall", "Ayuntamiento de Estocolmo"), ("Estocolmo", "Stockholm", "Estocolmo"), [
+        R(0, -8, 26, 6, 0, 0.25, AGUA), *chao(22, 12, PRACA, y=2), R(-1, 2, 14, 9, 0.3, 6, "#a0503c"), *telhado(-1, 2, 14.3, 9.3, 6, 1.5, "#6f8a7a"),
+        R(6, -2, 3.4, 3.4, 0.3, 17, "#a0503c"), R(6, -2, 3.8, 3.8, 17, 17.6, "#8f4434"), R(6, -2, 2, 2, 17.6, 19.5, "#6f8a7a"), *agulha(6, -2, 1, 19.5, 2, OURO, 6)], prio=2)
+    add("basilica-sao-pedro", "VA", 41.9022, 12.4539, ("Basílica de São Pedro", "St. Peter's Basilica", "Basílica de San Pedro"), ("Cidade do Vaticano", "Vatican City", "Ciudad del Vaticano"),
+        cupulada(16, 14, 7, "#e9e1cf", 4.6, 3.2, "#9aa3a8", peq=0, base=PRACA, portico=True, praca=(8, 5)), prio=2)
+
+    # ---------------- África ----------------
+    add("fortaleza-sao-miguel", "AO", -8.8097, 13.2253, ("Fortaleza de São Miguel", "Fortress of São Miguel", "Fortaleza de San Miguel"), "Luanda",
+        forte(15, 12, 3, "#c9b38f", "#efe7d6", TELHA, base="#9a9a78", alto=2.5, cor_morro="#9a8a68"))
+    add("palacios-abomey", "BJ", 7.1847, 1.9906, ("Palácios Reais de Abomey", "Royal Palaces of Abomey", "Palacios reales de Abomey"), "Abomey", [
+        *chao(24, 20, "#b07a4a"), *muros(20, 16, 0.3, 2.4, "#a4573a", 0.9), *[p for x, y in ((-5, 3), (4, 3), (-1, -3)) for p in [R(x, y, 6, 3.5, 0.3, 2.6, "#a4573a"), *telhado(x, y, 7, 4.6, 2.6, 2.4, PALHA, k=3)]]])
+    add("tres-dikgosi", "BW", -24.6562, 25.9083, ("Monumento dos Três Dikgosi", "Three Dikgosi Monument", "Monumento de los Tres Dikgosi"), "Gaborone", [
+        *chao(22, 12, PRACA), R(0, 0, 16, 4, 0.3, 2.4, "#8a7f70"), *figura(-5, 0, 2.4, 9, "#5b4a3a"), *figura(0, 0, 2.4, 9.4, "#5b4a3a"), *figura(5, 0, 2.4, 9, "#5b4a3a")])
+    add("mausoleu-rwagasore", "BI", -3.3698, 29.3708, ("Mausoléu do Príncipe Louis Rwagasore", "Prince Louis Rwagasore Mausoleum", "Mausoleo del Príncipe Louis Rwagasore"), "Bujumbura", [
+        *chao(18, 16, GRAMA), R(0, 0, 10, 10, 0.3, 1.2, "#d9d5cc"), *[R(sx * 3.5, sy * 3.5, 1.2, 1.2, 1.2, 8, CAL) for sx in (-1, 1) for sy in (-1, 1)],
+        R(0, 0, 8.6, 8.6, 8, 9, CAL), C(0, 0, 1.6, 1.2, 2.6, "#7a6a5a", 8)])
+    add("fortaleza-sao-filipe", "CV", 14.9180, -23.6017, ("Fortaleza Real de São Filipe", "Royal Fortress of São Filipe", "Fortaleza Real de San Felipe"), "Cidade Velha",
+        forte(15, 10, 2.8, "#a39985", "#c9bfa9", "#7d6a5a", base="#a89a70", alto=4.0, cor_morro="#9a8a68"))
+    espiral = [A(0, 0, 6 - i * 1.1, 6 - i * 1.1, 4.8 - i * 1.1, 4.8 - i * 1.1, 0.3 + i * 2.4, 1.2 + i * 2.4, "#d9d5cc", 16, i * 90, i * 90 + 270) for i in range(4)]
+    add("monumento-reunificacao", "CM", 3.8828, 11.5185, ("Monumento da Reunificação", "Reunification Monument", "Monumento a la Reunificación"), ("Iaundé", "Yaoundé", "Yaundé"), [
+        *chao(16, 16, PRACA), *espiral, C(0, 0, 1.2, 0.3, 9, "#cfcac0", 8), *figura(-0.8, 0, 9, 4, "#5b4a3a", "cima"), *figura(0.8, 0, 9, 4, "#5b4a3a", "cima")])
+    add("mesquita-rei-faisal-ndjamena", "TD", 12.1066, 15.0442, ("Grande Mesquita Rei Faiçal", "King Faisal Grand Mosque", "Gran Mezquita Rey Faisal"), ("N'Djamena", "N'Djamena", "Yamena"),
+        mesquita(14, 11, 5, "#f2eee6", 3.8, "#e9e5dc", minaretes=((-8.5, -6.5, 17), (8.5, -6.5, 17)), base="#d9c79c"))
+    add("mesquita-sexta-feira-moroni", "KM", -11.7025, 43.2544, ("Antiga Mesquita de Sexta-Feira", "Old Friday Mosque", "Antigua Mezquita del Viernes"), "Moroni", [
+        *agua(24, 8, y=-8), *chao(20, 12, PRACA, y=2), R(0, 2, 12, 8, 0.3, 4, "#f4f1ea"), *[R(x, -2.2, 1.6, 0.6, 0.3, 3, "#f4f1ea") for x in (-4.5, -1.5, 1.5, 4.5)],
+        R(5, 4, 3, 3, 4, 9, "#f4f1ea"), R(5, 4, 2.2, 2.2, 9, 11, "#f4f1ea"), *cupula(5, 4, 1.2, 11, 1.2, "#3a8f5d", k=2)])
+    add("basilica-yamoussoukro", "CI", 6.8107, -5.2966, ("Basílica de Nossa Senhora da Paz", "Basilica of Our Lady of Peace", "Basílica de Nuestra Señora de la Paz"), "Yamoussoukro",
+        cupulada(14, 12, 6, "#ece7db", 4.4, 3, "#9fb3c4", base=PRACA, portico=True, praca=(9, 5.5)), prio=2)
+    add("mesquita-hamoudi", "DJ", 11.5951, 43.1468, ("Mesquita Hamoudi", "Hamoudi Mosque", "Mezquita Hamoudi"), ("Cidade de Djibuti", "Djibouti City", "Ciudad de Yibuti"),
+        mesquita(10, 8, 4, "#f4f1ea", 2.6, "#f4f1ea", minaretes=((5.5, -4, 15),), base="#d9c79c"))
+    add("fiat-tagliero", "ER", 15.3322, 38.9298, ("Edifício Fiat Tagliero", "Fiat Tagliero Building", "Edificio Fiat Tagliero"), "Asmara", [
+        *chao(26, 12, PRACA), R(0, 1, 5, 5, 0.3, 4.5, "#e9e0c8"), R(0, 1, 2.4, 2.4, 4.5, 11, "#e9e0c8"), R(0, 1, 2.8, 2.8, 11, 11.6, "#d5c9ab"),
+        R(0, 1, 24, 3, 3.6, 4.4, "#ece5d0"), R(-11.6, 1, 0.8, 3, 0.3, 3.6, "#d5c9ab"), R(11.6, 1, 0.8, 3, 0.3, 3.6, "#d5c9ab"), R(0, -1.4, 4, 0.2, 1.2, 3.2, "#5d84b3")])
+    add("memorial-sobhuza", "SZ", -26.4476, 31.2017, ("Parque Memorial do Rei Sobhuza II", "King Sobhuza II Memorial Park", "Parque Memorial del Rey Sobhuza II"), "Lobamba", [
+        *chao(20, 16, GRAMA), R(0, 3, 12, 5, 0.3, 5, "#e9e2d2"), *telhado(0, 3, 12.4, 5.4, 5, 1.4, "#8a5a44"), R(0, -3, 3.4, 3.4, 0.3, 3, "#d9d5cc"),
+        *figura(0, -3, 3, 7.5, "#5b4a3a", "um")])
+    add("igreja-nkembo", "GA", 0.4046, 9.4575, ("Igreja de São Miguel de Nkembo", "St. Michael's Church of Nkembo", "Iglesia de San Miguel de Nkembo"), "Libreville", [
+        *igreja(8, 14, 5, "#8a6a45", "#6b5a4a", torre=(0, -7.6, 3, 10), ponta="agulha", base=GRAMA)])
+    add("arco-22", "GM", 13.4487, -16.5782, ("Arco 22", "Arch 22", "Arco 22"), "Banjul", [
+        *arco(12, 9, "#f2efe8", 4, PRACA, 0.4), *colunas_linha(-6, 6, -2.4, 5, 0.5, 0.3, 9, "#e6e2d8"), R(0, 0, 6, 3, 11.2, 13.6, "#f2efe8"), *cupula(0, 0, 1.6, 13.6, 1.4, OURO, k=2)])
+    add("castelo-cape-coast", "GH", 5.1032, -1.2412, ("Castelo da Costa do Cabo", "Cape Coast Castle", "Castillo de Cape Coast"), "Cape Coast", [
+        *agua(26, 8, y=-9), R(0, 3, 26, 16, 0, 0.3, "#d9c79c"), *forte(16, 11, 4, "#f2efe8", "#f2efe8", "#9a958c", base=None, canhoes=True), C(6, 4, 1.6, 0.3, 9, "#f2efe8", 10)])
+    add("grande-mesquita-conacri", "GN", 9.5385, -13.6775, ("Grande Mesquita de Conacri", "Grand Mosque of Conakry", "Gran Mezquita de Conakri"), ("Conacri", "Conakry", "Conakri"),
+        mesquita(14, 12, 4.5, "#f2efe8", 4, "#5d9a6a", minaretes=((-8, -7, 18), (8, -7, 18)), base=PRACA))
+    add("fortaleza-amura", "GW", 11.8604, -15.5852, ("Fortaleza de São José da Amura", "Fortress of São José da Amura", "Fortaleza de San José de Amura"), "Bissau",
+        forte(15, 13, 2.8, "#e2d6b8", "#efe7d6", TELHA, base=GRAMA))
+    add("catedral-malabo", "GQ", 3.7541, 8.7838, ("Catedral de Santa Isabel", "Cathedral of Santa Isabel", "Catedral de Santa Isabel"), "Malabo",
+        catedral(10, 16, 7, "#e8e1d0", "#8a8f94", 14, ponta="agulha", cor_ponta="#8a8f94", base=PRACA))
+    add("thaba-bosiu", "LS", -29.3497, 27.6603, ("Fortaleza Real de Thaba Bosiu", "Thaba Bosiu Royal Fortress", "Fortaleza real de Thaba Bosiu"), "Thaba Bosiu", [
+        *chao(26, 22, "#8a9a5f"), *cone(0, 0, 11, 9.5, 0.3, 7, ["#8a8172", "#9a8f7c", "#7d8a5f", "#7ea468"], k=4, lados=12),
+        *[p for x, y in ((-3, 1), (2, 3), (3, -2)) for p in cabana(x, y, 1.4, 2.6, b=7)], *muros(8, 6, 7, 0.9, "#9a8f7c", 0.5)])
+    add("pavilhao-centenario", "LR", 6.3013, -10.7976, ("Pavilhão do Centenário", "Centennial Pavilion", "Pabellón del Centenario"), ("Monróvia", "Monrovia", "Monrovia"), [
+        *palacio(16, 8, 5, "#ece7db", "#7d8287", centro=(6, 1.5, 2), base=PRACA), *colunas_linha(-2.5, 2.5, -5, 4, 0.4, 0.3, 6.2, CAL)])
+    add("leptis-magna", "LY", 32.6384, 14.2904, ("Ruínas Romanas de Leptis Magna", "Leptis Magna Roman Ruins", "Ruinas romanas de Leptis Magna"), ("Al-Khums", "Al Khums", "Al Jums"), [
+        *chao(26, 20, "#e0cfa3"), *[R(sx * 2.4, -2 + sy * 2.4, 2.2, 2.2, 0.3, 4.8, "#d6b98a") for sx in (-1, 1) for sy in (-1, 1)], R(0, -2, 7, 7, 4.8, 7, "#d6b98a"), R(0, -2, 7.4, 7.4, 7, 8, "#c9a979"),
+        *colunas_linha(-10, 10, 6, 9, 0.5, 0.3, 5.5, "#d9c39a"), *colunas_linha(-10, -4, -7, 4, 0.5, 0.3, 3.5, "#d9c39a")], prio=3)
+    add("arco-independencia-malaui", "MW", -15.7861, 35.0051, ("Arco da Independência", "Independence Arch", "Arco de la Independencia"), "Blantyre",
+        arco(11, 8, "#e9e4d8", 2.6, GRAMA, 0.5, topo=lambda z: [R(0, 0, 4, 2, z, z + 2, "#e9e4d8"), C(0, 0, 0.9, z + 2, z + 2.6, "#c0392b", 8)]))
+    add("aapravasi-ghat", "MU", -20.1585, 57.5034, ("Aapravasi Ghat", "Aapravasi Ghat", "Aapravasi Ghat"), "Port Louis", [
+        *agua(24, 7, y=-8), *chao(22, 12, PRACA, y=2), *[R(0, -4.6 + i * 0.6, 10, 0.7, 0.3, 0.3 + (i + 1) * 0.3, "#b9ae99") for i in range(4)],
+        R(-4, 3, 8, 5, 0.3, 3.4, "#b0a58e"), *telhado(-4, 3, 8.4, 5.4, 3.4, 1.6, "#8a7f70"), R(5, 2.5, 6, 4, 0.3, 3, "#b0a58e"), *telhado(5, 2.5, 6.4, 4.4, 3, 1.4, "#8a7f70")])
+    add("mesquita-chinguetti", "MR", 20.4632, -12.3627, ("Antiga Mesquita de Chinguetti", "Old Mosque of Chinguetti", "Antigua Mezquita de Chinguetti"), "Chinguetti", [
+        *chao(18, 16, AREIA), R(0, 2, 12, 8, 0.3, 3.6, "#b08b5f"), R(-4, -2.5, 3.2, 3.2, 0.3, 11, "#a8845a"),
+        *[R(-4 + dx, -2.5 + dy, 0.6, 0.6, 11, 12.2, "#a8845a") for dx in (-1.2, 1.2) for dy in (-1.2, 1.2)], *[p for dx in (-1.2, 1.2) for dy in (-1.2, 1.2) for p in esfera(-4 + dx, -2.5 + dy, 0.4, 12.6, CAL, k=2)]])
+    add("fortaleza-sao-sebastiao-mz", "MZ", -15.0347, 40.7357, ("Fortaleza de São Sebastião", "Fortress of São Sebastião", "Fortaleza de San Sebastián"), ("Ilha de Moçambique", "Island of Mozambique", "Isla de Mozambique"), [
+        *agua(26, 26), *forte(15, 13, 3, "#c4b28d", "#efe7d6", "#8a7f70", base="#d9c79c")])
+    add("christuskirche", "NA", -22.5682, 17.0866, ("Igreja de Cristo (Christuskirche)", "Christ Church (Christuskirche)", "Iglesia de Cristo (Christuskirche)"), "Windhoek",
+        igreja(6, 11, 5, "#d7b98a", "#9a4a3a", torre=(0, -6.2, 2.8, 12), ponta="agulha", cor_ponta="#9a4a3a", base=GRAMA))
+    add("mesquita-agadez", "NE", 16.9732, 7.9879, ("Grande Mesquita de Agadez", "Grand Mosque of Agadez", "Gran Mezquita de Agadez"), "Agadez",
+        mesquita_barro(20, 5, 1.6, "#c08a55", sala=(10, 7, 3), pinaculos=5), prio=3)
+    add("forte-jesus", "KE", -4.0628, 39.6793, ("Forte Jesus", "Fort Jesus", "Fuerte Jesús"), ("Mombaça", "Mombasa", "Mombasa"), [
+        *agua(26, 8, y=-10), R(0, 3, 26, 16, 0, 0.3, "#c9b78f"), *forte(15, 12, 4, "#d9b98f", "#e9dcc0", TELHA, base=None)])
+    add("catedral-bangui", "CF", 4.3654, 18.5822, ("Catedral de Nossa Senhora da Imaculada Conceição", "Notre-Dame of Bangui Cathedral", "Catedral de Nuestra Señora de Bangui"), "Bangui",
+        catedral(10, 16, 7, "#a5533f", "#6b5a4a", 13, ponta="agulha", cor_ponta="#6b5a4a", base=PRACA))
+    add("torre-limete", "CD", -4.3712, 15.3380, ("Torre do Intercâmbio de Limete", "Limete Tower (Tour de l'Échangeur)", "Torre del Intercambiador de Limete"), "Kinshasa", [
+        *chao(14, 14, PRACA), E(0, 0, 2.6, 0.9, 4, 0.3, 34, "#c9c4b8"), C(0, 0, 1.4, 34, 36, "#bfb9ad", 8), C(0, 0, 0.3, 36, 40, "#9a958c", 6)], prio=3)
+    add("palacio-nyanza", "RW", -2.3534, 29.7385, ("Palácio Real de Nyanza", "King's Palace, Nyanza", "Palacio Real de Nyanza"), "Nyanza", [
+        *chao(20, 18, GRAMA), *cabana(0, 1, 5, 8, ponta=2.5), *[R(x, -6, 0.5, 0.5, 0.3, 2, MADEIRA) for x in (-6, -4, -2, 2, 4, 6)], R(0, -6, 12.5, 0.3, 1.2, 1.6, MADEIRA)])
+    add("forte-sao-sebastiao-st", "ST", 0.3466, 6.7364, ("Forte de São Sebastião", "Fort São Sebastião", "Fuerte de San Sebastián"), ("São Tomé", "São Tomé", "Santo Tomé"), [
+        *agua(24, 8, y=-9), R(0, 3, 24, 14, 0, 0.3, "#d9c79c"), *forte(12, 10, 3, "#e8d9a8", "#efe7d6", TELHA, base=None)])
+    add("torre-relogio-victoria", "SC", -4.6191, 55.4513, ("Torre do Relógio de Victoria (Lorloz)", "Victoria Clock Tower (Lorloz)", "Torre del Reloj de Victoria (Lorloz)"), "Victoria", [
+        *chao(12, 12, PRACA), R(0, 0, 4, 4, 0.3, 1, "#d9d5cc"), *[C(sx * 1.2, sy * 1.2, 0.3, 1, 6, "#c9cdd2", 6) for sx in (-1, 1) for sy in (-1, 1)],
+        R(0, 0, 2.6, 2.6, 6, 8.5, "#c9cdd2"), C(0, -1.35, 0.9, 6.7, 7.9, CAL, 10), *agulha(0, 0, 1.4, 8.5, 2, "#aeb3b8")])
+    add("ilha-bunce", "SL", 8.5694, -13.0406, ("Forte da Ilha Bunce", "Bunce Island Fort", "Fuerte de la isla Bunce"), ("Ilha Bunce", "Bunce Island", "Isla Bunce"), [
+        R(0, 0, 28, 24, 0, 0.25, "#6a9fb0"), *ilha(10, 0.25, "#5f8a4e"), *muros(12, 9, 1.55, 2.2, "#9c8f7c", 0.8), R(-2, 1, 4, 3, 1.55, 3.4, "#9c8f7c"),
+        *[R(x, -5.4, 0.4, 1.2, 2.8, 3.2, ESCURO) for x in (-3, 0, 3)]])
+    add("mesquita-solidariedade", "SO", 2.0469, 45.3157, ("Mesquita da Solidariedade Islâmica", "Mosque of Islamic Solidarity", "Mezquita de la Solidaridad Islámica"), ("Mogadíscio", "Mogadishu", "Mogadiscio"),
+        mesquita(13, 10, 4.5, "#f4f1ea", 3.6, "#f4f1ea", minaretes=((7.5, -6, 20),), base=PRACA))
+    pir = []
+    for i, (x, y) in enumerate(((-7, 2), (-2.5, 3), (2, 2.5), (6.5, 3.5), (-4.5, -3), (4, -2.5))):
+        l = 3.2 - (i % 3) * 0.4
+        pir += torre(x, y, l, 0.3, 0.3, l * 2.2, "#a8653f", k=5) + [R(x, y - l / 2 - 0.6, l * 0.7, 1.2, 0.3, l * 0.8, "#9a5a38")]
+    add("piramides-meroe", "SD", 16.9383, 33.7490, ("Pirâmides Núbias de Meroé", "Nubian Pyramids of Meroë", "Pirámides nubias de Meroe"), ("Meroé", "Meroë", "Meroe"), [*chao(24, 18, "#d9b27c"), *pir], prio=3)
+    add("mausoleu-john-garang", "SS", 4.8618, 31.5966, ("Mausoléu de John Garang", "John Garang Mausoleum", "Mausoleo de John Garang"), "Juba", [
+        *chao(16, 14, PRACA), R(0, 0, 8, 8, 0.3, 1, "#d9d5cc"), *[C(sx * 3, sy * 3, 0.4, 1, 5, CAL, 6) for sx in (-1, 1) for sy in (-1, 1)],
+        R(0, 0, 7.6, 7.6, 5, 5.6, CAL), *telhado(0, 0, 7.6, 7.6, 5.6, 2.4, "#3a6fb0", k=3), R(0, 0, 3, 1.6, 1, 2, "#5b4a3a")])
+    add("monumento-independencia-lome", "TG", 6.1298, 1.2160, ("Monumento da Independência", "Independence Monument", "Monumento de la Independencia"), ("Lomé", "Lomé", "Lomé"), [
+        *chao(18, 14, PRACA), R(0, 0, 10, 6, 0.3, 1, "#d9d5cc"), R(0, 0.5, 4, 2, 1, 15, "#f2efe8"), *figura(0, -1, 1, 6, "#d9d5cc", "cima")])
+    add("anfiteatro-el-jem", "TN", 35.2964, 10.7069, ("Anfiteatro Romano de El Jem", "Amphitheatre of El Jem", "Anfiteatro de El Jem"), "El Jem", [
+        *chao(24, 20, "#e0cfa3"), A(0, 0, 10, 8, 6, 4.2, 0.3, 3, "#d7b98a", 28), A(0, 0, 10, 8, 6.4, 4.6, 3, 6, "#cfb082", 28), A(0, 0, 10, 8, 6.8, 5, 6, 8.6, "#d7b98a", 28, 200, 340)], prio=2)
+    add("tumulos-kasubi", "UG", 0.3292, 32.5536, ("Túmulos dos Reis do Buganda em Kasubi", "Kasubi Tombs", "Tumbas de Kasubi"), "Kampala", [
+        *chao(20, 18, "#b08a5a"), *cabana(0, 1, 6.5, 8.5), R(0, -5.6, 2.4, 2, 0.3, 2.6, "#6b4a33"), *cabana(-7, -5, 1.6, 2.6), *cabana(7, -5, 1.6, 2.6)])
+    add("estatua-liberdade-lusaka", "ZM", -15.4172, 28.2937, ("Estátua da Liberdade de Lusaka", "Freedom Statue", "Estatua de la Libertad de Lusaka"), "Lusaka", [
+        *chao(14, 14, GRAMA), R(0, 0, 5, 5, 0.3, 1.2, "#d9d5cc"), R(0, 0, 3.2, 3.2, 1.2, 6, "#e6e2d8"), *figura(0, 0, 6, 9, "#3d3a36", "cima")])
+    add("grande-zimbabue", "ZW", -20.2674, 30.9338, ("Ruínas do Grande Zimbábue", "Great Zimbabwe Ruins", "Ruinas del Gran Zimbabue"), "Masvingo", [
+        *chao(26, 22, "#8a9a5f"), A(0, 0, 11, 8, 10, 7, 0.3, 5.5, "#9c917c", 28), A(-2, 1, 6, 4.5, 5.2, 3.7, 0.3, 3.5, "#958a76", 20, 0, 260),
+        *cone(5, 2, 1.8, 1, 0.3, 8, "#a39883", k=4, lados=10)], prio=2)
+    add("grande-mesquita-bobo", "BF", 11.1798, -4.2967, ("Grande Mesquita de Bobo-Dioulasso", "Grand Mosque of Bobo-Dioulasso", "Gran Mezquita de Bobo-Dioulasso"), "Bobo-Dioulasso",
+        mesquita_barro(11, 3, 1.2, "#c9b28c", sala=(14, 8, 4), pinaculos=9, torres=((-4.5, -2.5), (4.5, -2.5))))
+    add("basilica-santa-ana", "CG", -4.2710, 15.2580, ("Basílica de Santa Ana do Congo", "Basilica of Sainte-Anne du Congo", "Basílica de Santa Ana del Congo"), ("Brazzaville", "Brazzaville", "Brazzaville"),
+        igreja(9, 16, 7, "#a5533f", "#3f8f6a", torre=(0, -9, 3.4, 13), ponta="agulha", cor_ponta="#3f8f6a", base=PRACA))
+
+    # ---------------- Ásia ----------------
+    add("minarete-jam", "AF", 34.3964, 64.5160, ("Minarete de Jam", "Minaret of Jam", "Minarete de Jam"), ("Ghor", "Ghor", "Ghor"), [
+        *chao(18, 16, "#b9a27a"), R(-6, 0, 3, 16, 0, 0.35, AGUA), O(0, 0, 4.6, 1.3, 0.3, 4, "#b08a5f"), *cone(0, 0, 2.2, 1.4, 4, 26, ["#b8926a", "#a8835c", "#b8926a", "#a8835c", "#b8926a"], k=5, lados=12),
+        C(0, 0, 1.7, 26, 27, "#9c7a55", 10), C(0, 0, 1.1, 27, 29, "#b8926a", 10)], prio=3)
+    add("khor-virap", "AM", 39.8780, 44.5762, ("Mosteiro de Khor Virap", "Khor Virap Monastery", "Monasterio de Khor Virap"), "Ararat", [
+        *chao(22, 20, "#a8a070"), *cone(0, 0, 9, 7, 0.3, 3, ["#8a8a5f", "#9a9470"], k=2, lados=12), *muros(11, 9, 3, 2, "#c8a588", 0.9),
+        R(0, 1, 4, 5, 3, 7.5, "#c8a588"), *telhado(0, 1, 4.2, 5.2, 7.5, 1.4, "#a8846a", k=2, eixo="y"), C(0, 1, 1.4, 8.9, 11, "#c8a588", 10), *agulha(0, 1, 1.6, 11, 2.4, "#a8846a")])
+    add("forte-bahrein", "BH", 26.2334, 50.5207, ("Forte do Bahrein (Qal'at al-Bahrain)", "Bahrain Fort (Qal'at al-Bahrain)", "Fuerte de Baréin (Qal'at al-Bahrain)"), ("Manama", "Manama", "Manama"), [
+        *agua(26, 8, y=-11), R(0, 2, 26, 16, 0, 0.3, "#d9c79c"), *forte(14, 12, 4, "#cdb48a", "#d9c39a", "#b39a70", base=None, alto=1.2, cor_morro="#c9b07e", canhoes=False)])
+    add("mesquita-omar-ali", "BN", 4.8903, 114.9393, ("Mesquita Omar Ali Saifuddien", "Omar Ali Saifuddien Mosque", "Mezquita Omar Ali Saifuddien"), "Bandar Seri Begawan", [
+        R(0, -5, 28, 14, 0, 0.25, AGUA), *mesquita(12, 9, 4.5, "#f4f1ea", 3.4, OURO, minaretes=((7.5, 2, 16),), base=PRACA),
+        R(-6, -9, 8, 2.2, 0.25, 1.4, "#f4f1ea"), R(-6, -9, 3, 1.6, 1.4, 3, "#f4f1ea"), *cupula(-6, -9, 0.8, 3, 0.8, OURO, k=2)], prio=3)
+    add("taktsang", "BT", 27.4917, 89.3633, ("Mosteiro de Taktsang (Ninho do Tigre)", "Paro Taktsang (Tiger's Nest)", "Monasterio de Taktsang (Nido del Tigre)"), "Paro", [
+        *chao(22, 16, "#4f7d45"), *penhasco(18, 8, 18, "#6d6a62", y=3), *arvores([(-8, -4), (-5, -6), (8, -5), (5, -6.5)], 4, "#3f6e3a"),
+        R(-2, -1.6, 5, 2.4, 9, 12, CAL), *telhado(-2, -1.6, 5.4, 2.8, 12, 1, "#b8862f", k=2), R(2.5, -1.4, 3.5, 2.2, 11, 13.6, CAL), *telhado(2.5, -1.4, 3.9, 2.6, 13.6, 1, "#b8862f", k=2),
+        R(-2, -2.9, 5, 0.2, 11, 12, "#8a2e24"), R(2.5, -2.6, 3.5, 0.2, 12.6, 13.6, "#8a2e24")], prio=2)
+    add("museu-arte-islamica", "QA", 25.2954, 51.5393, ("Museu de Arte Islâmica", "Museum of Islamic Art", "Museo de Arte Islámico"), ("Doha", "Doha", "Doha"), [
+        R(0, -4, 26, 16, 0, 0.25, AGUA), R(0, 2, 14, 12, 0.25, 0.6, "#d9cfb6"), R(0, 2, 10, 10, 0.6, 5, "#e6dcc4"), O(0, 2, 7, 1.6, 5, 8, "#e6dcc4"),
+        R(0, 2, 5, 5, 8, 10.5, "#e6dcc4"), O(0, 2, 3, 0.7, 10.5, 12, "#e6dcc4"), R(0, -3.05, 3, 0.15, 1.5, 4.5, "#4f545c")])
+    add("tumbas-dos-reis", "CY", 34.7741, 32.4056, ("Tumbas dos Reis", "Tombs of the Kings", "Tumbas de los Reyes"), ("Pafos", "Paphos", "Pafos"), [
+        *chao(22, 18, "#d9c79c"), R(0, 0, 14, 10, 0, 0.2, "#b9a77d"), *muros(12, 8, 0.2, 1.4, "#c9b88c", 1),
+        *colunas_linha(-5, 5, -3.2, 7, 0.4, 0.2, 3.4, "#e0d2ad"), *colunas_linha(-5, 5, 3.2, 7, 0.4, 0.2, 3.4, "#e0d2ad"), R(0, 3.6, 11, 1.2, 3.4, 4, "#d6c79f")])
+    add("forte-santiago", "PH", 14.5949, 120.9703, ("Forte Santiago", "Fort Santiago", "Fuerte Santiago"), "Manila", [
+        R(0, 8, 26, 6, 0, 0.25, AGUA), *chao(24, 14, GRAMA, y=-2), *muros(16, 10, 0.3, 4, "#9a8f7c", 1.3), R(0, -5, 6, 2.4, 0.3, 7, "#a99d88"),
+        R(0, -5.3, 2.4, 0.3, 0.3, 4, ESCURO), R(0, -5, 6.4, 2.8, 7, 7.6, "#9a8f7c"), *figura(0, -5.6, 5.2, 1.4, "#d9d5cc"),
+        *[R(x, -5, 0.8, 2.6, 7.6, 8.6, "#9a8f7c") for x in (-2.6, 2.6)]])
+    add("trindade-gergeti", "GE", 42.6625, 44.6203, ("Igreja da Trindade de Gergeti", "Gergeti Trinity Church", "Iglesia de la Trinidad de Gergeti"), "Stepantsminda", [
+        *chao(26, 22, "#7ea468"), *montanha(0, 9, 9, 22, ["#7a7a6e", "#8a8a7e", "#9a9a90", "#f4f4f2", "#f4f4f2"], k=6, lados=10),
+        *cone(0, -2, 7, 5, 0.3, 5, ["#6f9a58", "#7ea468"], k=2, lados=11), *igreja(3, 6, 3.2, "#a39a86", "#8a8274", torre=None, base=None, b=5),
+        C(0, -2, 1.3, 8.2, 10.5, "#a39a86", 10), *agulha(0, -2, 1.5, 10.5, 2.2, "#8a8274"), R(-2.6, -4.5, 2, 2, 5, 9, "#a39a86"), *agulha(-2.6, -4.5, 1.3, 9, 1.8, "#8a8274")])
+    shibam = []
+    for i, (x, y) in enumerate([(x, y) for x in (-6, -3, 0, 3, 6) for y in (-3, 0, 3)]):
+        t = 9 + ((i * 7) % 5) * 1.6
+        shibam += [R(x, y, 2.6, 2.6, 0.3, t, "#b8875a" if i % 2 else "#c4936a"), R(x, y, 2.7, 2.7, t - 1.2, t, CAL)]
+    add("shibam", "YE", 15.9267, 48.6266, ("Cidade Murada de Barro de Shibam", "Old Walled City of Shibam", "Ciudad amurallada de Shibam"), ("Shibam (Hadramaute)", "Shibam (Hadhramaut)", "Shibam (Hadramaut)"), [
+        *chao(22, 16, "#c9b07e"), *muros(17, 11, 0.3, 2.4, "#b8875a", 0.8), *shibam], prio=3)
+    massada = [R(0, 0, 18 - i * 0.6, 8 - i * 0.4, 0.3 + i * 2.2, 2.5 + i * 2.2, "#b8915e" if i % 2 else "#c49c68") for i in range(4)]
+    add("massada", "IL", 31.3156, 35.3536, ("Massada", "Masada", "Masada"), ("Mar Morto", "Dead Sea", "Mar Muerto"), [
+        R(12, 0, 6, 26, 0, 0.25, "#6fb5c4"), *chao(26, 18, "#d9b27c"), *massada, *muros(15.6, 6, 9.1, 1.2, "#a8845a", 0.6),
+        R(-3, 0.5, 4, 3, 9.1, 10.6, "#a8845a"), R(3, -1, 3, 2, 9.1, 10.2, "#a8845a"), R(-8.4, 0, 1.6, 4, 7, 9.5, "#a8845a"), R(-9.6, 0, 1, 3, 4.8, 7, "#a8845a")], prio=3)
+    add("torres-kuwait", "KW", 29.3897, 48.0036, ("Torres do Kuwait", "Kuwait Towers", "Torres de Kuwait"), ("Cidade do Kuwait", "Kuwait City", "Ciudad de Kuwait"), [
+        R(-4, -6, 24, 8, 0, 0.25, AGUA), *chao(16, 12, PRACA, y=3), *cone(0, 2, 0.9, 0.2, 0.3, 30, "#e6e2d8", k=4, lados=8), *esfera(0, 2, 3.2, 14, "#2f6d8a", k=5),
+        *esfera(0, 2, 1.8, 21, "#2f6d8a", k=3), *cone(4.5, 3, 0.7, 0.2, 0.3, 19, "#e6e2d8", k=3, lados=8), *esfera(4.5, 3, 2, 12, "#2f6d8a", k=4),
+        *cone(-3.5, 3.5, 0.4, 0.15, 0.3, 11, "#e6e2d8", k=3, lados=6)], prio=3)
+    add("baalbek", "LB", 34.0069, 36.2039, ("Templos Romanos de Baalbek", "Roman Temples of Baalbek", "Templos romanos de Baalbek"), ("Baalbek", "Baalbek", "Baalbek"), [
+        *chao(24, 18, "#c9b88c"), R(-4, 2, 11, 5, 0.3, 4, "#c9b48a"), *colunas_linha(-8.5, 0.5, 2, 6, 0.7, 4, 14, "#d6c094"), R(-4, 2, 10.4, 1.8, 14, 15.6, "#c9b48a"),
+        *templo(8, 6, 6, "#cdb78c", ruina=False, base=None, n=5, cella=True, x0=6)], prio=3)
+    add("hukuru-miskiy", "MV", 4.1784, 73.5096, ("Antiga Mesquita de Pedra de Coral (Hukuru Miskiy)", "Old Friday Mosque (Hukuru Miskiy)", "Antigua Mezquita del Viernes (Hukuru Miskiy)"), ("Malé", "Malé", "Malé"), [
+        *chao(18, 14, "#e8e0c8"), R(0, 1, 10, 6, 0.3, 3, "#ece6d6"), *telhado(0, 1, 10.6, 6.6, 3, 1.6, "#9a958c"),
+        C(-6, -3, 1.2, 0.3, 7, "#f4f1ea", 10), C(-6, -3, 1.4, 7, 7.6, "#3a6fb0", 10), *cupula(-6, -3, 1, 7.6, 1, "#f4f1ea", k=2), *arvores([(5, -4), (7, 4)], 4, "#4f8a4e")])
+    add("mesquita-sultao-qaboos", "OM", 23.5837, 58.3889, ("Grande Mesquita do Sultão Qaboos", "Sultan Qaboos Grand Mosque", "Gran Mezquita del Sultán Qaboos"), ("Mascate", "Muscat", "Mascate"), [
+        *mesquita(16, 12, 6, "#d9c7a4", 4.5, "#c8a54a", minaretes=((0, 9, 26), (-9, -7, 14), (9, -7, 14), (-9, 7, 14), (9, 7, 14)), cor_min="#e0d0ae", base=PRACA)], prio=2)
+    add("igreja-natividade", "PS", 31.7044, 35.2077, ("Igreja da Natividade", "Church of the Nativity", "Basílica de la Natividad"), ("Belém", "Bethlehem", "Belén"), [
+        *chao(22, 16, PRACA), R(0, 2, 8, 12, 0.3, 6, "#cdbf9f"), *telhado(0, 2, 8.4, 12.4, 6, 2.2, "#9a8f7c", k=2, eixo="y"), R(0, -4.6, 8, 1.4, 0.3, 4.5, "#c2b391"),
+        R(0, -5.35, 0.8, 0.2, 0.3, 1.4, ESCURO), R(5.5, 3, 3, 3, 0.3, 10, "#cdbf9f"), *telhado(5.5, 3, 3.3, 3.3, 10, 1.6, "#9a8f7c", k=2),
+        *muros(14, 12, 0.3, 3, "#c2b391", 0.8, y=2)])
+    add("torre-burana", "KG", 42.7465, 75.2500, ("Torre de Burana", "Burana Tower", "Torre de Burana"), ("Vale do Chuy", "Chuy Valley", "Valle de Chuy"), [
+        *chao(18, 16, "#a8a070"), *cone(0, 0, 5, 4, 0.3, 2, "#9a9470", k=2, lados=12), O(0, 0, 4, 1.1, 2, 4.5, "#b88a62"),
+        *cone(0, 0, 1.9, 1.5, 4.5, 15, ["#b88a62", "#a87a55", "#b88a62", "#a87a55"], k=4, lados=12), *[R(x, -5, 0.6, 0.4, 0.3, 1.4, "#8a8172") for x in (-4, -2.5, 2.5, 4)]], prio=4)
+    colunas_p = colunas_linha(-11, 11, -1.5, 12, 0.45, 0.3, 4.2, "#e0c99a") + colunas_linha(-11, 11, 1.5, 12, 0.45, 0.3, 4.2, "#e0c99a")
+    add("palmira", "SY", 34.5507, 38.2696, ("Ruínas de Palmira", "Ruins of Palmyra", "Ruinas de Palmira"), ("Tadmor", "Tadmur", "Tadmor"), [
+        *chao(26, 18, "#e0cfa3"), *colunas_p, R(0, -1.5, 22.5, 0.9, 4.2, 4.7, "#d6be8e"), R(0, 1.5, 22.5, 0.9, 4.2, 4.7, "#d6be8e"),
+        R(-4, 6, 8, 5, 0.3, 5, "#d6be8e"), *colunas_linha(-7.5, -0.5, 3.3, 5, 0.45, 0.3, 5, "#e0c99a")], prio=3)
+    add("fortaleza-hisor", "TJ", 38.5299, 68.5507, ("Fortaleza de Hisor", "Hisor Fortress", "Fortaleza de Hisor"), "Hisor", [
+        *chao(20, 16, "#a8a070"), *[p for x in (-4, 4) for p in cone(x, 0, 2.6, 1.8, 0.3, 9, "#b8956a", k=3, lados=12)], R(0, 0, 5.4, 3, 0.3, 8.4, "#b8956a"),
+        R(0, -1.6, 2.4, 0.2, 0.3, 5, ESCURO), *muros(16, 8, 0.3, 4, "#a8855c", 0.9, y=4)])
+    add("cristo-rei-dili", "TL", -8.5155, 125.6079, ("Cristo Rei de Díli", "Cristo Rei of Dili", "Cristo Rey de Dili"), ("Díli", "Dili", "Dili"), [
+        R(0, 4, 26, 8, 0, 0.25, AGUA), *cone(0, -2, 9, 4, 0.3, 7, ["#5f8a4e", "#6f9a58", "#7a9a60", "#8a8172"], k=4, lados=11), R(0, -2, 3, 3, 7, 8, "#d9d5cc"),
+        *esfera(0, -2, 1.6, 9.4, "#d9d5cc", k=3), *figura(0, -2, 11, 9, "#c9c3b5", "abertos")], prio=3)
+    add("monumento-neutralidade", "TM", 37.8895, 58.3690, ("Monumento da Neutralidade", "Neutrality Monument", "Monumento a la Neutralidad"), ("Asgabate", "Ashgabat", "Asjabad"), [
+        *chao(16, 16, PRACA), R(0, 0, 9, 9, 0.3, 1.2, "#e9e5dc"), *[R(2.6 * math.cos(math.radians(a)), 2.6 * math.sin(math.radians(a)), 1.4, 1.4, 1.2, 9, "#e9e5dc") for a in (90, 210, 330)],
+        C(0, 0, 1.5, 9, 26, "#f2efe8", 10), C(0, 0, 1.9, 26, 27, OURO, 10), *figura(0, 0, 27, 4, OURO, "cima")], prio=3)
+    portao_hue = [R(0, 0, 18, 6, 0.3, 5, "#8a5a44"), R(0, -3.05, 2.2, 0.2, 0.3, 3.6, ESCURO), R(0, 0, 14, 5, 5, 7.5, "#c0392b"), *telhado(0, 0, 15, 6, 7.5, 1.4, "#d9a63a", k=2),
+                  R(0, 0, 9, 4, 8.9, 10.6, "#c0392b"), *telhado(0, 0, 10, 5, 10.6, 1.4, "#d9a63a", k=2)]
+    add("cidade-imperial-hue", "VN", 16.4677, 107.5779, ("Cidade Imperial de Huế (Portão Ngọ Môn)", "Imperial City of Huế (Ngọ Môn Gate)", "Ciudad Imperial de Huế (Puerta Ngọ Môn)"), "Huế", [
+        R(0, -8, 24, 4, 0, 0.25, AGUA), *chao(24, 14, PRACA, y=2), *portao_hue, R(-11, 0, 4, 8, 0.3, 4.4, "#8a5a44"), R(11, 0, 4, 8, 0.3, 4.4, "#8a5a44")], prio=3)
+
+    # ---------------- Oceania ----------------
+    gopuram = [R(0, 2, 6 - i * 1, 3.6 - i * 0.5, 0.3 + i * 2.2, 2.5 + i * 2.2, c) for i, c in enumerate(["#e6a03a", "#d9534f", "#3a8fbf", "#e6a03a", "#5fa05a", "#d9534f"])]
+    add("templo-sri-siva", "FJ", -17.8027, 177.4180, ("Templo Sri Siva Subramaniya", "Sri Siva Subramaniya Temple", "Templo Sri Siva Subramaniya"), "Nadi", [
+        *chao(18, 14, PRACA), R(0, 3, 12, 6, 0.3, 3.4, "#f4f1ea"), *gopuram, *agulha(0, 2, 0.6, 13.5, 1.6, OURO, 6)])
+    add("capitolio-nitijela", "MH", 7.0898, 171.3804, ("Capitólio Nitijela", "Nitijela Capitol Building", "Capitolio del Nitijela"), "Majuro", [
+        R(0, -6, 24, 6, 0, 0.25, AGUA), *chao(22, 12, GRAMA, y=2), R(0, 2, 14, 7, 0.3, 4.5, "#f2efe8"), *telhado(0, 2, 15, 8, 4.5, 2.2, "#3a6fb0", k=3),
+        R(0, -2, 4, 2, 0.3, 4, "#f2efe8"), *arvores([(-9, -1), (9, 0)], 4.5, "#4f8a4e")])
+    add("parlamento-salomao", "SB", -9.4327, 159.9551, ("Parlamento Nacional das Ilhas Salomão", "National Parliament of Solomon Islands", "Parlamento Nacional de las Islas Salomón"), "Honiara", [
+        *chao(20, 16, GRAMA), C(0, 1, 6, 0.3, 4, "#e9e2d2", 16), *cone(0, 1, 6.6, 0.5, 4, 11, ["#8a8f94", "#8a8f94", "#9aa0a5", "#9aa0a5"], k=4, lados=16)])
+    add("maneaba-kiribati", "KI", 1.3561, 172.9497, ("Parlamento Maneaba ni Maungatabu", "Maneaba ni Maungatabu (Parliament)", "Maneaba ni Maungatabu (Parlamento)"), ("Tarawa do Sul", "South Tarawa", "Tarawa Sur"), [
+        R(0, -6, 26, 6, 0, 0.25, AGUA), *chao(22, 12, "#e8e0c8", y=2), *[C(x, y, 0.3, 0.3, 2, "#8a6a45", 6) for x in (-6, -2, 2, 6) for y in (-1, 5)],
+        *telhado(0, 2, 16, 10, 2, 6, PALHA, k=5), R(0, 2, 4, 2, 7.7, 8.2, OURO)])
+    add("parlamento-nauru", "NR", -0.5470, 166.9215, ("Edifício do Parlamento de Nauru", "Parliament House of Nauru", "Edificio del Parlamento de Nauru"), "Yaren", [
+        *chao(18, 14, GRAMA), R(0, 1, 13, 7, 0.3, 4, "#ece7db"), *telhado(0, 1, 13.6, 7.6, 4, 1.6, "#3a6fb0", k=2), R(0, -3, 4, 1.6, 0.3, 4.6, "#ece7db"),
+        C(-5, -4.5, 0.12, 0.3, 7, "#8f8b83", 4), *arvores([(7, -4), (-7, 5)], 4.5, "#4f8a4e")])
+    add("bai-airai", "PW", 7.3645, 134.5626, ("Bai Tradicional de Airai", "Airai Traditional Bai", "Bai tradicional de Airai"), "Airai", [
+        *chao(18, 14, GRAMA), R(0, 0, 12, 5, 0.3, 1.6, "#8a8172"), R(0, 0, 10, 4, 1.6, 3.6, "#6b4a33"), *telhado(0, 0, 11, 5, 3.6, 9, PALHA, k=5),
+        R(0, -2.3, 6, 0.2, 3.6, 7, "#c0392b"), R(0, -2.35, 4, 0.2, 4, 6, "#e6c34a")])
+    add("haus-tambaran", "PG", -9.4290, 147.1910, ("Parlamento Nacional Haus Tambaran", "National Parliament House (Haus Tambaran)", "Parlamento Nacional (Haus Tambaran)"), ("Port Moresby", "Port Moresby", "Port Moresby"), [
+        *chao(22, 18, GRAMA), R(0, 3, 16, 8, 0.3, 5, "#e9e2d2"), *telhado(0, 3, 16.4, 8.4, 5, 1.2, "#8a8f94", k=2),
+        *[R(0, -2 - i * 0.3, 7 - i * 1.15, 1.2, 0.3 + i * 3, 3.3 + i * 3, c) for i, c in enumerate(["#9a6a3a", "#c0392b", "#e6c34a", "#9a6a3a", "#3d3a36", "#c0392b"])]], prio=3)
+    add("catedral-mulivai", "WS", -13.8312, -171.7639, ("Catedral da Imaculada Conceição de Mulivai", "Mulivai Cathedral of the Immaculate Conception", "Catedral de la Inmaculada Concepción de Mulivai"), "Apia", [
+        R(0, -9, 24, 5, 0, 0.25, AGUA), *catedral(10, 14, 7, "#f4f1ea", "#9aa0a5", 13, ponta="cupula", cor_ponta="#f4f1ea", base=GRAMA)])
+    add("trilito-haamonga", "TO", -21.1338, -175.0501, ("Trilito Megalítico Haʻamonga ʻa Maui", "Haʻamonga ʻa Maui Trilithon", "Trilito Haʻamonga ʻa Maui"), "Tongatapu", [
+        *chao(18, 12, GRAMA), R(-3.2, 0, 2, 1.8, 0.3, 6, "#9c9384"), R(3.2, 0, 2, 1.8, 0.3, 6, "#9c9384"), R(0, 0, 9.2, 1.2, 6, 7, "#8f877a"),
+        *arvores([(-7, 3), (7, 3.5), (-6.5, -3)], 4, "#4f8a4e")])
+    add("igreja-fetuao-lima", "TV", -8.5243, 179.1966, ("Igreja Fētuʻao Lima", "Fētuʻao Lima Church", "Iglesia Fētuʻao Lima"), "Funafuti", [
+        R(0, -8, 24, 5, 0, 0.25, AGUA), *igreja(7, 12, 5, "#f4f1ea", "#c0392b", torre=(0, -6.8, 3, 11), ponta="piramide", cor_ponta="#c0392b", base="#e8e0c8")])
+    add("parlamento-vanuatu", "VU", -17.7377, 168.3184, ("Parlamento Nacional de Vanuatu", "Parliament House of Vanuatu", "Parlamento de Vanuatu"), "Port Vila", [
+        *chao(22, 16, GRAMA), R(0, 2, 16, 8, 0.3, 4, "#e9e2d2"), *telhado(0, 2, 16.4, 8.4, 4, 1.2, "#8a8f94", k=2),
+        *telhado(0, -3, 6, 5, 0.3, 11, "#6b4a33", k=5, eixo="x"), R(0, -5.4, 4, 0.2, 0.3, 4, "#c0392b")])
+    basalto = []
+    for x, y, w, d in ((0, 0, 12, 9), (-9, 4, 5, 4), (8, -5, 5, 4)):
+        basalto += [R(x, y, w, d, 0.25 + i * 0.7, 0.95 + i * 0.7, "#4f4a44" if i % 2 else "#3d3934") for i in range(4)]
+        basalto += [R(x, y, w - 2.2, d - 2.2, 0.25, 2.2, GRAMA)]
+    add("nan-madol", "FM", 6.8441, 158.3350, ("Cidade Megalítica de Nan Madol", "Nan Madol", "Nan Madol"), "Pohnpei", [
+        R(0, 0, 28, 22, 0, 0.25, "#5aa0a8"), *basalto, *arvores([(0, 1), (-9, 4)], 4.5, "#3f6e3a")])
+    return M
+
+
 def com_espanhol(m):
     """Põe nome_es e lugar_es logo depois do inglês (a ordem dos campos não muda o resto do arquivo)."""
     assert m["id"] in ES, "falta o espanhol de " + m["id"]
@@ -564,7 +1241,7 @@ def com_espanhol(m):
 
 def main():
     caminho = os.path.join(RAIZ, "site", "data", "monumentos.json")
-    lista = [com_espanhol(dict(m)) for m in [dict(m) for m in ORIGINAIS] + paises() + estados()]
+    lista = [com_espanhol(dict(m)) for m in [dict(m) for m in ORIGINAIS] + paises() + lote2() + estados()]
     ids = [m["id"] for m in lista]
     assert len(ids) == len(set(ids)), "id repetido"
     saida = {
