@@ -942,7 +942,7 @@
     // com o país erguido, as linhas dos estados sobem junto (no destaque plano)
     mapa.setPaintProperty('estados-linha', 'line-translate', !TRES_D && s && s.tipo === 'p' ? [0, -2] : [0, 0]);
     if (TRES_D) { // câmera inclinada enquanto há seleção, reta no mundo inteiro
-      if (s && mapa.getPitch() < 5) mapa.easeTo({ pitch: INCLINACAO, duration: 700 });
+      if (s && mapa.getPitch() < 5 && !mapa.isMoving() && inclinacao() >= 5) mapa.easeTo({ pitch: inclinacao(), duration: 700 });
       if (!s && mapa.getPitch() > 0) mapa.easeTo({ pitch: 0, duration: 700 });
     }
   }
@@ -994,6 +994,9 @@
      com a seleção erguida no 3D, ficam em cima dela. À noite (horário real), ficam mais escuros.
      ?monumentos=0 desliga. */
   var MONUMENTOS = !/[?&]monumentos=0(&|$)/.test(location.search), ZOOM_MONUMENTOS = 3;
+  // mudança 65: o monumento do país selecionado só aparece a partir deste zoom (antes aparecia em qualquer zoom e, com a
+  // Rússia inteira na tela do celular, o Kremlin virava um bloco de milhares de quilômetros)
+  var ZOOM_MONUMENTOS_SELECAO = 1.6;
   var MON = [], MON_POR_ID = {}, monDesde = {}, monQuadro = 0, monChave = '';
   function alturaSelecao(z) { // mesmo valor da expressão ALTURA (linear entre os níveis inteiros)
     z = Math.max(0, Math.min(8, z));
@@ -1088,7 +1091,7 @@
     MON.forEach(function (m) {
       pecasDe(m);
       var naSelecao = sel.paises.indexOf(m.pais) >= 0 || sel.pais === m.pais;
-      var ligado = m.nivel === 'estado' ? sel.estado === m.estado : (z >= ZOOM_MONUMENTOS || naSelecao);
+      var ligado = m.nivel === 'estado' ? sel.estado === m.estado : (z >= ZOOM_MONUMENTOS || (naSelecao && z >= ZOOM_MONUMENTOS_SELECAO));
       if (ligado && !(m.nivel === 'estado' || sel.estado === m.estado) && distanciaKm(centro, m) > alcance) ligado = false; // fora da vista
       if (MONUMENTOS && ligado) candidatos.push({ m: m, sel: m.nivel === 'estado' || naSelecao ? 0 : 1 });
     });
@@ -1146,8 +1149,20 @@
   /* câmera */
   function margemGaveta() { return 0; } // celular: as notícias só abrem pelo botão e cobrem o mapa (mudança 44)
   function folga(extra) { var m = margemGaveta(); return { top: extra, left: extra, right: extra, bottom: extra + m }; }
-  function inclinacao() { return TRES_D && estado.sel ? INCLINACAO : 0; }
-  function voarPara(centro, zoom) { if (!mapa) return; mapa.flyTo({ center: [centro[1], centro[0]], zoom: zoom - DZ - (inclinacao() ? 0.25 : 0), pitch: inclinacao(), padding: folga(0), duration: 900 }); }
+  /* Mudança 65: a inclinação depende do zoom. Com o globo inteiro na tela (Rússia, América do Norte, regiões no celular),
+     inclinar empurrava o globo para baixo e deixava metade da tela vazia; agora a câmera só inclina a partir do zoom de
+     país: 0° até o zoom 1,3 e os 40° completos a partir de 2,8 (zoom do MapLibre). */
+  var Z_SEM_INCLINAR = 1.3, Z_INCLINACAO_TODA = 2.8;
+  function inclinacao(z) {
+    if (!TRES_D || !estado.sel) return 0;
+    if (z === undefined) z = mapa ? mapa.getZoom() : Z_INCLINACAO_TODA;
+    return Math.round(INCLINACAO * Math.max(0, Math.min(1, (z - Z_SEM_INCLINAR) / (Z_INCLINACAO_TODA - Z_SEM_INCLINAR))));
+  }
+  function voarPara(centro, zoom) {
+    if (!mapa) return;
+    var z = zoom - DZ, inc = inclinacao(z);
+    mapa.flyTo({ center: [centro[1], centro[0]], zoom: z - 0.25 * inc / INCLINACAO, pitch: inc, padding: folga(0), duration: 900 });
+  }
   function zoomInicial() { return pequeno() ? 1.12 : 2; } // o globo inteiro ocupa a área do mapa
   function voarInicio() { if (!mapa) return; mapa.flyTo({ center: [15, 22], zoom: zoomInicial(), pitch: 0, padding: folga(0), duration: 900 }); }
   function voarMundo() { voarInicio(); }
@@ -1160,6 +1175,22 @@
     features.forEach(function (f) { anda(f.geometry.coordinates); });
     return c[0] > c[2] ? null : [[c[0], c[1]], [c[2], c[3]]];
   }
+  /* Mudança 65: só os polígonos a até 3.500 km do centro da região (o ponto do nome), para o enquadramento ignorar
+     ultramar (Guiana Francesa, Reunião, Caribe holandês). Sem centro conhecido, fica tudo. */
+  function partesPerto(features, centro) {
+    if (!centro) return features;
+    var alvo = { lat: centro[0], lon: centro[1] }, saida = [];
+    features.forEach(function (f) {
+      var g = f.geometry, polis = g.type === 'MultiPolygon' ? g.coordinates : [g.coordinates];
+      var perto = polis.filter(function (pl) {
+        var anel = pl[0], sx = 0, sy = 0;
+        anel.forEach(function (q) { sx += q[0]; sy += q[1]; });
+        return distanciaKm(alvo, { lat: sy / anel.length, lon: sx / anel.length }) < 3500;
+      });
+      if (perto.length) saida.push({ type: 'Feature', properties: f.properties, geometry: { type: 'MultiPolygon', coordinates: perto } });
+    });
+    return saida.length ? saida : features;
+  }
   function amplia(b, fr) {
     var dx = (b[1][0] - b[0][0]) * fr, dy = (b[1][1] - b[0][1]) * fr;
     return [[b[0][0] - dx, Math.max(-85, b[0][1] - dy)], [b[1][0] + dx, Math.min(85, b[1][1] + dy)]];
@@ -1169,14 +1200,14 @@
     mapa.setPadding({ top: 0, bottom: 0, left: 0, right: 0 }); // a folga do fitBounds soma com a do mapa: zera antes
     var cam = mapa.cameraForBounds(b, { padding: folga(24), maxZoom: zmax - DZ, pitch: 0, bearing: 0 });
     if (!cam) return;
-    var inc = inclinacao(); // inclinado, a área ocupa mais altura na tela: afasta um pouco
-    mapa.flyTo({ center: cam.center, zoom: cam.zoom - (inc ? 0.35 : 0), pitch: inc, bearing: 0, duration: 900 });
+    var inc = inclinacao(cam.zoom); // inclinado, a área ocupa mais altura na tela: afasta um pouco
+    mapa.flyTo({ center: cam.center, zoom: cam.zoom - 0.35 * inc / INCLINACAO, pitch: inc, bearing: 0, duration: 900 });
   }
   function enquadrar(tipo, id) {
     if (!MAPA_PRONTO) return;
     if (tipo === 'r') {
       if (VISTAS[id]) voarPara(VISTAS[id][0], VISTAS[id][1] - (pequeno() ? 0.5 : 0));
-      else voarParaArea(caixa(G.macros.features.filter(function (f) { return f.properties.r === id; })), 5);
+      else voarParaArea(caixa(partesPerto(G.macros.features.filter(function (f) { return f.properties.r === id; }), ROTULOS_REGIAO[id])), 5);
     } else if (tipo === 't' || tipo === 'n' || tipo === 'g') {
       var pts = focoDoGrupo({ tipo: tipo, id: id }).map(function (k) { var p = D.paises[k]; return p && p.lx !== undefined ? ponto([p.ly, p.lx], {}) : null; }).filter(Boolean);
       if (pts.length) voarParaArea(amplia(caixa(pts), 0.35), 4);
