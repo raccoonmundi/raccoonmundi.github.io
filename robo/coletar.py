@@ -16,7 +16,8 @@ Passos:
      tabela do GDELT "news outlets by country 2015–2021";
   3. fica só com matérias com temas geopolíticos (conflito, sanções, eleições...);
   4. marca mídia estatal e os temas em foco (site/data/temas.json);
-  5. traduz os títulos para inglês e português com o Argos Translate (offline, sem chave);
+  5. traduz os títulos para inglês, português e espanhol com o NLLB-200 da Meta (offline, sem chave; o Argos,
+     antiga reserva, saiu na mudança 77 e só volta se o pacote argostranslate for instalado);
   6. grava site/data/noticias.json com 48 h de histórico.
 
 Uso:
@@ -516,13 +517,13 @@ def chave_trad(it):
 def abrir_nllb(log):
     """O tradutor principal (mudança 48): NLLB-200 1.3B em CTranslate2 (robo/traducao_nllb.py). None se não der."""
     if not os.path.exists(os.path.join(NLLB_MODELO, "model.bin")):
-        log(f"  NLLB não encontrado em {NLLB_MODELO}: fica o Argos")
+        log(f"  NLLB não encontrado em {NLLB_MODELO}: os títulos que faltarem ficam no idioma original")
         return None
     try:
         from traducao_nllb import TradutorNLLB
         return TradutorNLLB(NLLB_MODELO)
     except Exception as e:  # noqa: BLE001
-        log(f"  não consegui abrir o NLLB ({e}): fica o Argos")
+        log(f"  não consegui abrir o NLLB ({e}): os títulos que faltarem ficam no idioma original")
         return None
 
 
@@ -602,7 +603,7 @@ def traduzir(itens, anteriores, log):
             try:
                 en, pt = nllb.titulos([it["titulo_original"] for it in its], lc)
             except Exception as e:  # noqa: BLE001
-                log(f"  NLLB falhou em {lc} ({e}): fica o Argos")
+                log(f"  NLLB falhou em {lc} ({e}): os títulos que faltarem ficam no idioma original")
                 continue
             for it, e, p in zip(its, en, pt):
                 en_ruim = bool(e) and lc != "en" and bool(traducao_ruim(it["titulo_original"], e, lc))

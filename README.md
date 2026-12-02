@@ -13,7 +13,7 @@ Links diretos para usar nos posts:
 
 ## Como funciona
 
-1. **Robô de coleta** (`robo/coletar.py`), rodando no GitHub Actions: lê os arquivos que o [GDELT](https://www.gdeltproject.org) publica a cada 15 minutos (Global Knowledge Graph, em inglês e traduzido de 65 idiomas). Descobre o país de cada veículo pelo domínio (.ir, .br…) ou pela tabela de veículos por país do GDELT, e fica só com matérias de temas geopolíticos. Depois marca a mídia estatal e os temas em foco e traduz os títulos para inglês e português com o [Argos Translate](https://pypi.org/project/argostranslate/).
+1. **Robô de coleta** (`robo/coletar.py`), rodando no GitHub Actions: lê os arquivos que o [GDELT](https://www.gdeltproject.org) publica a cada 15 minutos (Global Knowledge Graph, em inglês e traduzido de 65 idiomas). Descobre o país de cada veículo pelo domínio (.ir, .br…) ou pela tabela de veículos por país do GDELT, e fica só com matérias de temas geopolíticos. Depois marca a mídia estatal e os temas em foco e traduz os títulos para inglês, português e espanhol com o [NLLB-200](https://ai.meta.com/research/no-language-left-behind/) da Meta.
    - O robô não usa a API de busca do GDELT: ela limita pedidos por endereço de rede, e os servidores do GitHub são compartilhados. No teste de 25/11/2026, quase todos os pedidos foram recusados.
 2. **Dados** (`site/data/`):
    - `noticias.json`: gravado pelo robô a cada coleta.
@@ -173,7 +173,7 @@ Desde 01/12/2026 (mudança 48), o tradutor principal é o **NLLB-200 distilled 1
 - **Espanhol (mudança 59):** direto do original para português, francês, italiano, romeno, catalão, galego e inglês; das outras línguas, a partir do inglês. Etapa à parte, só pelo NLLB: o que não sair fica para a próxima rodada, e o site mostra o inglês enquanto isso. Títulos em espanhol ficam como estão.
 - **Falsos amigos do espanhol (mudança 64):** o NLLB às vezes deixa passar palavras em espanhol no português ("dicta", "presuntos", "activos") e grafia de Portugal ("a sua equipe", "bebé", "Câmara Municipal" para alcaldía). A limpeza corrige a cada rodada, inclusive nas traduções guardadas; os casos que dependem do original ficam em `_DO_ESPANHOL` (e `_DO_ESPANHOL_EN`) em `robo/traducao_nllb.py`.
 - **Título dividido** em ":" ou travessão só quando as duas partes têm 3+ palavras (parte curta sozinha vira lixo).
-- **Reserva:** o Argos Translate traduz o que o NLLB não traduziu e o chinês (o NLLB inventa nomes em chinês).
+- **Sem reserva desde a mudança 77:** o Argos Translate, que traduzia o que o NLLB não traduzia, saiu (exigia uma versão do Stanza com falha de segurança, CVE-2026-54499, e já não era usado). Se o NLLB faltar, os títulos ficam no idioma original até ele voltar; o código do Argos continua em `coletar.py` e volta a funcionar se o pacote for instalado.
 - **China (mudança 49):** as notícias em chinês ficam de fora; entram as edições em inglês, espanhol, russo etc. dos próprios veículos chineses (Xinhua, China Daily, Global Times, CGTN…). Regra em `robo/config.json`, `idiomas_fora_por_pais`.
 - **Conferência:** toda tradução passa por `traducao_ruim` (repetição, tamanho absurdo, texto não traduzido…); a ruim é descartada e o site mostra o título original.
 - **Cache por título** (`.estado-robo/traducoes.json`, 10 dias): a mesma manchete não é traduzida de novo.

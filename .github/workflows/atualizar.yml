@@ -65,16 +65,13 @@ jobs:
           cache: pip
           cache-dependency-path: robo/requirements.txt
 
-      - name: Restaurar modelos de tradução
+      # Tabela de veículos do GDELT (~160 mil domínios), baixada só quando falta. Até a mudança 77 vinha junto
+      # com os modelos do Argos, que saiu.
+      - name: Restaurar a tabela de veículos do GDELT
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
         with:
-          path: |
-            ~/.local/share/argos-translate
-            ~/.local/cache/argos-translate
-            ~/stanza_resources
-            ~/.cache/mapa-raccoon-mundi
-          key: argos-${{ runner.os }}-inicio
-          restore-keys: argos-${{ runner.os }}-
+          path: ~/.cache/mapa-raccoon-mundi
+          key: tabela-veiculos-${{ runner.os }}-v1
 
       # Entre as rodadas, o histórico do robô fica no cache (o repositório só recebe os dados 1x por dia)
       - name: Restaurar o estado da última coleta
@@ -95,7 +92,7 @@ jobs:
             --extra-index-url https://download.pytorch.org/whl/cpu
 
       # Tradutor principal (mudança 48): NLLB-200 1.3B da Meta (licença CC-BY-NC 4.0, uso sem fins lucrativos),
-      # convertido para CTranslate2 int8 e guardado no cache. Se faltar, o robô traduz com o Argos.
+      # convertido para CTranslate2 int8 e guardado no cache. Se faltar, os títulos ficam no idioma original até ele voltar.
       - name: Restaurar o tradutor NLLB
         id: nllb
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
@@ -126,25 +123,19 @@ jobs:
       - name: Coletar notícias
         env:
           PAISES: ${{ github.event.inputs.paises }}
-          ARGOS_DEVICE_TYPE: cpu
         run: |
           if [ -n "$PAISES" ]; then python robo/coletar.py --paises "$PAISES"; else python robo/coletar.py; fi
-          ls ~/.local/share/argos-translate/packages 2>/dev/null > .argos-list || true
 
       # Mudança 68: o mapa só mostra 48 h; cada dia fica guardado em historico/AAAA/MM/AAAA-MM-DD.json.gz
       - name: Histórico (juntar as notícias do dia)
         run: python robo/historico.py juntar
 
-      - name: Guardar modelos de tradução novos
+      - name: Guardar a tabela de veículos do GDELT
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
-        continue-on-error: true
+        continue-on-error: true  # depois da primeira vez a chave já existe; é esperado
         with:
-          path: |
-            ~/.local/share/argos-translate
-            ~/.local/cache/argos-translate
-            ~/stanza_resources
-            ~/.cache/mapa-raccoon-mundi
-          key: argos-${{ runner.os }}-${{ hashFiles('.argos-list') }}
+          path: ~/.cache/mapa-raccoon-mundi
+          key: tabela-veiculos-${{ runner.os }}-v1
 
       - name: Guardar o estado desta coleta
         run: python robo/estado.py guardar
