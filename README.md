@@ -116,6 +116,15 @@ O workflow "Atualizar mapa" não dá poder nenhum por padrão (`permissions: {}`
 
 Assim, um pacote comprometido na coleta não consegue alterar o código que grava, publicar JavaScript no site nem chegar ao banco.
 
+## Pacotes do robô (mudança 72)
+
+O job coletar instala só o que está em `robo/requirements.lock`, com versão exata e hash de cada arquivo (`pip install --require-hashes --no-deps`); um arquivo diferente do esperado, ou um pacote fora da lista, para a instalação. Para atualizar:
+1. editar `robo/requirements.in` (e tirar de `robo/versoes-atuais.txt` o que deve subir de versão);
+2. rodar Actions > **Travar dependências** (gera o lock no Python 3.12 do runner, mostra no log e testa a instalação);
+3. copiar o lock do log para `robo/requirements.lock`, conferir a diferença e gravar.
+
+O modelo NLLB, quando precisa ser convertido de novo, vem de uma revisão fixa do Hugging Face (`NLLB_REVISAO` no workflow). O job banco tem o próprio `robo/requirements-banco.txt`.
+
 ## Histórico e banco de dados (mudanças 68 e 69)
 
 O mapa mostra só as últimas 48 h. Desde 02/12/2026, cada dia fica guardado (`robo/historico.py`):
