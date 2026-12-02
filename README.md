@@ -65,10 +65,18 @@ Arquivo que volta 404 (ou dá erro) fica em `faltando`, no noticias.json, e é p
 nas últimas 13 h; o log mostra "Arquivos que não vieram" e quantos foram recuperados. As contagens por arquivo (volume, tom e o vigia)
 separam os dois fluxos: chave `AAAAMMDDhhmmss` para o inglês e `AAAAMMDDhhmmsst` para o traduzido.
 
-## Fase 1 por regiões (mudanças 60 e 66)
+## Fases do projeto (definidas pelo Kauê em 02/12/2026)
+
+- **Fase 0 · Protótipo:** feita em 25/11/2026, com 11 países de teste. Falta a validação das notícias e das traduções.
+- **Fase 1 · MVP:** as 17 regiões, uma subfase por região (tabela abaixo).
+- **Fase 2 · Editorial:** resumos por região, o mapa como fonte da pesquisa do Raccoon Mundi e a aba "Monumentos" no painel do país, com um texto sobre cada monumento.
+- **Fase 3 · Economia:** o estado da economia de cada país diante do mundo, o PIB e como isso afeta a vida da população. As fontes são pesquisadas e validadas só quando a fase começar.
+- **Fase 4 · Expansão:** por país, em subfases como a Fase 1: jornais locais por RSS, regiões dentro dos países (o piloto dos estados do Brasil já existe) e vitrine no Datawrapper.
+
+## Fase 1 por regiões (mudanças 60, 66 e 67)
 
 A coleta abre região por região (pedido do Kauê em 01/12/2026), e cada região é uma subfase: Fase 1.1, 1.2 e assim por diante (pedido do Kauê em 02/12/2026).
-A ordem a partir da 1.2 é uma proposta de 02/12/2026, ainda a confirmar com o Kauê:
+Ordem confirmada pelo Kauê em 02/12/2026:
 
 | Fase | Região | Situação |
 | --- | --- | --- |
