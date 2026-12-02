@@ -33,7 +33,7 @@
       semColeta: 'This country is not collected yet in the test phase.',
       semFonte: 'GDELT has no source code for this territory.',
       ver: 'No separate collection for this territory. See ',
-      abrir: 'Open story ↗', lerTraduzido: 'Read translated', traduzir: 'Translate', estatal: 'State media', exilio: 'Media in exile', exterior: 'Abroad', sobrePaises: 'About', original: 'Original',
+      abrir: 'Open story ↗', estatal: 'State media', exilio: 'Media in exile', exterior: 'Abroad', sobrePaises: 'About', original: 'Original',
       atualizado: function (t) { return 'Updated ' + t + ' (Brasília time).'; },
       aindaNao: 'The first collection has not run yet.',
       teste: function (n) { return 'Test phase: ' + n + ' countries collected.'; },
@@ -96,7 +96,7 @@
       semColeta: 'Este país ainda não é coletado na fase de teste.',
       semFonte: 'O GDELT não tem código de fonte para este território.',
       ver: 'Território sem coleta própria. Veja ',
-      abrir: 'Abrir matéria ↗', lerTraduzido: 'Ler traduzido', traduzir: 'Traduzir', estatal: 'Mídia estatal', exilio: 'Mídia no exílio', exterior: 'Exterior', sobrePaises: 'Sobre', original: 'Original',
+      abrir: 'Abrir matéria ↗', estatal: 'Mídia estatal', exilio: 'Mídia no exílio', exterior: 'Exterior', sobrePaises: 'Sobre', original: 'Original',
       atualizado: function (t) { return 'Atualizado em ' + t + ' (horário de Brasília).'; },
       aindaNao: 'A primeira coleta ainda não rodou.',
       teste: function (n) { return 'Fase de teste: ' + n + ' países coletados.'; },
@@ -159,7 +159,7 @@
       semColeta: 'Este país todavía no se recopila en la fase de prueba.',
       semFonte: 'El GDELT no tiene código de fuente para este territorio.',
       ver: 'Territorio sin recopilación propia. Vea ',
-      abrir: 'Abrir la nota ↗', lerTraduzido: 'Leer traducido', traduzir: 'Traducir', estatal: 'Medio estatal', exilio: 'Medio en el exilio', exterior: 'Exterior', sobrePaises: 'Sobre', original: 'Original',
+      abrir: 'Abrir la nota ↗', estatal: 'Medio estatal', exilio: 'Medio en el exilio', exterior: 'Exterior', sobrePaises: 'Sobre', original: 'Original',
       atualizado: function (t) { return 'Actualizado el ' + t + ' (hora de Brasilia).'; },
       aindaNao: 'La primera recopilación todavía no se hizo.',
       teste: function (n) { return 'Fase de prueba: ' + n + ' países recopilados.'; },
@@ -966,16 +966,8 @@
   }
 
   /* ---------- painel ---------- */
-  var ICONE_TRADUZIR = 'M5 4h7M8.5 4v1.5c0 2.6-1.6 4.9-4 6M6 7.5c.9 1.7 2.4 3 4.2 3.7M11 20l4-9 4 9M12.3 17h5.4';
-  function iconeTraduzir() {
-    var ns = 'http://www.w3.org/2000/svg', sv = document.createElementNS(ns, 'svg'), pa = document.createElementNS(ns, 'path');
-    sv.setAttribute('viewBox', '0 0 24 24'); sv.setAttribute('width', '14'); sv.setAttribute('height', '14'); sv.setAttribute('aria-hidden', 'true');
-    pa.setAttribute('d', ICONE_TRADUZIR); pa.setAttribute('fill', 'none'); pa.setAttribute('stroke', 'currentColor');
-    pa.setAttribute('stroke-width', '1.8'); pa.setAttribute('stroke-linecap', 'round'); pa.setAttribute('stroke-linejoin', 'round');
-    sv.appendChild(pa); return sv;
-  }
-  /* Cartão de notícia: o título é o único link para a matéria; numa linha só, veículo · idioma · hora,
-     selos e o atalho de tradução da página. */
+  /* Cartão de notícia: o título é o único link para a matéria; numa linha só, veículo · idioma · hora e selos.
+     Mudança 63: saiu o atalho "Traduzir" (Google Tradutor), a pedido do Kauê; às vezes dava erro. */
   function cartao(it, opc) {
     var exib = tituloExib(it);
     var link = urlSegura(it.url) ? it.url : null;
@@ -996,12 +988,6 @@
       it.midia_estatal ? el('span', { class: 'selo', text: t('estatal') }) : null,
       it.midia_exilio ? el('span', { class: 'selo exilio', text: t('exilio') }) : null
     ]);
-    if (link && it.lc !== estado.l) { // notícia já no idioma da página dispensa o atalho de tradução
-      var tr = el('a', { class: 'traduzir', href: 'https://translate.google.com/translate?sl=auto&tl=' + estado.l + '&u=' + encodeURIComponent(link),
-        target: '_blank', rel: 'noopener', title: t('lerTraduzido'), 'aria-label': t('lerTraduzido') + ': ' + exib });
-      tr.appendChild(iconeTraduzir()); tr.appendChild(document.createTextNode(t('traduzir')));
-      meta.appendChild(tr);
-    }
     filhos.push(meta);
     return el('article', { class: 'item' }, filhos);
   }
