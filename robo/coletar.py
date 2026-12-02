@@ -38,6 +38,7 @@ import re
 import urllib.parse
 import sys
 import time
+import unicodedata
 import zipfile
 
 import requests
@@ -91,12 +92,21 @@ RE_LATINA = re.compile(r"[A-Za-z\u00C0-\u024F]")
 IDIOMAS_COMPACTOS = {"zh", "ja", "ko"}  # escrita densa: a tradução sai bem mais longa que o original
 
 
+def _sem_acento(s):
+    return "".join(ch for ch in unicodedata.normalize("NFD", s) if unicodedata.category(ch) != "Mn")
+
+
 def limpar_titulo(titulo, dominio):
-    """Tira do fim do título o nome do site ou da editoria ("... — DSnews.ua", "... | Reuters", "... - Mundo")."""
+    """Tira do fim do título o nome do site ou da editoria ("... — DSnews.ua", "... | Reuters", "... - Mundo")
+    e, desde a mudança 64, do começo ("El Telégrafo - ...", "Diario HOY | ...")."""
     rotulos = dominio.split(".")
     raiz = rotulos[-2] if len(rotulos) >= 2 else rotulos[0]
     if len(rotulos) >= 3 and len(raiz) <= 3:  # ex.: bbc.co.uk, folha.com.br
         raiz = rotulos[-3]
+    partes = re.split(r"\s+[|—–-]\s+", titulo, maxsplit=1)
+    if len(partes) == 2 and len(partes[0].split()) <= 4 and len(raiz) >= 3 \
+            and raiz.lower() in _sem_acento(partes[0]).lower().replace(" ", "") and len(partes[1].split()) >= 3:
+        titulo = partes[1].strip()
     for _ in range(2):
         partes = re.split(r"\s+[|—–-]\s+", titulo)
         if len(partes) < 2:
@@ -526,6 +536,8 @@ def traduzir(itens, anteriores, log):
     cache, hoje, do_cache = carregar_cache_trad(), agora().strftime("%Y-%m-%d"), 0
     for it in itens:  # reaproveita as traduções já feitas (da notícia ou do mesmo título visto antes)
         p = anteriores.get(it["id"])
+        if p and p.get("titulo_original") != it.get("titulo_original"):
+            p = None  # o título foi limpo de outro jeito (ex.: nome do veículo no começo): traduz de novo
         if p and p.get("tv") == TRAD_VERSAO:
             it["titulo_en"] = it.get("titulo_en") or p.get("titulo_en")
             it["titulo_pt"] = it.get("titulo_pt") or p.get("titulo_pt")
@@ -736,7 +748,7 @@ def traduzir(itens, anteriores, log):
             if it.get("lc") != "en" and it.get("titulo_en"):
                 it["titulo_en"] = limpar_traducao(it["titulo_en"], "en")
             if it.get("lc") != "pt" and it.get("titulo_pt"):
-                it["titulo_pt"] = limpar_traducao(it["titulo_pt"], "pt")
+                it["titulo_pt"] = limpar_traducao(it["titulo_pt"], "pt", it.get("titulo_original"), it.get("lc"))
             if it.get("lc") != "es" and it.get("titulo_es"):
                 it["titulo_es"] = limpar_traducao(it["titulo_es"], "es")
     except Exception as e:  # noqa: BLE001
@@ -958,10 +970,14 @@ def main():
             continue  # correções de país valem também para o histórico
         if casa(bloqueio, dom, host):
             continue
-        candidatas[id_] = dict(it, titulo_original=limpar_titulo(it["titulo_original"], dom), midia_estatal=casa(estatal, dom, host),
+        titulo_limpo = limpar_titulo(it["titulo_original"], dom)
+        candidatas[id_] = dict(it, titulo_original=titulo_limpo, midia_estatal=casa(estatal, dom, host),
                                midia_exilio=casa(exilio, dom, host), areas=it.get("areas", []),
                                veiculo_nome=fonte[1] if fonte else None)
         candidatas[id_].pop("extra_area", None)
+        if titulo_limpo != it["titulo_original"]:  # limpeza nova do título (mudança 64): as traduções antigas saem
+            for k in ("titulo_en", "titulo_pt", "titulo_es", "tv"):
+                candidatas[id_].pop(k, None)
     por_pais = {}
     for it in candidatas.values():
         if ler_iso(it["visto_em"]) >= limite:

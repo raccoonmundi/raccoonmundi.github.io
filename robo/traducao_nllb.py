@@ -88,6 +88,19 @@ _TROCAS = [  # (Portugal, Brasil); casa palavra inteira e respeita maiúscula in
     ("comboios de passageiros", "trens de passageiros"), ("caminhos de ferro", "ferrovias"),
     ("caminho de ferro", "ferrovia"), ("autarquias", "prefeituras"),
     ("vossas", "suas"), ("vossos", "seus"), ("vossa", "sua"), ("vosso", "seu"), ("connosco", "conosco"),
+
+    # mudança 64: grafia de Portugal anterior ao acordo e espanhol que passa direto no espanhol -> português
+    ("bebé", "bebê"), ("bebés", "bebês"), ("acta", "ata"), ("actas", "atas"), ("acto", "ato"), ("actos", "atos"),
+    ("activo", "ativo"), ("activa", "ativa"), ("activos", "ativos"), ("activas", "ativas"), ("actividade", "atividade"),
+    ("actividades", "atividades"), ("actual", "atual"), ("actuais", "atuais"), ("actualmente", "atualmente"),
+    ("director", "diretor"), ("directora", "diretora"), ("directores", "diretores"), ("direcção", "direção"),
+    ("acção", "ação"), ("acções", "ações"), ("colectivo", "coletivo"), ("colectiva", "coletiva"), ("objectivo", "objetivo"),
+    ("objectivos", "objetivos"), ("selecção", "seleção"), ("protecção", "proteção"), ("Egipto", "Egito"),
+    ("excepção", "exceção"), ("efectivo", "efetivo"), ("efectivos", "efetivos"), ("afectado", "afetado"),
+    ("afectada", "afetada"), ("afectados", "afetados"), ("afectadas", "afetadas"), ("afecta", "afeta"), ("afectam", "afetam"),
+    ("afectações", "afetações"), ("reforestar", "reflorestar"), ("canciller", "chanceler"), ("cancilleres", "chanceleres"),
+    ("presunto", "suposto"), ("presunta", "suposta"), ("presuntos", "supostos"), ("presuntas", "supostas"),
+    ("dicta", "decreta"), ("dictam", "decretam"), ("dictou", "decretou"), ("dictaram", "decretaram"), ("dictar", "decretar"),
 ]
 _MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro",
           "Novembro", "Dezembro"]
@@ -125,6 +138,13 @@ def portugues_do_brasil(t):
                _gerundio, t, flags=re.I)
     # "X prepara-se" -> "X se prepara" (no Brasil o pronome vem antes, menos no começo da frase)
     t = re.sub(r"(?<=[\w,]) (\w+)-se\b", r" se \1", t)
+    # "apresenta a sua renúncia" -> "apresenta sua renúncia"; "O seu nível" -> "Seu nível" (mudança 64).
+    # Só artigo e possessivo do mesmo gênero: "a seus aliados" (preposição) fica como está.
+    def _sem_artigo(m):
+        pos = m.group(2)
+        return pos[0].upper() + pos[1:] if m.group(1)[0].isupper() else pos
+    t = re.sub(r"(?<![\w-])(as?|As?) (suas?|nossas?)\b", _sem_artigo, t)
+    t = re.sub(r"(?<![\w-])(os?|Os?) (seus?|nossos?)\b", _sem_artigo, t)
     for m in _MESES:  # mês com maiúscula no meio da frase -> minúscula
         t = re.sub(r"(?<=[\w,] )" + m + r"\b", m.lower(), t)
     return t
@@ -212,9 +232,29 @@ class TradutorNLLB:
         return en, pt
 
 
-def limpar_traducao(t, para):
+_DO_ESPANHOL = [  # (palavra no original em espanhol, o que o NLLB escreveu, o certo no Brasil) — mudança 64
+    (r"alcald[ií]a", r"\bC[âa]mara [Mm]unicipal\b", "Prefeitura"),
+    (r"alcald(e|esa)s?\b", r"\bpresidentes? da [Cc][âa]mara( [Mm]unicipal)?\b", "prefeito"),
+    (r"damnificad", r"\bdanificad(?=[oa]s?\b)", "atingid"),
+    (r"lavado de (activos|dinero)", r"\blavagem de (activos|ativos)\b", "lavagem de dinheiro"),
+]
+
+
+def corrigir_do_espanhol(pt, original):
+    """Falsos amigos que só dá para corrigir olhando o original em espanhol."""
+    for no_original, errado, certo in _DO_ESPANHOL:
+        if re.search(no_original, original or "", flags=re.I):
+            pt = re.sub(errado, certo, pt)
+    return pt
+
+
+def limpar_traducao(t, para, original=None, de=None):
     """Limpeza leve e idempotente, aplicada também às traduções já guardadas (não precisa retraduzir)."""
     if not t:
         return t
     t = re.sub(r"\s{2,}", " ", _sem_notas(t))
-    return portugues_do_brasil(t) if para == "pt" else t
+    if para == "pt":
+        if de == "es":
+            t = corrigir_do_espanhol(t, original)
+        t = portugues_do_brasil(t)
+    return t
