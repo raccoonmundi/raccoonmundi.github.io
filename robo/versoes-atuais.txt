@@ -51,7 +51,7 @@ rich==15.0.0
 sacremoses==0.1.1
 safetensors==0.8.0
 sentencepiece==0.2.3
-setuptools==78.1.0
+setuptools==84.1.0
 shapely==2.2.0
 shellingham==1.5.4
 smart-open==10.0.1
