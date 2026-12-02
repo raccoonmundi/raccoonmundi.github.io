@@ -1,0 +1,11 @@
+# Pacotes do job coletar (mudança 72). O lock com versões e hashes é robo/requirements.lock,
+# gerado pelo workflow "Travar dependências" (Python 3.12, Ubuntu) e conferido antes de entrar no main.
+-c versoes-atuais.txt
+
+requests
+shapely
+argostranslate==1.11.0          # tradutor de reserva (inglês e português)
+torch==2.15.0+cpu               # CPU; vem do índice do PyTorch (download.pytorch.org/whl/cpu)
+ctranslate2==4.9.1              # tradutor NLLB (mudança 48)
+transformers==5.24.1
+sentencepiece==0.2.3

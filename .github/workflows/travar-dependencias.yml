@@ -1,0 +1,48 @@
+name: Travar dependências
+
+# Mudança 72 (segurança, item 1): gera robo/requirements.lock (versões exatas e hashes) em Python 3.12 no
+# Ubuntu, a partir de robo/requirements.in, e mostra o resultado no log. Não grava nada no repositório:
+# o lock é conferido e gravado à mão. Mostra também a revisão atual do modelo NLLB no Hugging Face.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  travar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Gerar o lock
+        run: |
+          pip install pip-tools==7.7.0
+          pip-compile --generate-hashes --allow-unsafe --quiet --no-emit-index-url \
+            --index-url https://pypi.org/simple --extra-index-url https://download.pytorch.org/whl/cpu \
+            --output-file robo/requirements.lock robo/requirements.in
+
+      - name: Mostrar o lock e a revisão do NLLB
+        run: |
+          echo "=== INICIO requirements.lock ==="
+          cat robo/requirements.lock
+          echo "=== FIM requirements.lock ==="
+          python - <<'PY'
+          import json, urllib.request
+          d = json.load(urllib.request.urlopen("https://huggingface.co/api/models/facebook/nllb-200-distilled-1.3B", timeout=60))
+          print("NLLB_REVISAO=" + d["sha"])
+          PY
+
+      - name: Testar a instalação com o lock (só com hashes, sem dependências fora dele)
+        run: |
+          python -m venv /tmp/teste
+          /tmp/teste/bin/pip install --require-hashes --no-deps -r robo/requirements.lock \
+            --extra-index-url https://download.pytorch.org/whl/cpu
+          /tmp/teste/bin/python -c "import torch, ctranslate2, transformers, argostranslate, shapely, requests; print('ok', torch.__version__)"
