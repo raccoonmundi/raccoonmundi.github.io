@@ -121,8 +121,8 @@ def ler_iso(s):
     return dt.datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
 
 
-def ler_carimbo(c):
-    return dt.datetime.strptime(c, "%Y%m%d%H%M%S").replace(tzinfo=dt.timezone.utc)
+def ler_carimbo(c):  # aceita "20261202091500" e "20261202091500t" (contagem do fluxo traduzido, mudança 62)
+    return dt.datetime.strptime(c[:14], "%Y%m%d%H%M%S").replace(tzinfo=dt.timezone.utc)
 
 
 def carregar(nome, padrao):
@@ -248,18 +248,23 @@ def carimbos_desde(ultimo, desde):
     return out
 
 
+MOTIVO_FALHA = {}  # (carimbo, traduzido) -> "404" ou o erro; vai para o log (mudança 62)
+
+
 def baixar_gkg(pedido):
     carimbo, traduzido = pedido
     nome = f"{carimbo}.{'translation.' if traduzido else ''}gkg.csv.zip"
     for tentativa in range(3):
         try:
             r = baixar(BASE + nome)
-            if r.status_code == 404:
+            if r.status_code == 404:  # o GDELT anuncia o arquivo um pouco antes de ele existir: fica para a próxima rodada
+                MOTIVO_FALHA[pedido] = "404"
                 return carimbo, traduzido, None
             r.raise_for_status()
             with zipfile.ZipFile(io.BytesIO(r.content)) as z:
                 return carimbo, traduzido, z.read(z.namelist()[0]).decode("utf-8", errors="replace")
-        except Exception:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001
+            MOTIVO_FALHA[pedido] = type(e).__name__
             time.sleep(5 * (tentativa + 1))
     return carimbo, traduzido, None
 
@@ -836,18 +841,38 @@ def main():
         pedidos += [(c, traduzido) for c in novos]
         resumo_fluxos.append(f"{'traduzido' if traduzido else 'inglês'}: {len(novos)} (último {u}, desde {iso_utc(desde_f)})")
     ultimo, ultimo_trad = ultimos[False], ultimos[True]
-    log(f"{len(pedidos)} arquivos de 15 min para ler — " + "; ".join(resumo_fluxos))
+    # Mudança 62: arquivo que não veio numa rodada (quase sempre 404: o GDELT anuncia antes de publicar) volta nas
+    # rodadas seguintes, enquanto estiver dentro da janela. Antes, o marcador andava e o arquivo se perdia de vez.
+    repescagem = []
+    if continua:
+        if "faltando" in anterior:
+            perdidos = [(c, bool(t)) for c, t in anterior["faltando"]]
+        else:  # primeira rodada com a repescagem: relê a janela inteira uma vez, para recuperar o que se perdeu antes
+            perdidos = [(c, t) for t in (False, True) for c in carimbos_desde(ultimos[t], desde)]
+            log("Primeira rodada com a repescagem: relendo as últimas "
+                f"{cfg['horas_por_execucao_max']} h dos dois fluxos para recuperar arquivos perdidos.")
+        for p in perdidos:
+            if p not in pedidos and p not in repescagem and ler_carimbo(p[0]) >= desde:
+                repescagem.append(p)
+    pedidos += repescagem
+    log(f"{len(pedidos)} arquivos de 15 min para ler — " + "; ".join(resumo_fluxos)
+        + (f"; de novo, os que faltaram antes: {len(repescagem)}" if repescagem else ""))
 
     # 2. lê os arquivos e separa as matérias geopolíticas da imprensa de cada país
     candidatas, contagem, soma_tom, n_registros, n_arquivos = {}, {}, {}, 0, 0
+    falharam = []
     with cf.ThreadPoolExecutor(max_workers=8) as ex:
         for carimbo, traduzido, texto in ex.map(baixar_gkg, pedidos):
             if texto is None:
+                falharam.append((carimbo, traduzido))
                 continue
             n_arquivos += 1
             quando = iso_utc(ler_carimbo(carimbo))
-            cont_arq = contagem.setdefault(carimbo, {})
-            tom_arq = soma_tom.setdefault(carimbo, {})
+            # contagem por arquivo e por fluxo: o inglês e o traduzido do mesmo horário chegam em rodadas diferentes
+            # e, com a mesma chave, o segundo apagava o primeiro (mudança 62)
+            chave_arq = carimbo + ("t" if traduzido else "")
+            cont_arq = contagem.setdefault(chave_arq, {})
+            tom_arq = soma_tom.setdefault(chave_arq, {})
             for linha in texto.splitlines():
                 c = linha.split("\t")
                 if len(c) < 27 or c[2] != "1":
@@ -1002,6 +1027,13 @@ def main():
                 itens.append(it)
                 no_mapa.add(it["id"])
 
+    # arquivos que não vieram: ficam guardados para as próximas rodadas (mudança 62)
+    recuperados = [p for p in repescagem if p not in falharam]
+    faltando = sorted([c, t] for c, t in falharam if ler_carimbo(c) >= desde)
+    if falharam or recuperados:
+        desc = ", ".join(f"{c[8:10]}:{c[10:12]}{' trad.' if t else ''} ({MOTIVO_FALHA.get((c, t), '?')})" for c, t in sorted(falharam))
+        log(f"Arquivos que não vieram: {len(falharam)}{' — ' + desc if desc else ''}; recuperados de rodadas anteriores: {len(recuperados)}")
+
     # 4. volume das últimas 24 h: soma das contagens por arquivo de 15 min, guardadas entre execuções
     contagens = {k: v for k, v in (anterior.get("contagens", {}) if mesma_regra else {}).items()
                  if ler_carimbo(k) >= t_agora - dt.timedelta(hours=24)}  # regra de fontes nova: o volume recomeça
@@ -1054,6 +1086,7 @@ def main():
         "janela_h": cfg["janela_horas"],
         "ultimo_arquivo": ultimo,
         "ultimo_arquivo_traducao": ultimo_trad,
+        "faltando": faltando,
         "paises_coletados": sorted(alvo),
         "volume": volume,
         "relatorio": relatorio,

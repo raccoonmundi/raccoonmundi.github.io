@@ -65,8 +65,8 @@ def ler_iso(s):
     return dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 
-def ler_carimbo(c):
-    return dt.datetime.strptime(c, "%Y%m%d%H%M%S").replace(tzinfo=dt.timezone.utc)
+def ler_carimbo(c):  # aceita a chave do fluxo traduzido ("...t"), desde a mudança 62
+    return dt.datetime.strptime(c[:14], "%Y%m%d%H%M%S").replace(tzinfo=dt.timezone.utc)
 
 
 def carregar(nome):
