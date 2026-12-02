@@ -240,12 +240,19 @@ _DO_ESPANHOL = [  # (palavra no original em espanhol, o que o NLLB escreveu, o c
 ]
 
 
-def corrigir_do_espanhol(pt, original):
+_DO_ESPANHOL_EN = [  # o mesmo, no inglês
+    (r"damnificad", r"\b(?:families|people|residents|homes) damaged\b", lambda m: m.group(0).replace("damaged", "affected")),
+    (r"\bcanciller", r"\b[Cc]anciller\b", "Foreign Minister"),
+    (r"lavado de (activos|dinero)", r"\blaundering of assets\b|\basset laundering\b", "money laundering"),
+]
+
+
+def corrigir_do_espanhol(texto, original, para="pt"):
     """Falsos amigos que só dá para corrigir olhando o original em espanhol."""
-    for no_original, errado, certo in _DO_ESPANHOL:
+    for no_original, errado, certo in (_DO_ESPANHOL if para == "pt" else _DO_ESPANHOL_EN):
         if re.search(no_original, original or "", flags=re.I):
-            pt = re.sub(errado, certo, pt)
-    return pt
+            texto = re.sub(errado, certo, texto)
+    return texto
 
 
 def limpar_traducao(t, para, original=None, de=None):
@@ -253,8 +260,8 @@ def limpar_traducao(t, para, original=None, de=None):
     if not t:
         return t
     t = re.sub(r"\s{2,}", " ", _sem_notas(t))
+    if de == "es" and para in ("pt", "en"):
+        t = corrigir_do_espanhol(t, original, para)
     if para == "pt":
-        if de == "es":
-            t = corrigir_do_espanhol(t, original)
         t = portugues_do_brasil(t)
     return t

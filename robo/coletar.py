@@ -746,7 +746,7 @@ def traduzir(itens, anteriores, log):
         from traducao_nllb import limpar_traducao
         for it in itens:
             if it.get("lc") != "en" and it.get("titulo_en"):
-                it["titulo_en"] = limpar_traducao(it["titulo_en"], "en")
+                it["titulo_en"] = limpar_traducao(it["titulo_en"], "en", it.get("titulo_original"), it.get("lc"))
             if it.get("lc") != "pt" and it.get("titulo_pt"):
                 it["titulo_pt"] = limpar_traducao(it["titulo_pt"], "pt", it.get("titulo_original"), it.get("lc"))
             if it.get("lc") != "es" and it.get("titulo_es"):
