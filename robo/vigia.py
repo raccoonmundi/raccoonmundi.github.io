@@ -1,10 +1,10 @@
 """Vigia do robô: abre um aviso (issue no GitHub) quando algo acontece, sem precisar do Claude rodando.
 
-O GitHub manda e-mail e notificação no app para o Kauê (a issue é atribuída a ele e o menciona).
+O GitHub manda e-mail e notificação no app para o mantenedor (a issue é atribuída a ele e o menciona).
 Quando ele chamar o Claude, o Claude lê as issues abertas (etiqueta "aviso-robo") e propõe a mudança.
 Nada aqui muda o mapa: a classificação de conflitos continua curada.
 
-Três avisos (pedido do Kauê em 01/12/2026):
+Três avisos (pedido de 01/12/2026):
   noticias  1. possível ataque ou escalada: um país hoje "sem conflito" ou "em tensão" aparece em notícias
                de ataque (míssil, bombardeio, invasão...) de 3+ veículos de 2+ países nas últimas 6 h;
             2. país sem notícias: um país com muita notícia ficou 8 h sem nenhuma matéria, ou qualquer país
@@ -30,6 +30,10 @@ import urllib.request
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DONO = os.environ.get("AVISO_PARA", "KaueMB23")  # quem recebe os avisos (login do GitHub)
+# Mudança 74 (segurança, item 4): o repositório é público e qualquer conta pode comentar em issue aberta.
+# As issues de aviso são travadas ao abrir (só quem tem escrita comenta) e o vigia só considera o que o
+# próprio robô escreveu.
+BOT = "github-actions[bot]"
 ETIQUETA = "aviso-robo"
 ENSAIO = False
 
@@ -99,11 +103,51 @@ def chave_de(issue):
     return m.group(1) if m else None
 
 
+def do_robo(x):
+    return (x.get("user") or {}).get("login") == BOT
+
+
 def achar(chave, estado="open"):
     for i in avisos(estado):
-        if chave_de(i) == chave and "pull_request" not in i:
+        if chave_de(i) == chave and "pull_request" not in i and do_robo(i):
             return i
     return None
+
+
+def travar(issue):
+    """Só quem tem escrita no repositório comenta numa issue travada (o robô continua comentando)."""
+    if issue.get("locked"):
+        return
+    try:
+        api(f"issues/{issue['number']}/lock", "PUT", {"lock_reason": "resolved"})
+        print(f"Aviso #{issue['number']} travado para comentários de fora")
+    except Exception as e:  # não impede o aviso
+        print(f"Não deu para travar o aviso #{issue['number']} ({type(e).__name__})")
+
+
+def travar_abertos():
+    for i in avisos():
+        if do_robo(i) and "pull_request" not in i:
+            travar(i)
+
+
+def comentarios_do_robo(issue):
+    return [c for c in api(f"issues/{issue['number']}/comments?per_page=100") or [] if do_robo(c)]
+
+
+def seguro_md(texto):
+    """Texto de terceiros (títulos) dentro do Markdown da issue: sem links, imagens ou HTML embutidos,
+    sem mencionar ninguém (@) e sem virar referência a issue (#123)."""
+    texto = re.sub(r"\s+", " ", str(texto or "")).strip()[:300]
+    texto = re.sub(r"[\\`*_{}\[\]()<>|!~]", lambda m: "\\" + m.group(0), texto)
+    return re.sub(r"([@#])(?=\w)", "\\1\u200b", texto)
+
+
+def url_md(url):
+    partes = urllib.parse.urlsplit(str(url or ""))
+    if partes.scheme not in ("http", "https") or not partes.netloc:
+        return ""
+    return "<" + urllib.parse.quote(url, safe=":/?#[]@!$&'*+,;=%-._~") + ">"
 
 
 def horas_desde(iso):
@@ -114,6 +158,8 @@ def abrir(chave, titulo, texto, tipo):
     corpo = f"{texto}\n\n@{DONO}\n\n<!-- aviso:{chave} -->"
     i = api("issues", "POST", {"title": titulo, "body": corpo, "labels": [ETIQUETA, tipo], "assignees": [DONO]})
     print(f"Aviso aberto: {titulo} {i.get('html_url', '')}")
+    if i.get("number"):
+        travar(i)
     return i
 
 
@@ -178,7 +224,10 @@ def possiveis_ataques(noticias, conflitos, paises):
 def linha_noticia(it, paises):
     titulo = it.get("titulo_pt") or it.get("titulo_en") or it["titulo_original"]
     fonte = paises.get(it["pais"], {}).get("nome_pt", it["pais"])
-    return f"- [{titulo}]({it['url']}) — {it.get('veiculo_nome') or it['veiculo']} ({fonte}), {it['visto_em'][11:16]} UTC"
+    veiculo = seguro_md(it.get("veiculo_nome") or it["veiculo"])
+    url = url_md(it.get("url"))
+    texto = f"[{seguro_md(titulo)}]({url})" if url else seguro_md(titulo)
+    return f"- {texto} — {veiculo} ({seguro_md(fonte)}), {it['visto_em'][11:16]} UTC"
 
 
 def avisar_ataques(achados, paises):
@@ -194,8 +243,8 @@ def avisar_ataques(achados, paises):
               else "Nenhuma das agências de referência (AP, Reuters, AFP) apareceu entre as fontes ainda.")
         aberto = achar(chave)
         if aberto:
-            ja = (aberto.get("body") or "") + "".join(c.get("body") or "" for c in api(f"issues/{aberto['number']}/comments?per_page=100"))
-            novas = [i for i in a["itens"] if i["url"] not in ja]
+            ja = (aberto.get("body") or "") + "".join(c.get("body") or "" for c in comentarios_do_robo(aberto))
+            novas = [i for i in a["itens"] if i["url"] not in ja and url_md(i["url"]) not in ja]
             if novas and horas_desde(aberto["updated_at"]) >= INTERVALO_COMENTARIO_H:
                 comentar(aberto, f"Mais {len(novas)} notícias:\n\n" + "\n".join(linha_noticia(i, paises) for i in novas[:12]) + f"\n\n{ag}")
             continue
@@ -313,6 +362,7 @@ def main():
     if a.modo == "robo":
         avisar_robo(a.resultado)
         return
+    travar_abertos()
     noticias, conflitos, paises = carregar("noticias.json"), carregar("conflitos.json"), carregar("paises.json")
     achados = possiveis_ataques(noticias, conflitos, paises)
     print(f"Possível ataque: {', '.join(sorted(achados)) or 'nada'}")

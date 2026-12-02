@@ -178,13 +178,13 @@ Se o projeto passar a ter fins lucrativos, trocar por um tradutor pago (ver `cla
 
 ## Avisos do robô (vigia)
 
-A cada rodada, `robo/vigia.py` confere três coisas e, se for o caso, abre uma issue com a etiqueta `aviso-robo`, atribuída ao Kauê (o GitHub manda e-mail e notificação no app):
+A cada rodada, `robo/vigia.py` confere três coisas e, se for o caso, abre uma issue com a etiqueta `aviso-robo`, atribuída ao mantenedor (o GitHub manda e-mail e notificação no app):
 
 1. **Possível ataque ou escalada:** um país hoje sem conflito ou em tensão aparece em notícias de ataque (míssil, bombardeio, invasão...) de 3+ veículos de 2+ países nas últimas 6 h. Títulos que citam uma guerra já marcada no mapa são ignorados. Fica aberta até alguém fechar.
 2. **País sem notícias:** país com muita notícia que ficou 8 h zerado, ou qualquer país da fase de testes ~24 h zerado. Fecha sozinha quando as notícias voltam.
 3. **Robô falhando:** 3 rodadas seguidas com a coleta falhando. Fecha sozinha quando o robô volta.
 
-Cada assunto tem um aviso só (novidades entram como comentário, no máximo a cada 3 h). Os avisos não mudam o mapa: a classificação de conflitos continua curada (o Claude lê as issues abertas e propõe). Teste: aba Actions › Atualizar mapa › Run workflow, com `teste_aviso` = `sim`.
+Cada assunto tem um aviso só (novidades entram como comentário, no máximo a cada 3 h). Segurança (mudança 74): a issue é travada ao abrir (só quem tem escrita no repositório comenta), o vigia só considera issues e comentários do próprio robô (`github-actions[bot]`) e os títulos de terceiros entram escapados (sem links, imagens ou HTML embutidos, sem @menção e sem referência a issue). Quem lê os avisos considera só o que o robô escreveu. Os avisos não mudam o mapa: a classificação de conflitos continua curada (o Claude lê as issues abertas e propõe). Teste: aba Actions › Atualizar mapa › Run workflow, com `teste_aviso` = `sim`.
 
 ## Quase em tempo real
 
