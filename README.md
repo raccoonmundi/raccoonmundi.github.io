@@ -57,6 +57,13 @@ npx mapshaper -i /tmp/geo_disputadas_full.geojson -simplify 60% keep-shapes -o s
 
 Mapa: Raccoon Mundi, com dados do Natural Earth e do GDELT.
 
+## Arquivos do GDELT que faltam (mudança 62)
+
+O GDELT anuncia o arquivo de 15 min (lastupdate) um pouco antes de publicá-lo, e o fluxo traduzido às vezes atrasa mais de uma hora.
+Arquivo que volta 404 (ou dá erro) fica em `faltando`, no noticias.json, e é pedido de novo nas rodadas seguintes enquanto estiver
+nas últimas 13 h; o log mostra "Arquivos que não vieram" e quantos foram recuperados. As contagens por arquivo (volume, tom e o vigia)
+separam os dois fluxos: chave `AAAAMMDDhhmmss` para o inglês e `AAAAMMDDhhmmsst` para o traduzido.
+
 ## Fase 1 por regiões (mudança 60)
 
 A coleta abre região por região (pedido do Kauê em 01/12/2026). Primeira: **América do Sul**. Para abrir uma região:
@@ -95,6 +102,7 @@ Desde 01/12/2026 (mudança 48), o tradutor principal é o **NLLB-200 distilled 1
 - **Inglês:** direto do título original.
 - **Português:** direto do original para línguas próximas (espanhol, francês, italiano, romeno, catalão, galego) e, das outras, a partir do inglês do NLLB (o direto inverteu o sentido no hebraico). Ajustado para o português do Brasil (Irão → Irã, Médio Oriente → Oriente Médio, "está a praticar" → "está praticando"…).
 - **Espanhol (mudança 59):** direto do original para português, francês, italiano, romeno, catalão, galego e inglês; das outras línguas, a partir do inglês. Etapa à parte, só pelo NLLB: o que não sair fica para a próxima rodada, e o site mostra o inglês enquanto isso. Títulos em espanhol ficam como estão.
+- **Falsos amigos do espanhol (mudança 64):** o NLLB às vezes deixa passar palavras em espanhol no português ("dicta", "presuntos", "activos") e grafia de Portugal ("a sua equipe", "bebé", "Câmara Municipal" para alcaldía). A limpeza corrige a cada rodada, inclusive nas traduções guardadas; os casos que dependem do original ficam em `_DO_ESPANHOL` (e `_DO_ESPANHOL_EN`) em `robo/traducao_nllb.py`.
 - **Título dividido** em ":" ou travessão só quando as duas partes têm 3+ palavras (parte curta sozinha vira lixo).
 - **Reserva:** o Argos Translate traduz o que o NLLB não traduziu e o chinês (o NLLB inventa nomes em chinês).
 - **China (mudança 49):** as notícias em chinês ficam de fora; entram as edições em inglês, espanhol, russo etc. dos próprios veículos chineses (Xinhua, China Daily, Global Times, CGTN…). Regra em `robo/config.json`, `idiomas_fora_por_pais`.
