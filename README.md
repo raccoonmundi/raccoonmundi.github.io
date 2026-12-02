@@ -26,13 +26,14 @@ Links diretos para usar nos posts:
 Na aba **Actions**, abra **Atualizar mapa** e clique em **Run workflow**. Para coletar só alguns países, informe os códigos (ex.: `US,BR,IR`).
 O resultado de cada execução (países, quantidade de notícias, idiomas e traduções) aparece no resumo da execução.
 
-O workflow também roda sozinho quando algo muda em `site/` ou `robo/`. A coleta 2x por dia entra na Fase 1: basta tirar o `#` das linhas `schedule` em `.github/workflows/atualizar.yml`.
+O workflow também roda sozinho a cada 15 minutos (revezamento, mais abaixo) e quando algo muda em `site/` ou `robo/`.
 
 ## Ajustes comuns
 
 | O que mudar | Onde |
 | --- | --- |
-| Passar da fase de teste (11 países, com a Costa Rica desde 01/12/2026) para todos | `robo/config.json`: `"modo": "completo"` |
+| Abrir uma região da Fase 1 (1.1, 1.2…) | Passo a passo em "Fase 1 por regiões", mais abaixo |
+| Passar da fase de teste (23 países em 02/12/2026) para todos, no fim da Fase 1 | `robo/config.json`: `"modo": "completo"` |
 | Lista de mídia estatal ou sites bloqueados | `robo/config.json`: `midia_estatal`, `bloqueio` |
 | Temas geopolíticos do GDELT que contam | `robo/config.json`: `temas_fortes` (valem 2 pontos) e `temas_gerais` (1 ponto) |
 | Temas em foco | `site/data/temas.json` (a rodada do Raccoon Mundi mantém). Cada tema lista países e grupos de nomes: a matéria precisa citar ao menos um nome de cada grupo |
@@ -64,9 +65,32 @@ Arquivo que volta 404 (ou dá erro) fica em `faltando`, no noticias.json, e é p
 nas últimas 13 h; o log mostra "Arquivos que não vieram" e quantos foram recuperados. As contagens por arquivo (volume, tom e o vigia)
 separam os dois fluxos: chave `AAAAMMDDhhmmss` para o inglês e `AAAAMMDDhhmmsst` para o traduzido.
 
-## Fase 1 por regiões (mudança 60)
+## Fase 1 por regiões (mudanças 60 e 66)
 
-A coleta abre região por região (pedido do Kauê em 01/12/2026). Primeira: **América do Sul**. Para abrir uma região:
+A coleta abre região por região (pedido do Kauê em 01/12/2026), e cada região é uma subfase: Fase 1.1, 1.2 e assim por diante (pedido do Kauê em 02/12/2026).
+A ordem a partir da 1.2 é uma proposta de 02/12/2026, ainda a confirmar com o Kauê:
+
+| Fase | Região | Situação |
+| --- | --- | --- |
+| 1.1 | América do Sul | No ar desde 01/12/2026: 177 veículos em 12 territórios, mais o Brasil, que já estava |
+| 1.2 | Oriente Médio | Israel e Irã já coletados |
+| 1.3 | Europa Oriental | Ucrânia já coletada |
+| 1.4 | Leste Asiático | China já coletada |
+| 1.5 | América do Norte | EUA já coletados |
+| 1.6 | América Central e Caribe | Costa Rica já coletada |
+| 1.7 | Europa Ocidental | Alemanha já coletada |
+| 1.8 | Europa Central e Bálcãs | |
+| 1.9 | Cáucaso e Ásia Central | |
+| 1.10 | Sul da Ásia | Índia já coletada |
+| 1.11 | Sudeste Asiático | |
+| 1.12 | Norte da África | |
+| 1.13 | Chifre da África e África Oriental | |
+| 1.14 | Sahel e África Ocidental | Nigéria já coletada |
+| 1.15 | África Central e Austral | |
+| 1.16 | Oceania | |
+| — | Rússia | Região de um país só, coletada desde a Fase 0 |
+
+Para abrir uma região:
 1. `robo/fontes.json`: só os **principais** veículos de cada país (domínio → nome; o domínio mais específico vence). Regra do Kauê (01/12/2026): os grandes nacionais e, no máximo, os grandes jornais regionais, como Folha, Metrópoles, GZH e Estado de Minas no Brasil; sites pequenos, regionais menores e partidários ficam de fora.
 2. `robo/config.json`: os países em `paises_teste`, a mídia estatal em `midia_estatal` e a data de entrada em `paises_estreia`
    (nos 7 primeiros dias, o vigia não avisa "24 h sem notícias" daquele país; territórios como as Malvinas ficam em `silencio_ignorar`).
