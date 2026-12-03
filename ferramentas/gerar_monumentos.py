@@ -1239,9 +1239,19 @@ def com_espanhol(m):
     return d
 
 
+MARAVILHAS = {"grande-muralha", "petra", "cristo-redentor", "machu-picchu", "chichen-itza", "coliseu", "taj-mahal"}
+
+
 def main():
     caminho = os.path.join(RAIZ, "site", "data", "monumentos.json")
     lista = [com_espanhol(dict(m)) for m in [dict(m) for m in ORIGINAIS] + paises() + lote2() + estados()]
+    # Mudança 88: as 7 maravilhas do mundo moderno (votação de 2007) aparecem sempre; as outras referências, só com o
+    # país (ou um estado dele) selecionado, como já acontecia com as dos estados do Brasil.
+    for m in lista:
+        if m["id"] in MARAVILHAS:
+            m["maravilha"] = True
+            m["prio"] = 1
+    assert sum(1 for m in lista if m.get("maravilha")) == len(MARAVILHAS), "falta maravilha"
     ids = [m["id"] for m in lista]
     assert len(ids) == len(set(ids)), "id repetido"
     saida = {

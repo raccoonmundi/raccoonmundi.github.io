@@ -505,7 +505,9 @@
     MON.forEach(function (m) {
       pecasDe(m);
       var naSelecao = sel.paises.indexOf(m.pais) >= 0 || sel.pais === m.pais;
-      var ligado = m.nivel === 'estado' ? sel.estado === m.estado : (z >= ZOOM_MONUMENTOS || (naSelecao && z >= ZOOM_MONUMENTOS_SELECAO));
+      // mudança 88: as 7 maravilhas sempre; as outras referências só com o país (ou um estado dele) selecionado
+      var doPaisAberto = estado.sel && (estado.sel.tipo === 'p' || estado.sel.tipo === 'e') && naSelecao;
+      var ligado = m.nivel === 'estado' ? sel.estado === m.estado : m.maravilha ? true : (doPaisAberto && z >= ZOOM_MONUMENTOS_SELECAO);
       if (ligado && !(m.nivel === 'estado' || sel.estado === m.estado) && distanciaKm(centro, m) > alcance) ligado = false; // fora da vista
       if (MONUMENTOS && ligado) candidatos.push({ m: m, sel: m.nivel === 'estado' || naSelecao ? 0 : 1 });
     });
@@ -557,6 +559,7 @@
     return fs.length ? MON_POR_ID[fs[0].properties.m] || null : null;
   }
   function textoMonumento(m) {
+    if (m.maravilha) return el('div', {}, [el('strong', { text: L(m, 'nome') }), el('br'), L(m, 'lugar'), el('br'), el('span', { class: 'dica', text: t('maravilha') })]);
     return el('div', {}, [el('strong', { text: L(m, 'nome') }), el('br'), L(m, 'lugar')]);
   }
 
