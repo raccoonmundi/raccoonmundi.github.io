@@ -125,6 +125,10 @@ Curadas em `ferramentas/gerar_conflitos.py` (listas `LINHAS` e `ZONAS`), que ger
 - **Zonas de combate** (hachura clara, desenho aproximado à mão): Faixa de Gaza, sul do Líbano, área dos houthis no Iêmen, Darfur, frente de Kordofan e Kivu. Mostram onde é a luta, não uma linha de frente exata; clicar abre o conflito. A Ucrânia continua com o mapa do DeepStateMap.
 - Revisar as duas listas na revisão semanal dos conflitos.
 
+## Pontos estratégicos (mudança 83)
+
+Sete passagens marítimas na lente Conflitos (`PONTOS` em `ferramentas/gerar_conflitos.py`, saem em `conflitos.json` → `pontos`): Ormuz, Bab el-Mandeb, Suez, Malaca, Taiwan, Panamá e Bósforo. Cor pela situação: verde aberto, amarelo ameaçado, laranja restrito, vermelho fechado; a dica traz a nota e a data. Em 02/12/2026: Ormuz restrito (o Irã diz que está fechado; tráfego bem abaixo do normal, sem parar), Bab el-Mandeb ameaçado (bloqueio houthi a navios ligados à Arábia Saudita), os outros abertos. Revisar na revisão semanal (UKMTO/JMIC, Lloyd's List).
+
 ## Coleta do GDELT por https (mudança 78)
 
 `data.gdeltproject.org` é um bucket do Google Cloud Storage e só responde por http; o robô lê o mesmo bucket por https em `storage.googleapis.com/data.gdeltproject.org/gdeltv2/`. Se o https falhar, a rodada segue por http e o log mostra "GDELT por https falhou (…)"; a linha "GDELT por https" ou "GDELT por http" de cada rodada diz qual foi usado. Cada zip tem limite de 200 MB baixado e 1 GB descompactado (lido em partes, mesmo que o zip minta o tamanho).

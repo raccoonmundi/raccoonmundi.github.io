@@ -122,6 +122,11 @@
     mapa.setLayoutProperty('eventos-pulso', 'visibility', conf);
     mapa.setLayoutProperty('linhas-apoio', 'visibility', conf);
     mapa.setLayoutProperty('linhas-ataque', 'visibility', conf);
+    mapa.setLayoutProperty('pontos-estr', 'visibility', conf);
+    mapa.setLayoutProperty('pontos-estr-nome', 'visibility', conf);
+    mapa.getSource('pontosEstr').setData({ type: 'FeatureCollection', features: ((D.conf && D.conf.pontos) || []).map(function (p) {
+      return { type: 'Feature', properties: { id: p.id, situacao: p.situacao, nome: L(p, 'nome') }, geometry: { type: 'Point', coordinates: [p.lon, p.lat] } };
+    }) });
     if (!animandoEventos && !MENOS_MOVIMENTO && fs.length) { animandoEventos = true; requestAnimationFrame(animarEventos); }
   }
   var ultimoQuadroEv = 0;
@@ -137,6 +142,13 @@
       mapa.setPaintProperty('alerta-anel', 'circle-stroke-opacity', 0.95 * (1 - g) + 0.05);
     }
     requestAnimationFrame(animarEventos);
+  }
+  function pontoEstrEm(pt) { // mudança 83
+    if (!MAPA_PRONTO || estado.cor !== 'conflitos') return null;
+    var fs = mapa.queryRenderedFeatures([[pt.x - 7, pt.y - 7], [pt.x + 7, pt.y + 7]], { layers: ['pontos-estr'] });
+    if (!fs.length) return null;
+    var id = fs[0].properties.id;
+    return ((D.conf && D.conf.pontos) || []).filter(function (p) { return p.id === id; })[0] || null;
   }
   function linhaEm(pt) { // mudança 82
     if (!MAPA_PRONTO || estado.cor !== 'conflitos') return null;
@@ -170,6 +182,7 @@
         monumentos: { type: 'geojson', data: VAZIO },
         eventos: { type: 'geojson', data: VAZIO },
         linhas: { type: 'geojson', data: G.linhas || VAZIO },
+        pontosEstr: { type: 'geojson', data: VAZIO },
         rotulos: { type: 'geojson', data: VAZIO }
       },
       layers: [
@@ -227,6 +240,13 @@
           paint: { 'line-color': '#6b6f76', 'line-width': 1.6, 'line-opacity': 0.85, 'line-dasharray': [0.6, 2.2] } },
         { id: 'linhas-ataque', type: 'line', source: 'linhas', filter: ['==', ['get', 'tipo'], 'ataque'], layout: { visibility: 'none' },
           paint: { 'line-color': COR_EVENTO, 'line-width': 2, 'line-opacity': 0.9, 'line-dasharray': [3, 2] } },
+        // mudança 83: pontos estratégicos (passagens marítimas), só na lente Conflitos
+        { id: 'pontos-estr', type: 'circle', source: 'pontosEstr', layout: { visibility: 'none' },
+          paint: { 'circle-color': ['match', ['get', 'situacao'], 'fechado', '#9b1027', 'restrito', '#e0631a', 'ameacado', '#e8a317', '#2f8f5b'],
+                   'circle-radius': 6.5, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2, 'circle-pitch-alignment': 'map' } },
+        { id: 'pontos-estr-nome', type: 'symbol', source: 'pontosEstr', layout: { visibility: 'none', 'text-field': ['get', 'nome'], 'text-font': ['Open Sans Bold'],
+            'text-size': 10, 'text-offset': [0, 1.2], 'text-anchor': 'top', 'text-allow-overlap': false, 'text-optional': true },
+          paint: { 'text-color': css('--rotulo'), 'text-halo-color': css('--halo'), 'text-halo-width': 1.4 } },
         // mudança 81: pontos de eventos (só na lente Conflitos) e anel do alerta "atacado agora" (nas duas lentes)
         { id: 'eventos-pulso', type: 'circle', source: 'eventos', filter: ['==', ['get', 'recente'], true], layout: { visibility: 'none' },
           paint: { 'circle-color': COR_EVENTO, 'circle-opacity': 0.25, 'circle-radius': 9, 'circle-pitch-alignment': 'map' } },
@@ -707,6 +727,8 @@
     mapa.on('move', agendarMonumentos); // zoom e arrasto: entram os monumentos que chegam à vista
     mapa.on('mousemove', function (e) {
       if (!sobreOGlobo(e.point)) { mapa.getCanvas().style.cursor = ''; marcarHover(null); esconderDica(); return; }
+      var pe = pontoEstrEm(e.point);
+      if (pe) { mapa.getCanvas().style.cursor = pe.g ? 'pointer' : ''; marcarHover(null); mostrarDica(e.point, textoPontoEstr(pe)); return; }
       var lin = linhaEm(e.point);
       if (lin) { mapa.getCanvas().style.cursor = 'pointer'; marcarHover(null); mostrarDica(e.point, L(lin, 'nome')); return; }
       var evm = eventoEm(e.point);
@@ -724,6 +746,8 @@
     mapa.on('click', function (e) {
       esconderDica();
       if (!sobreOGlobo(e.point)) return; // clique no espaço não seleciona nada
+      var pec = pontoEstrEm(e.point); // ponto estratégico: mostra a situação; com conflito ligado, abre o conflito
+      if (pec) { if (pec.g && D.confPorId[pec.g]) selecionar({ tipo: 'g', id: pec.g }, true); else mostrarDica(e.point, textoPontoEstr(pec)); return; }
       var lic = linhaEm(e.point); // linha de ataque ou de apoio: abre o conflito
       if (lic && D.confPorId[lic.g]) { selecionar({ tipo: 'g', id: lic.g }, true); return; }
       var evc = eventoEm(e.point); // ponto de evento: abre o país (o painel lista os ataques noticiados)

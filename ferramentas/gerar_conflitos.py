@@ -246,8 +246,42 @@ for id_, cf, pt, en, es, anel in ZONAS:
 json.dump({"type": "FeatureCollection", "fonte": "Desenho aproximado do Raccoon Mundi a partir de UCDP, ACLED e Crisis Group",
            "atualizado": "2026-12-02", "features": fz}, open("site/geo/zonas_extra.geojson", "w", encoding="utf-8"), ensure_ascii=False)
 print(len(fl), "linhas;", len(fz), "zonas")
+# ---------- mudança 83: pontos estratégicos (passagens marítimas) ----------
+# (id, situação, conflito ligado, [lon, lat], nome pt/en/es, nota pt/en/es). Situação: aberto, ameaçado, restrito, fechado.
+# Fontes (02/12/2026): UKMTO/JMIC, Lloyd's List, USNI News, Seatrade; revisar na revisão semanal.
+PONTOS = [
+ ("ormuz", "restrito", "ira-eua-israel", (56.45, 26.57), ("Estreito de Ormuz", "Strait of Hormuz", "Estrecho de Ormuz"),
+  ("O Irã diz que o estreito segue fechado; o tráfego está bem abaixo do de antes da guerra, mas não parou, com navios passando por rotas nas águas do Irã e de Omã.",
+   "Iran says the strait remains closed; traffic is well below pre-war levels but has not stopped, with ships using routes through Iranian and Omani waters.",
+   "Irán dice que el estrecho sigue cerrado; el tráfico está muy por debajo del de antes de la guerra, pero no se ha detenido, con barcos que usan rutas por aguas de Irán y Omán.")),
+ ("bab-el-mandeb", "ameacado", "iemen", (43.35, 12.6), ("Bab el-Mandeb", "Bab el-Mandeb", "Bab el-Mandeb"),
+  ("Os houthis bloqueiam navios ligados à Arábia Saudita e tomaram Mocha e a ilha de Perim; o tráfego se recupera devagar e o estreito segue aberto.",
+   "The Houthis are blockading Saudi-linked ships and have taken Mocha and Perim Island; traffic is slowly recovering and the strait remains open.",
+   "Los hutíes bloquean los barcos vinculados a Arabia Saudita y tomaron Moca y la isla de Perim; el tráfico se recupera lentamente y el estrecho sigue abierto.")),
+ ("suez", "aberto", None, (32.35, 30.6), ("Canal de Suez", "Suez Canal", "Canal de Suez"),
+  ("Aberto. Linhas de contêineres voltam ao canal, com o risco no Mar Vermelho, mais ao sul.",
+   "Open. Container lines are returning to the canal, with the risk lying in the Red Sea further south.",
+   "Abierto. Las navieras de contenedores vuelven al canal; el riesgo está en el mar Rojo, más al sur.")),
+ ("malaca", "aberto", None, (100.6, 3.2), ("Estreito de Malaca", "Strait of Malacca", "Estrecho de Malaca"),
+  ("Aberto.", "Open.", "Abierto.")),
+ ("taiwan", "aberto", "china-taiwan", (119.6, 24.3), ("Estreito de Taiwan", "Taiwan Strait", "Estrecho de Taiwán"),
+  ("Aberto, sob pressão militar chinesa, com exercícios frequentes ao redor da ilha.", "Open, under Chinese military pressure, with frequent drills around the island.",
+   "Abierto, bajo presión militar china, con maniobras frecuentes alrededor de la isla.")),
+ ("panama", "aberto", None, (-79.68, 9.08), ("Canal do Panamá", "Panama Canal", "Canal de Panamá"),
+  ("Aberto.", "Open.", "Abierto.")),
+ ("bosforo", "aberto", "russia-ucrania", (29.05, 41.12), ("Bósforo", "Bosphorus", "Bósforo"),
+  ("Aberto a navios mercantes; a Turquia limita a passagem de navios de guerra desde 2022 (Convenção de Montreux).",
+   "Open to merchant ships; Turkey has restricted warship transits since 2022 (Montreux Convention).",
+   "Abierto a los buques mercantes; Turquía limita el paso de buques de guerra desde 2022 (Convención de Montreux).")),
+]
+PONTOS_SAIDA = []
+for id_, sit, cf, (lon, lat), nomes, notas in PONTOS:
+    assert sit in ("aberto", "ameacado", "restrito", "fechado") and (cf is None or cf in ids_conf)
+    PONTOS_SAIDA.append({"id": id_, "situacao": sit, "g": cf, "lon": lon, "lat": lat, "nome_pt": nomes[0], "nome_en": nomes[1], "nome_es": nomes[2],
+                         "nota_pt": notas[0], "nota_en": notas[1], "nota_es": notas[2]})
 saida = {"_comentario": "Classificação de conflitos do Raccoon Mundi (lente Conflitos). Curada: proposta pelo Claude a partir de UCDP, ACLED e Crisis Group e aprovada pelo mantenedor; revista toda semana. Situação do país: guerra (no território, 1.000+ mortes no ano), fora (luta fora do território, mesmo recebendo ataques em casa), conflito (combate abaixo disso ou guerra em cessar-fogo frágil), atingido (terceiro atingido, ex.: bases dos EUA no Golfo), tensao (ameaça militar sem combate). Mortes em 2026: até 31/10, levantamento do Blackwing a partir de UCDP e ACLED.",
-         "atualizado": "2026-12-01", "conflitos": C, "paises": dict(sorted(paises.items()))}
+         "atualizado": "2026-12-01", "conflitos": C, "paises": dict(sorted(paises.items())),
+         "pontos": PONTOS_SAIDA, "pontos_atualizado": "2026-12-02"}
 json.dump(saida, open("site/data/conflitos.json","w",encoding="utf-8"), ensure_ascii=False, indent=1)
 from collections import Counter
 print(len(C), "conflitos;", Counter(p["situacao"] for p in paises.values()))

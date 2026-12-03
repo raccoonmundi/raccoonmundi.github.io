@@ -439,3 +439,7 @@ button { font: inherit; color: inherit; }
 /* Mudança 82: linhas de ataque e de apoio na legenda */
 .legenda .amostra.linha-ataque { height: 0; border-top: 2px dashed #d7263d; border-radius: 0; vertical-align: middle; }
 .legenda .amostra.linha-apoio { height: 0; border-top: 2px dotted #6b6f76; border-radius: 0; vertical-align: middle; }
+/* Mudança 83: pontos estratégicos na legenda */
+.legenda .pontos-leg { flex-wrap: wrap; gap: 4px 8px; }
+.legenda .item-ponto { display: inline-flex; align-items: center; gap: 4px; }
+.legenda .amostra.ponto-estr { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }

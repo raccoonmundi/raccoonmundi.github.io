@@ -1243,5 +1243,99 @@
     "iemen"
    ]
   }
- }
+ },
+ "pontos": [
+  {
+   "id": "ormuz",
+   "situacao": "restrito",
+   "g": "ira-eua-israel",
+   "lon": 56.45,
+   "lat": 26.57,
+   "nome_pt": "Estreito de Ormuz",
+   "nome_en": "Strait of Hormuz",
+   "nome_es": "Estrecho de Ormuz",
+   "nota_pt": "O Irã diz que o estreito segue fechado; o tráfego está bem abaixo do de antes da guerra, mas não parou, com navios passando por rotas nas águas do Irã e de Omã.",
+   "nota_en": "Iran says the strait remains closed; traffic is well below pre-war levels but has not stopped, with ships using routes through Iranian and Omani waters.",
+   "nota_es": "Irán dice que el estrecho sigue cerrado; el tráfico está muy por debajo del de antes de la guerra, pero no se ha detenido, con barcos que usan rutas por aguas de Irán y Omán."
+  },
+  {
+   "id": "bab-el-mandeb",
+   "situacao": "ameacado",
+   "g": "iemen",
+   "lon": 43.35,
+   "lat": 12.6,
+   "nome_pt": "Bab el-Mandeb",
+   "nome_en": "Bab el-Mandeb",
+   "nome_es": "Bab el-Mandeb",
+   "nota_pt": "Os houthis bloqueiam navios ligados à Arábia Saudita e tomaram Mocha e a ilha de Perim; o tráfego se recupera devagar e o estreito segue aberto.",
+   "nota_en": "The Houthis are blockading Saudi-linked ships and have taken Mocha and Perim Island; traffic is slowly recovering and the strait remains open.",
+   "nota_es": "Los hutíes bloquean los barcos vinculados a Arabia Saudita y tomaron Moca y la isla de Perim; el tráfico se recupera lentamente y el estrecho sigue abierto."
+  },
+  {
+   "id": "suez",
+   "situacao": "aberto",
+   "g": null,
+   "lon": 32.35,
+   "lat": 30.6,
+   "nome_pt": "Canal de Suez",
+   "nome_en": "Suez Canal",
+   "nome_es": "Canal de Suez",
+   "nota_pt": "Aberto. Linhas de contêineres voltam ao canal, com o risco no Mar Vermelho, mais ao sul.",
+   "nota_en": "Open. Container lines are returning to the canal, with the risk lying in the Red Sea further south.",
+   "nota_es": "Abierto. Las navieras de contenedores vuelven al canal; el riesgo está en el mar Rojo, más al sur."
+  },
+  {
+   "id": "malaca",
+   "situacao": "aberto",
+   "g": null,
+   "lon": 100.6,
+   "lat": 3.2,
+   "nome_pt": "Estreito de Malaca",
+   "nome_en": "Strait of Malacca",
+   "nome_es": "Estrecho de Malaca",
+   "nota_pt": "Aberto.",
+   "nota_en": "Open.",
+   "nota_es": "Abierto."
+  },
+  {
+   "id": "taiwan",
+   "situacao": "aberto",
+   "g": "china-taiwan",
+   "lon": 119.6,
+   "lat": 24.3,
+   "nome_pt": "Estreito de Taiwan",
+   "nome_en": "Taiwan Strait",
+   "nome_es": "Estrecho de Taiwán",
+   "nota_pt": "Aberto, sob pressão militar chinesa, com exercícios frequentes ao redor da ilha.",
+   "nota_en": "Open, under Chinese military pressure, with frequent drills around the island.",
+   "nota_es": "Abierto, bajo presión militar china, con maniobras frecuentes alrededor de la isla."
+  },
+  {
+   "id": "panama",
+   "situacao": "aberto",
+   "g": null,
+   "lon": -79.68,
+   "lat": 9.08,
+   "nome_pt": "Canal do Panamá",
+   "nome_en": "Panama Canal",
+   "nome_es": "Canal de Panamá",
+   "nota_pt": "Aberto.",
+   "nota_en": "Open.",
+   "nota_es": "Abierto."
+  },
+  {
+   "id": "bosforo",
+   "situacao": "aberto",
+   "g": "russia-ucrania",
+   "lon": 29.05,
+   "lat": 41.12,
+   "nome_pt": "Bósforo",
+   "nome_en": "Bosphorus",
+   "nome_es": "Bósforo",
+   "nota_pt": "Aberto a navios mercantes; a Turquia limita a passagem de navios de guerra desde 2022 (Convenção de Montreux).",
+   "nota_en": "Open to merchant ships; Turkey has restricted warship transits since 2022 (Montreux Convention).",
+   "nota_es": "Abierto a los buques mercantes; Turquía limita el paso de buques de guerra desde 2022 (Convención de Montreux)."
+  }
+ ],
+ "pontos_atualizado": "2026-12-02"
 }
