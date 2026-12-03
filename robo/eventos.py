@@ -212,6 +212,11 @@ class Eventos:
             return True
         return len(refs) >= 4 and len(set(refs.values())) >= 3
 
+    def _confirmado(self, rs):
+        """Mudança 92: confirmado quando as três agências (AP, Reuters e AFP) noticiaram o lugar nas últimas 24 h;
+        os veículos que vierem depois só somam."""
+        return set(AGENCIAS) <= {_referencia(r["v"])[0] for r in rs}
+
     def resultado(self, agora=None):
         agora = agora or _agora()
         out = []
@@ -238,6 +243,7 @@ class Eventos:
                 "n": len(veiculos), "fontes": len(paises_f), "primeiro": _iso(primeiro), "ultimo": _iso(ultimo),
                 "recente": primeiro >= agora - dt.timedelta(hours=PULSO_H),
                 "alerta": self._alerta(rs, agora),
+                "confirmado": self._confirmado(e["r"]),
                 "manchete": {"titulo_original": m["ti"], "lc": m["lc"] or "en", "url": m["u"], "veiculo": m["v"]},
                 "outras": outras,
             })
