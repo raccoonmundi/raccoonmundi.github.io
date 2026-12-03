@@ -33,7 +33,8 @@ TERMOS = [
     "attack", "attacks", "attacked", "strike", "strikes", "struck", "airstrike", "airstrikes", "air strike", "air strikes",
     "missile", "missiles", "rocket", "rockets", "drone", "drones", "bombing", "bombings", "bombed", "bombard", "bombardment",
     "shelling", "shelled", "explosion", "explosions", "blast", "blasts", "intercepted", "interception", "invasion", "raid", "raids",
-    "killed in", "gunmen", "ambush", "offensive",
+    "killed in", "gunmen", "ambush", "offensive", "bomb", "bombs", "bomber", "car bomb", "suicide bomber",
+    "bomba", "bombas", "carro-bomba", "coche bomba",
     # português
     "ataque", "ataques", "atacou", "atacam", "bombardeio", "bombardeios", "bombardeou", "míssil", "mísseis", "foguete", "foguetes",
     "explosão", "explosões", "interceptou", "interceptado", "invasão", "ofensiva", "emboscada",
@@ -49,6 +50,18 @@ RE_FIGURADO = re.compile(r"(?<!\w)(heart attack|panic attack|cyberattack|cyber a
                          r"ciberataque|hackers?|strike price|labor strike|labour strike|general strike|hunger strike|greve|huelga|"
                          r"goal|gol|striker|penalty|match|partido|partida|league|liga|stocks?|shares?|ações|acciones|market|mercado)(?!\w)", re.I)
 RE_TITULO = re.compile(r"<PAGE_TITLE>(.*?)</PAGE_TITLE>", re.S)
+# Mudança 89: "explosão" sozinha não é ataque. Sem um termo forte (ataque, míssil, drone, bombardeio...), título com cara de
+# acidente (fábrica, gás, contaminação, fogos...) sai; e explosão sem termo forte só entra com tema de conflito ou terrorismo.
+# Caso real: explosão de azida de chumbo numa fábrica em Iowa (EUA) virou ponto vermelho em 03/12/2026.
+SO_EXPLOSAO = {"explosion", "explosions", "blast", "blasts", "explosão", "explosões", "explosión", "explosiones"}
+RE_FORTE = re.compile(r"(?<!\w)(" + "|".join(re.escape(t) for t in sorted(set(TERMOS) - SO_EXPLOSAO, key=len, reverse=True)) + r")(?!\w)", re.I)
+RE_ACIDENTE = re.compile(r"(?<!\w)(accident\w*|industrial|factory|plant|chemical|gas leak|gas explosion|gas cylinder|fireworks?|mine|mining|boiler|"
+                         r"contamination|pipeline leak|refinery fire|lead-azide|azide|acidente|fábrica|usina|vazamento|botijão|fogos|mina|"
+                         r"accidente|planta|fuga de gas|pirotecnia|contaminación)(?!\w)", re.I)
+
+
+def parece_acidente(titulo):
+    return not RE_FORTE.search(titulo) and bool(RE_ACIDENTE.search(titulo))
 
 AGENCIAS = {"apnews.com": "US", "reuters.com": "GB", "afp.com": "FR"}
 REFERENCIA = {
@@ -126,7 +139,7 @@ class Eventos:
             if ant.get("v") != VERSAO_ESTADO:
                 ant = {}  # estado de uma versão antiga (ex.: coordenadas lidas da coluna errada): começa de novo
             for e in ant.get("eventos", []):
-                rs = [r for r in e["r"] if _ler(r["t"]) >= limite]
+                rs = [r for r in e["r"] if _ler(r["t"]) >= limite and not parece_acidente(r["ti"])]
                 if rs:
                     self.reg[e["k"]] = {**{k: e[k] for k in ("lugar", "pais", "lat", "lon")}, "r": rs}
         except (OSError, ValueError, KeyError):
@@ -145,8 +158,10 @@ class Eventos:
         if not m:
             return
         titulo = re.sub(r"\s+", " ", m.group(1)).strip()
-        if len(titulo) < 15 or not RE_ATAQUE.search(titulo) or RE_FIGURADO.search(titulo):
+        if len(titulo) < 15 or not RE_ATAQUE.search(titulo) or RE_FIGURADO.search(titulo) or parece_acidente(titulo):
             return
+        if not RE_FORTE.search(titulo) and not any(t in temas for t in ("ARMEDCONFLICT", "TERROR", "TAX_WEAPONS")):
+            return  # só "explosão" no título: precisa de tema de conflito
         self.funil["ataque"] += 1
         loc = escolher_local(c[9], titulo)
         if not loc:
