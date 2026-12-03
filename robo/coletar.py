@@ -866,7 +866,8 @@ def main():
     pais_de = PaisDoVeiculo(paises, log, cfg.get("veiculo_pais"))
     # Mudança 81: pontos de eventos e alerta "atacado agora" (robo/eventos.py), com a imprensa do mundo todo
     ev = mod_eventos.Eventos(os.path.join(RAIZ, ".estado-robo", "eventos-estado.json"), os.path.join(DADOS, "eventos.json"),
-                             pais_de.fips_para_iso, {k: v.get("nome_en") or k for k, v in paises.items() if isinstance(v, dict)})
+                             pais_de.fips_para_iso, {k: v.get("nome_en") or k for k, v in paises.items() if isinstance(v, dict)},
+                             {k: (v["ly"], v["lx"]) for k, v in paises.items() if isinstance(v, dict) and "lx" in v})
     fontes = FontesConhecidas(json.load(open(os.path.join(RAIZ, "robo", "fontes.json"), encoding="utf-8")))
     estrito = bool(cfg.get("somente_fontes_conhecidas"))
     if estrito and alvo - fontes.paises:
@@ -1189,7 +1190,7 @@ def main():
         log(f"Eventos: {ev.novos} matérias de ataque com lugar nesta rodada ({ev.funil}); {len(evs)} pontos no mapa, "
             f"{sum(1 for e in evs if e['alerta'])} com alerta; {len(ev.reg)} lugares nas últimas 24 h")
         for e in evs:  # mudança 91: para conferir os pontos pelo log (manchetes públicas)
-            log(f"  ponto: {e['lugar'].split(',')[0]} ({e['pais']}) · {e['n']} veículos{' · ALERTA' if e['alerta'] else ''} · {e['manchete']['titulo_original'][:90]}")
+            log(f"  ponto: {e['lugar'].split(',')[0]} ({e['pais']}) · {e['n']} veículos{(' · ALERTA' + (' CONFIRMADO (' + e['confirmado_por'] + ')' if e.get('confirmado') else '')) if e['alerta'] else ''} · {e['manchete']['titulo_original'][:90]}")
         for lugar, ti in ev.descartados[:10]:
             log(f"  tirado pelo filtro: {lugar.split(',')[0]} · {ti[:90]}")
     except Exception as e:  # noqa: BLE001

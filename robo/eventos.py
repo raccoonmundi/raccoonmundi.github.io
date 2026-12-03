@@ -17,6 +17,7 @@ cairia no meio do país), de preferência o que vem depois do termo de ataque ("
 import datetime as dt
 import hashlib
 import json
+import math
 import os
 import re
 
@@ -142,11 +143,12 @@ def escolher_local(campo_locais, titulo):
 
 
 class Eventos:
-    def __init__(self, caminho_estado, caminho_site, fips_para_iso, nomes_pais):
+    def __init__(self, caminho_estado, caminho_site, fips_para_iso, nomes_pais, centros=None):
         """caminho_estado: registros das últimas 24 h (fica em .estado-robo, no cache; não vai para o site).
         caminho_site: site/data/eventos.json, só com os pontos que aparecem."""
         self.caminho_estado, self.caminho_site = caminho_estado, caminho_site
         self.fips, self.nomes = fips_para_iso, nomes_pais
+        self.centros = centros or {}  # país -> (lat, lon), para saber se o veículo é local ou vizinho (mudança 94)
         self.reg = {}  # chave -> {"lugar", "pais", "lat", "lon", "r": [registros]}
         self.descartados = []  # registros guardados que um filtro novo tirou (vão para o log)
         try:
@@ -212,10 +214,27 @@ class Eventos:
             return True
         return len(refs) >= 4 and len(set(refs.values())) >= 3
 
-    def _confirmado(self, rs):
-        """Mudança 92: confirmado quando as três agências (AP, Reuters e AFP) noticiaram o lugar nas últimas 24 h;
-        os veículos que vierem depois só somam."""
-        return set(AGENCIAS) <= {_referencia(r["v"])[0] for r in rs}
+    def _confirmado(self, rs, e):
+        """Confirmado (mudanças 92 e 94), nas últimas 24 h:
+        - as três agências (AP, Reuters e AFP) noticiaram o lugar; ou
+        - uma das três noticiou e 2+ veículos locais ou vizinhos (do país atacado ou de país a até 1.500 km) também,
+          mesmo que antes da agência: a imprensa da região costuma sair primeiro.
+        Os veículos que vierem depois só somam. Devolve "agencias", "agencia_e_locais" ou None."""
+        agencias = {_referencia(r["v"])[0] for r in rs} & set(AGENCIAS)
+        if agencias == set(AGENCIAS):
+            return "agencias"
+        locais = {r["v"] for r in rs if r["p"] and _referencia(r["v"])[0] not in AGENCIAS and self._perto(r["p"], e)}
+        return "agencia_e_locais" if agencias and len(locais) >= 2 else None
+
+    def _perto(self, pais, e):
+        if pais == e["pais"]:
+            return True
+        c = self.centros.get(pais)
+        if not c:
+            return False
+        la1, lo1, la2, lo2 = map(math.radians, (c[0], c[1], e["lat"], e["lon"]))
+        d = 2 * 6371 * math.asin(math.sqrt(math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2))
+        return d <= 1500
 
     def resultado(self, agora=None):
         agora = agora or _agora()
@@ -243,7 +262,7 @@ class Eventos:
                 "n": len(veiculos), "fontes": len(paises_f), "primeiro": _iso(primeiro), "ultimo": _iso(ultimo),
                 "recente": primeiro >= agora - dt.timedelta(hours=PULSO_H),
                 "alerta": self._alerta(rs, agora),
-                "confirmado": self._confirmado(e["r"]),
+                "confirmado": bool(self._confirmado(e["r"], e)), "confirmado_por": self._confirmado(e["r"], e),
                 "manchete": {"titulo_original": m["ti"], "lc": m["lc"] or "en", "url": m["u"], "veiculo": m["v"]},
                 "outras": outras,
             })
