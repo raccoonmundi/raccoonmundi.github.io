@@ -118,6 +118,13 @@ O resumo da coleta mostra, por país, os veículos que o GDELT viu e que estão 
 - **Alerta "atacado agora"** (anel vermelho nas duas lentes e "AGORA · em apuração" no Em foco), nas últimas 6 h: AP, Reuters ou AFP mais outro veículo de referência de outro país, ou 4+ veículos de referência de 3+ países. Vale também para ataques dentro de guerras que já estão no mapa (o vigia continua só para mudanças de classificação).
 - Os registros das últimas 24 h ficam em `.estado-robo/eventos-estado.json` (cache); o site recebe só os pontos (`site/data/eventos.json`, até 60), com a manchete traduzida pelo mesmo NLLB das notícias.
 
+## Linhas de ataque e de apoio, zonas de combate (mudança 82)
+
+Curadas em `ferramentas/gerar_conflitos.py` (listas `LINHAS` e `ZONAS`), que gera `site/geo/linhas_conflito.geojson` e `site/geo/zonas_extra.geojson`. Só na lente Conflitos:
+- **Linhas** em arco de círculo máximo: tracejada vermelha para ataque à distância (ex.: Rússia → Ucrânia, houthis → Arábia Saudita, Irã → Kuwait) e pontilhada cinza para apoio militar (ex.: Irã → houthis e Hezbollah, Ruanda → M23, EUA e Europa → Ucrânia, Coreia do Norte → Rússia). Os pontos são aproximados (cidade ou região). Clicar abre o conflito.
+- **Zonas de combate** (hachura clara, desenho aproximado à mão): Faixa de Gaza, sul do Líbano, área dos houthis no Iêmen, Darfur, frente de Kordofan e Kivu. Mostram onde é a luta, não uma linha de frente exata; clicar abre o conflito. A Ucrânia continua com o mapa do DeepStateMap.
+- Revisar as duas listas na revisão semanal dos conflitos.
+
 ## Coleta do GDELT por https (mudança 78)
 
 `data.gdeltproject.org` é um bucket do Google Cloud Storage e só responde por http; o robô lê o mesmo bucket por https em `storage.googleapis.com/data.gdeltproject.org/gdeltv2/`. Se o https falhar, a rodada segue por http e o log mostra "GDELT por https falhou (…)"; a linha "GDELT por https" ou "GDELT por http" de cada rodada diz qual foi usado. Cada zip tem limite de 200 MB baixado e 1 GB descompactado (lido em partes, mesmo que o zip minta o tamanho).

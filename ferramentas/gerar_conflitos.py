@@ -173,6 +173,79 @@ for x in C:
         p = paises.setdefault(k, {"situacao": sit, "conflitos": []})
         if ordem[sit] > ordem[p["situacao"]]: p["situacao"] = sit
         p["conflitos"].append(x["id"])
+# ---------- mudança 82: linhas de ataque e de apoio, e zonas de combate aproximadas ----------
+# Linhas: ataque à distância (tracejada vermelha) e apoio militar (pontilhada cinza). Pontos aproximados (cidade ou região).
+# (id, tipo, conflito, de [lon, lat], para [lon, lat], rótulo pt, en, es)
+LINHAS = [
+ ("ru-ua", "ataque", "russia-ucrania", (37.0, 53.6), (30.52, 50.45), "Rússia → Ucrânia: mísseis e drones", "Russia → Ukraine: missiles and drones", "Rusia → Ucrania: misiles y drones"),
+ ("ua-ru", "ataque", "russia-ucrania", (31.5, 49.9), (38.5, 54.6), "Ucrânia → Rússia: drones contra refinarias e bases", "Ukraine → Russia: drones against refineries and bases", "Ucrania → Rusia: drones contra refinerías y bases"),
+ ("houthis-sa", "ataque", "iemen", (44.21, 15.35), (42.73, 18.31), "Houthis → Arábia Saudita: mísseis e drones", "Houthis → Saudi Arabia: missiles and drones", "Hutíes → Arabia Saudita: misiles y drones"),
+ ("sa-houthis", "ataque", "iemen", (46.72, 24.71), (44.4, 15.6), "Arábia Saudita e coalizão → houthis: ataques aéreos", "Saudi Arabia and coalition → Houthis: airstrikes", "Arabia Saudita y coalición → hutíes: ataques aéreos"),
+ ("ir-golfo", "ataque", "ira-eua-israel", (51.42, 35.69), (47.98, 29.37), "Irã → Kuwait e Golfo: drones", "Iran → Kuwait and the Gulf: drones", "Irán → Kuwait y el Golfo: drones"),
+ ("il-ir", "ataque", "ira-eua-israel", (34.9, 31.9), (51.2, 35.5), "Israel e EUA → Irã: ataques aéreos (2026)", "Israel and the US → Iran: airstrikes (2026)", "Israel y EE. UU. → Irán: ataques aéreos (2026)"),
+ ("il-lb", "ataque", "israel-hezbollah", (35.0, 32.8), (36.0, 33.9), "Israel → Líbano: ataques aéreos", "Israel → Lebanon: airstrikes", "Israel → Líbano: ataques aéreos"),
+ ("pk-af", "ataque", "paquistao-afeganistao", (73.05, 33.7), (69.6, 33.9), "Paquistão ↔ Afeganistão: ataques na fronteira", "Pakistan ↔ Afghanistan: cross-border strikes", "Pakistán ↔ Afganistán: ataques en la frontera"),
+ ("et-er", "ataque", "etiopia-eritreia", (39.47, 13.5), (37.77, 14.73), "Etiópia → Eritreia: drones perto de Badme (ACLED, 12/11)", "Ethiopia → Eritrea: drones near Badme (ACLED, 12 Nov)", "Etiopía → Eritrea: drones cerca de Badme (ACLED, 12/11)"),
+ ("ir-houthis", "apoio", "iemen", (51.42, 35.69), (44.21, 15.35), "Irã → houthis: armas e mísseis", "Iran → Houthis: weapons and missiles", "Irán → hutíes: armas y misiles"),
+ ("ir-hezbollah", "apoio", "israel-hezbollah", (51.42, 35.69), (35.5, 33.85), "Irã → Hezbollah: armas e dinheiro", "Iran → Hezbollah: weapons and money", "Irán → Hezbolá: armas y dinero"),
+ ("rw-m23", "apoio", "congo-m23", (30.06, -1.95), (29.0, -1.6), "Ruanda → M23/AFC: tropas e armas (ONU)", "Rwanda → M23/AFC: troops and weapons (UN)", "Ruanda → M23/AFC: tropas y armas (ONU)"),
+ ("us-il", "apoio", "israel-gaza", (-77.0, 38.9), (34.8, 32.0), "EUA → Israel: armas e defesa aérea", "US → Israel: weapons and air defence", "EE. UU. → Israel: armas y defensa aérea"),
+ ("ramstein-ua", "apoio", "russia-ucrania", (7.6, 49.44), (30.52, 50.45), "EUA e Europa (grupo de Ramstein) → Ucrânia: armas", "US and Europe (Ramstein group) → Ukraine: weapons", "EE. UU. y Europa (grupo de Ramstein) → Ucrania: armas"),
+ ("kp-ru", "apoio", "russia-ucrania", (125.75, 39.02), (37.6, 55.75), "Coreia do Norte → Rússia: munição e tropas (desde 2024)", "North Korea → Russia: ammunition and troops (since 2024)", "Corea del Norte → Rusia: munición y tropas (desde 2024)"),
+ ("ru-rca", "apoio", "rca", (37.6, 55.75), (18.56, 4.37), "Rússia → governo da RCA: forças (Africa Corps)", "Russia → CAR government: forces (Africa Corps)", "Rusia → gobierno de la RCA: fuerzas (Africa Corps)"),
+ ("rw-mz", "apoio", "mocambique", (30.06, -1.95), (40.4, -11.6), "Ruanda → Moçambique: tropas contra o Estado Islâmico", "Rwanda → Mozambique: troops against Islamic State", "Ruanda → Mozambique: tropas contra el Estado Islámico"),
+]
+# Zonas de combate (hachura clara), desenho aproximado à mão: mostram onde é a luta, não uma linha de frente exata.
+# (id, conflito, nome pt, en, es, contorno [lon, lat])
+ZONAS = [
+ ("gaza", "israel-gaza", "Faixa de Gaza: ofensiva israelense desde 18/11", "Gaza Strip: Israeli offensive since 18 Nov", "Franja de Gaza: ofensiva israelí desde el 18/11",
+  [(34.22, 31.32), (34.30, 31.41), (34.38, 31.50), (34.49, 31.60), (34.56, 31.55), (34.53, 31.50), (34.40, 31.37), (34.37, 31.29), (34.27, 31.22)]),
+ ("sul-libano", "israel-hezbollah", "Sul do Líbano (ao sul do Litani): ataques israelenses", "Southern Lebanon (south of the Litani): Israeli strikes", "Sur del Líbano (al sur del Litani): ataques israelíes",
+  [(35.10, 33.09), (35.20, 33.09), (35.37, 33.06), (35.50, 33.09), (35.55, 33.27), (35.62, 33.27), (35.70, 33.32), (35.58, 33.42), (35.47, 33.36), (35.38, 33.33), (35.24, 33.33), (35.20, 33.27)]),
+ ("iemen-houthis", "iemen", "Iêmen: área dos houthis, com a costa do Mar Vermelho (aproximada)", "Yemen: Houthi-held area, including the Red Sea coast (approximate)", "Yemen: zona de los hutíes, con la costa del mar Rojo (aproximada)",
+  [(42.75, 16.40), (43.25, 16.75), (43.8, 17.30), (44.6, 17.40), (45.2, 17.0), (45.6, 16.4), (45.25, 15.65), (45.35, 15.1), (45.15, 14.6), (45.65, 14.05),
+   (45.2, 13.85), (44.75, 13.75), (44.3, 13.75), (44.05, 13.55), (43.6, 13.4), (43.3, 13.3), (43.25, 13.75), (43.0, 14.5), (42.93, 14.85), (42.7, 15.6)]),
+ ("darfur", "sudao", "Darfur: sob a RSF desde a queda de El Fasher (aproximado)", "Darfur: held by the RSF since El Fasher fell (approximate)", "Darfur: en manos de las RSF desde la caída de El Fasher (aproximado)",
+  [(24.0, 19.5), (24.0, 20.0), (25.0, 20.0), (27.6, 17.0), (27.5, 14.5), (27.0, 12.8), (27.0, 9.6), (25.0, 10.4), (23.5, 10.0), (22.9, 10.9),
+   (22.4, 12.0), (21.9, 12.8), (22.3, 13.4), (22.1, 14.0), (22.6, 14.9), (23.7, 15.7)]),
+ ("kordofan", "sudao", "Kordofan: frente entre o exército e a RSF (aproximada)", "Kordofan: front line between the army and the RSF (approximate)", "Kordofán: frente entre el ejército y las RSF (aproximado)",
+  [(27.5, 14.5), (30.5, 14.3), (31.0, 12.0), (29.8, 10.5), (27.0, 10.2), (27.0, 12.8)]),
+ ("kivu", "congo-m23", "Kivu: área do M23/AFC (aproximada)", "Kivu: M23/AFC-held area (approximate)", "Kivu: zona del M23/AFC (aproximada)",
+  [(29.4, -0.7), (29.6, -1.3), (29.45, -1.55), (29.25, -1.68), (29.0, -2.0), (28.9, -2.5), (29.0, -2.8), (28.75, -2.9), (28.6, -2.4), (28.5, -1.9), (28.4, -1.4), (28.6, -0.9), (29.1, -0.55)]),
+]
+import math
+def arco(a, b, n=48):
+    """Pontos do arco de círculo máximo entre a e b (lon, lat)."""
+    la1, lo1, la2, lo2 = map(math.radians, (a[1], a[0], b[1], b[0]))
+    v1 = (math.cos(la1) * math.cos(lo1), math.cos(la1) * math.sin(lo1), math.sin(la1))
+    v2 = (math.cos(la2) * math.cos(lo2), math.cos(la2) * math.sin(lo2), math.sin(la2))
+    w = math.acos(max(-1, min(1, sum(x * y for x, y in zip(v1, v2)))))
+    if w < 1e-9:
+        return [list(a), list(b)]
+    pts = []
+    for i in range(n + 1):
+        f = i / n
+        k1, k2 = math.sin((1 - f) * w) / math.sin(w), math.sin(f * w) / math.sin(w)
+        x, y, z = (k1 * p + k2 * q for p, q in zip(v1, v2))
+        pts.append([round(math.degrees(math.atan2(y, x)), 3), round(math.degrees(math.atan2(z, math.hypot(x, y))), 3)])
+    return pts
+ids_conf = {x["id"] for x in C}
+fl = []
+for id_, tipo, cf, de, para, pt, en, es in LINHAS:
+    assert cf in ids_conf, cf
+    fl.append({"type": "Feature", "properties": {"id": id_, "tipo": tipo, "g": cf, "nome_pt": pt, "nome_en": en, "nome_es": es},
+               "geometry": {"type": "LineString", "coordinates": arco(de, para)}})
+json.dump({"type": "FeatureCollection", "fonte": "Curadoria do Raccoon Mundi (UCDP, ACLED, Crisis Group, ONU); pontos aproximados",
+           "atualizado": "2026-12-02", "features": fl}, open("site/geo/linhas_conflito.geojson", "w", encoding="utf-8"), ensure_ascii=False)
+fz = []
+for id_, cf, pt, en, es, anel in ZONAS:
+    assert cf in ids_conf, cf
+    anel = [list(p) for p in anel] + [list(anel[0])]
+    fz.append({"type": "Feature", "properties": {"tipo": "combate", "g": cf, "z": id_, "nome_pt": pt, "nome_en": en, "nome_es": es},
+               "geometry": {"type": "Polygon", "coordinates": [anel]}})
+json.dump({"type": "FeatureCollection", "fonte": "Desenho aproximado do Raccoon Mundi a partir de UCDP, ACLED e Crisis Group",
+           "atualizado": "2026-12-02", "features": fz}, open("site/geo/zonas_extra.geojson", "w", encoding="utf-8"), ensure_ascii=False)
+print(len(fl), "linhas;", len(fz), "zonas")
 saida = {"_comentario": "Classificação de conflitos do Raccoon Mundi (lente Conflitos). Curada: proposta pelo Claude a partir de UCDP, ACLED e Crisis Group e aprovada pelo mantenedor; revista toda semana. Situação do país: guerra (no território, 1.000+ mortes no ano), fora (luta fora do território, mesmo recebendo ataques em casa), conflito (combate abaixo disso ou guerra em cessar-fogo frágil), atingido (terceiro atingido, ex.: bases dos EUA no Golfo), tensao (ameaça militar sem combate). Mortes em 2026: até 31/10, levantamento do Blackwing a partir de UCDP e ACLED.",
          "atualizado": "2026-12-01", "conflitos": C, "paises": dict(sorted(paises.items()))}
 json.dump(saida, open("site/data/conflitos.json","w",encoding="utf-8"), ensure_ascii=False, indent=1)

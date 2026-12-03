@@ -13,7 +13,7 @@
       tipoConf: { guerra: 'War', conflito: 'Armed conflict', tensao: 'Tension' }, papeis: 'Countries and their role', noticiasConflito: 'News about the conflict',
       semNoticiasConflito: function (h) { return 'No news about this conflict in the last ' + h + ' h.'; }, verConflito: 'See the conflict', verOcupada: 'See the occupied area',
       regioes: 'Regions', paises: 'Countries', mundo: 'World', regiao: 'Region', pais: 'Country',
-      tema: 'In focus', emFoco: 'IN FOCUS', emFocoConflitos: 'IN FOCUS · CONFLICTS', agoraRotulo: 'NOW · being verified', ataquesPais: 'Attacks reported (last 12 h)', legEvento: 'Attack reported (last 12 h; pulses in the first 3 h)', legAlerta: 'Attacked now (being verified)', eventoMeta: function (n, q) { return n + ' outlets · ' + q; }, eventoDica: 'Click to open the country', alertaAviso: 'Attacked now: reported by news agencies in the last few hours. The map classification only changes after the review.', fonteEventos: 'Points: GDELT (news from around the world with a location), 3+ outlets from 2+ countries.', focoAriaConflitos: 'Most-covered stories about wars and armed conflicts', focoConflito: 'Conflict', ultimas: 'Latest from the local press',
+      tema: 'In focus', emFoco: 'IN FOCUS', emFocoConflitos: 'IN FOCUS · CONFLICTS', agoraRotulo: 'NOW · being verified', legAtaqueLinha: 'Long-range attack', legApoioLinha: 'Military support', legZonaCombate: 'Combat zone (approximate)', zonaAprox: 'Approximate area · click to open the conflict', ataquesPais: 'Attacks reported (last 12 h)', legEvento: 'Attack reported (last 12 h; pulses in the first 3 h)', legAlerta: 'Attacked now (being verified)', eventoMeta: function (n, q) { return n + ' outlets · ' + q; }, eventoDica: 'Click to open the country', alertaAviso: 'Attacked now: reported by news agencies in the last few hours. The map classification only changes after the review.', fonteEventos: 'Points: GDELT (news from around the world with a location), 3+ outlets from 2+ countries.', focoAriaConflitos: 'Most-covered stories about wars and armed conflicts', focoConflito: 'Conflict', ultimas: 'Latest from the local press',
       focoAria: 'Most-covered world stories', focoTipo: 'Story in focus', posFoco: function (i, n) { return i + ' of ' + n; },
       veiculosCurto: function (v) { return v === 1 ? '1 outlet' : v + ' outlets'; },
       repercussao: function (v, p) { return (v === 1 ? '1 outlet' : v + ' outlets') + ' in ' + (p === 1 ? '1 country' : p + ' countries'); },
@@ -76,7 +76,7 @@
       tipoConf: { guerra: 'Guerra', conflito: 'Conflito armado', tensao: 'Tensão' }, papeis: 'Países e o papel de cada um', noticiasConflito: 'Notícias sobre o conflito',
       semNoticiasConflito: function (h) { return 'Sem notícias sobre este conflito nas últimas ' + h + ' h.'; }, verConflito: 'Ver o conflito', verOcupada: 'Ver a área ocupada',
       regioes: 'Regiões', paises: 'Países', mundo: 'Mundo', regiao: 'Região', pais: 'País',
-      tema: 'Em foco', emFoco: 'EM FOCO', emFocoConflitos: 'EM FOCO · CONFLITOS', agoraRotulo: 'AGORA · em apuração', ataquesPais: 'Ataques noticiados (últimas 12 h)', legEvento: 'Ataque noticiado (últimas 12 h; pulsa nas 3 primeiras)', legAlerta: 'Atacado agora (em apuração)', eventoMeta: function (n, q) { return n + ' veículos · ' + q; }, eventoDica: 'Clique para abrir o país', alertaAviso: 'Atacado agora: noticiado por agências nas últimas horas. A classificação do mapa só muda depois da revisão.', fonteEventos: 'Pontos: GDELT (notícias do mundo todo com local), 3+ veículos de 2+ países.', focoAriaConflitos: 'Notícias mais repercutidas sobre guerras e conflitos armados', focoConflito: 'Conflito', ultimas: 'O mais recente da imprensa local',
+      tema: 'Em foco', emFoco: 'EM FOCO', emFocoConflitos: 'EM FOCO · CONFLITOS', agoraRotulo: 'AGORA · em apuração', legAtaqueLinha: 'Ataque à distância', legApoioLinha: 'Apoio militar', legZonaCombate: 'Zona de combate (aproximada)', zonaAprox: 'Área aproximada · clique para abrir o conflito', ataquesPais: 'Ataques noticiados (últimas 12 h)', legEvento: 'Ataque noticiado (últimas 12 h; pulsa nas 3 primeiras)', legAlerta: 'Atacado agora (em apuração)', eventoMeta: function (n, q) { return n + ' veículos · ' + q; }, eventoDica: 'Clique para abrir o país', alertaAviso: 'Atacado agora: noticiado por agências nas últimas horas. A classificação do mapa só muda depois da revisão.', fonteEventos: 'Pontos: GDELT (notícias do mundo todo com local), 3+ veículos de 2+ países.', focoAriaConflitos: 'Notícias mais repercutidas sobre guerras e conflitos armados', focoConflito: 'Conflito', ultimas: 'O mais recente da imprensa local',
       focoAria: 'Notícias do mundo mais repercutidas', focoTipo: 'Notícia em foco', posFoco: function (i, n) { return i + ' de ' + n; },
       veiculosCurto: function (v) { return v === 1 ? '1 veículo' : v + ' veículos'; },
       repercussao: function (v, p) { return (v === 1 ? '1 veículo' : v + ' veículos') + ' em ' + (p === 1 ? '1 país' : p + ' países'); },
@@ -139,7 +139,7 @@
       tipoConf: { guerra: 'Guerra', conflito: 'Conflicto armado', tensao: 'Tensión' }, papeis: 'Países y el papel de cada uno', noticiasConflito: 'Noticias sobre el conflicto',
       semNoticiasConflito: function (h) { return 'Sin noticias sobre este conflicto en las últimas ' + h + ' h.'; }, verConflito: 'Ver el conflicto', verOcupada: 'Ver el área ocupada',
       regioes: 'Regiones', paises: 'Países', mundo: 'Mundo', regiao: 'Región', pais: 'País',
-      tema: 'En foco', emFoco: 'EN FOCO', emFocoConflitos: 'EN FOCO · CONFLICTOS', agoraRotulo: 'AHORA · en verificación', ataquesPais: 'Ataques reportados (últimas 12 h)', legEvento: 'Ataque reportado (últimas 12 h; late en las 3 primeras)', legAlerta: 'Atacado ahora (en verificación)', eventoMeta: function (n, q) { return n + ' medios · ' + q; }, eventoDica: 'Haz clic para abrir el país', alertaAviso: 'Atacado ahora: reportado por agencias en las últimas horas. La clasificación del mapa solo cambia después de la revisión.', fonteEventos: 'Puntos: GDELT (noticias de todo el mundo con lugar), 3+ medios de 2+ países.', focoAriaConflitos: 'Noticias más difundidas sobre guerras y conflictos armados', focoConflito: 'Conflicto', ultimas: 'Lo más reciente de la prensa local',
+      tema: 'En foco', emFoco: 'EN FOCO', emFocoConflitos: 'EN FOCO · CONFLICTOS', agoraRotulo: 'AHORA · en verificación', legAtaqueLinha: 'Ataque a distancia', legApoioLinha: 'Apoyo militar', legZonaCombate: 'Zona de combate (aproximada)', zonaAprox: 'Área aproximada · haz clic para abrir el conflicto', ataquesPais: 'Ataques reportados (últimas 12 h)', legEvento: 'Ataque reportado (últimas 12 h; late en las 3 primeras)', legAlerta: 'Atacado ahora (en verificación)', eventoMeta: function (n, q) { return n + ' medios · ' + q; }, eventoDica: 'Haz clic para abrir el país', alertaAviso: 'Atacado ahora: reportado por agencias en las últimas horas. La clasificación del mapa solo cambia después de la revisión.', fonteEventos: 'Puntos: GDELT (noticias de todo el mundo con lugar), 3+ medios de 2+ países.', focoAriaConflitos: 'Noticias más difundidas sobre guerras y conflictos armados', focoConflito: 'Conflicto', ultimas: 'Lo más reciente de la prensa local',
       focoAria: 'Noticias del mundo más difundidas', focoTipo: 'Noticia en foco', posFoco: function (i, n) { return i + ' de ' + n; },
       veiculosCurto: function (v) { return v === 1 ? '1 medio' : v + ' medios'; },
       repercussao: function (v, p) { return (v === 1 ? '1 medio' : v + ' medios') + ' en ' + (p === 1 ? '1 país' : p + ' países'); },
@@ -802,6 +802,8 @@
     var conf = estado.cor === 'conflitos' ? 'visible' : 'none';
     mapa.setLayoutProperty('eventos', 'visibility', conf);
     mapa.setLayoutProperty('eventos-pulso', 'visibility', conf);
+    mapa.setLayoutProperty('linhas-apoio', 'visibility', conf);
+    mapa.setLayoutProperty('linhas-ataque', 'visibility', conf);
     if (!animandoEventos && !MENOS_MOVIMENTO && fs.length) { animandoEventos = true; requestAnimationFrame(animarEventos); }
   }
   var ultimoQuadroEv = 0;
@@ -817,6 +819,11 @@
       mapa.setPaintProperty('alerta-anel', 'circle-stroke-opacity', 0.95 * (1 - g) + 0.05);
     }
     requestAnimationFrame(animarEventos);
+  }
+  function linhaEm(pt) { // mudança 82
+    if (!MAPA_PRONTO || estado.cor !== 'conflitos') return null;
+    var fs = mapa.queryRenderedFeatures([[pt.x - 4, pt.y - 4], [pt.x + 4, pt.y + 4]], { layers: ['linhas-ataque', 'linhas-apoio'] });
+    return fs.length ? fs[0].properties : null;
   }
   function eventoEm(pt) {
     if (!MAPA_PRONTO) return null;
@@ -844,6 +851,7 @@
         selContorno: { type: 'geojson', data: VAZIO },
         monumentos: { type: 'geojson', data: VAZIO },
         eventos: { type: 'geojson', data: VAZIO },
+        linhas: { type: 'geojson', data: G.linhas || VAZIO },
         rotulos: { type: 'geojson', data: VAZIO }
       },
       layers: [
@@ -896,6 +904,11 @@
         { id: 'hover-estado', type: 'line', source: 'estados', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': P.destaque, 'line-width': 2.2 } },
         { id: 'hover-area-d', type: 'line', source: 'disputa', filter: ['==', ['get', 'a'], ''], paint: { 'line-color': P.disputa, 'line-width': 2.4 } },
         { id: 'hover-area-g', type: 'line', source: 'guerra', filter: ['==', ['get', 'a'], ''], paint: { 'line-color': P.guerra, 'line-width': 2.4 } },
+        // mudança 82: linhas de ataque (tracejada vermelha) e de apoio (pontilhada cinza), só na lente Conflitos
+        { id: 'linhas-apoio', type: 'line', source: 'linhas', filter: ['==', ['get', 'tipo'], 'apoio'], layout: { visibility: 'none', 'line-cap': 'round' },
+          paint: { 'line-color': '#6b6f76', 'line-width': 1.6, 'line-opacity': 0.85, 'line-dasharray': [0.6, 2.2] } },
+        { id: 'linhas-ataque', type: 'line', source: 'linhas', filter: ['==', ['get', 'tipo'], 'ataque'], layout: { visibility: 'none' },
+          paint: { 'line-color': COR_EVENTO, 'line-width': 2, 'line-opacity': 0.9, 'line-dasharray': [3, 2] } },
         // mudança 81: pontos de eventos (só na lente Conflitos) e anel do alerta "atacado agora" (nas duas lentes)
         { id: 'eventos-pulso', type: 'circle', source: 'eventos', filter: ['==', ['get', 'recente'], true], layout: { visibility: 'none' },
           paint: { 'circle-color': COR_EVENTO, 'circle-opacity': 0.25, 'circle-radius': 9, 'circle-pitch-alignment': 'map' } },
@@ -1313,6 +1326,7 @@
     for (var i = 0; i < fs.length; i++) {
       var f = fs[i];
       if ((f.layer.id === 'guerra' || f.layer.id === 'disputa') && D.areaPorId[f.properties.a]) return { tipo: 'a', f: f };
+      if (f.layer.id === 'guerra' && f.properties.g && D.confPorId && D.confPorId[f.properties.g]) return { tipo: 'g', f: f }; // mudança 82
       if (f.layer.id === 'estados' && f.properties.id) return { tipo: 'e', f: f };
       if (f.layer.id === 'paises' && f.properties.r) return { tipo: 'p', f: f };
     }
@@ -1327,6 +1341,7 @@
     if (est !== hover.estado) { hover.estado = est; mapa.setFilter('hover-estado', ['==', ['get', 'id'], est]); }
   }
   function textoDica(x) {
+    if (x.tipo === 'g') return el('div', {}, [el('strong', { text: L(x.f.properties, 'nome') }), el('br'), el('span', { class: 'dica', text: t('zonaAprox') })]);
     if (x.tipo === 'a') {
       var a = D.areaPorId[x.f.properties.a];
       return el('div', {}, [el('strong', { text: nomeArea(a) }), el('br'), campoArea(a, 'quem') || '', el('br'), el('span', { class: 'dica', text: t('dicaArea') })]);
@@ -1374,6 +1389,8 @@
     mapa.on('move', agendarMonumentos); // zoom e arrasto: entram os monumentos que chegam à vista
     mapa.on('mousemove', function (e) {
       if (!sobreOGlobo(e.point)) { mapa.getCanvas().style.cursor = ''; marcarHover(null); esconderDica(); return; }
+      var lin = linhaEm(e.point);
+      if (lin) { mapa.getCanvas().style.cursor = 'pointer'; marcarHover(null); mostrarDica(e.point, L(lin, 'nome')); return; }
       var evm = eventoEm(e.point);
       if (evm) { mapa.getCanvas().style.cursor = 'pointer'; marcarHover(null); mostrarDica(e.point, textoEvento(evm)); return; }
       var mon = monumentoEm(e.point);
@@ -1389,12 +1406,15 @@
     mapa.on('click', function (e) {
       esconderDica();
       if (!sobreOGlobo(e.point)) return; // clique no espaço não seleciona nada
+      var lic = linhaEm(e.point); // linha de ataque ou de apoio: abre o conflito
+      if (lic && D.confPorId[lic.g]) { selecionar({ tipo: 'g', id: lic.g }, true); return; }
       var evc = eventoEm(e.point); // ponto de evento: abre o país (o painel lista os ataques noticiados)
       if (evc && D.paises[evc.pais]) { selecionar({ tipo: 'p', id: evc.pais }, false); return; }
       var mon = monumentoEm(e.point); // monumento: abre o estado (ou o país) onde ele fica
       if (mon) { selecionar(mon.estado && D.estadoPorId[mon.estado] ? { tipo: 'e', id: mon.estado } : { tipo: 'p', id: mon.pais }, false); return; }
       var x = alvo(e.point); if (!x) return;
       if (x.tipo === 'a') selecionar({ tipo: 'a', id: x.f.properties.a }, mapa.getZoom() + DZ < 4);
+      else if (x.tipo === 'g') selecionar({ tipo: 'g', id: x.f.properties.g }, true);
       else if (x.tipo === 'e') selecionar({ tipo: 'e', id: x.f.properties.id }, false);
       else if (estado.modo === 'regioes') selecionar({ tipo: 'r', id: x.f.properties.r }, true);
       else selecionar({ tipo: 'p', id: x.f.properties.k }, false);
@@ -1807,6 +1827,11 @@
         g.appendChild(el('div', { class: 'linha' }, [el('span', { class: 'amostra anel-alerta' }), t('legAlerta')]));
         g.appendChild(el('div', { class: 'dica', text: t('fonteEventos') }));
       }
+      if (G.linhas) { // mudança 82
+        g.appendChild(el('div', { class: 'linha' }, [el('span', { class: 'amostra linha-ataque' }), t('legAtaqueLinha')]));
+        g.appendChild(el('div', { class: 'linha' }, [el('span', { class: 'amostra linha-apoio' }), t('legApoioLinha')]));
+      }
+      if (G.temZonasExtra) g.appendChild(el('div', { class: 'linha' }, [el('span', { class: 'amostra', style: 'background:' + P.legContestado }), t('legZonaCombate')]));
     }
     if (estado.cor !== 'conflitos' && alertas().length) g.appendChild(el('div', { class: 'linha' }, [el('span', { class: 'amostra anel-alerta' }), t('legAlerta')]));
     if (!soPaises) { // com cada país na sua cor, não há escala de notícias
@@ -2038,8 +2063,11 @@
     carregar('geo/estados/BR.geojson').catch(function () { return null; }),
     carregar('data/cores_paises.json').catch(function () { return {}; }),
     carregar('data/conflitos.json').catch(function () { return null; }),
-    carregar('data/eventos.json').catch(function () { return null; })
+    carregar('data/eventos.json').catch(function () { return null; }),
+    carregar('geo/linhas_conflito.geojson').catch(function () { return null; }),
+    carregar('geo/zonas_extra.geojson').catch(function () { return null; })
   ]).then(function (r) {
+    G.linhas = r[14] && r[14].features ? r[14] : null; // mudança 82: linhas de ataque e de apoio
     D.eventos = (r[13] && r[13].eventos) || []; D.eventosEm = r[13] && r[13].gerado_em;
     D.corPais = r[11] || {};
     D.conf = r[12] || { paises: {}, conflitos: [] }; D.confPorId = {};
@@ -2070,6 +2098,10 @@
       G.guerra = tresMundos(r[7]);
       G.guerraMeta = { data: r[7].data, paises: r[7].paises || [], ocupado_km2: r[7].ocupado_km2, contestado_km2: r[7].contestado_km2,
         ocupado_pct: r[7].ocupado_pct, historico: r[7].historico || [] };
+    }
+    if (r[15] && r[15].features && r[15].features.length) { // mudança 82: zonas de combate aproximadas (Gaza, sul do Líbano, Iêmen, Sudão, Kivu)
+      G.guerra = { type: 'FeatureCollection', features: (G.guerra ? G.guerra.features : []).concat(r[15].features) };
+      G.temZonasExtra = true;
     }
     montarMapa(G.paises, G.macros, G.disputa);
     ligarControles();

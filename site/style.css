@@ -436,3 +436,6 @@ button { font: inherit; color: inherit; }
 .painel .eventos-lista li { padding: 6px 0 6px 12px; border-left: 3px solid rgba(215, 38, 61, .45); margin-bottom: 6px; font-size: 13.5px; }
 .painel .eventos-lista li.alerta { border-left-color: #d7263d; }
 .painel .eventos-lista .meta { color: var(--tinta-3); font-size: 12px; }
+/* Mudança 82: linhas de ataque e de apoio na legenda */
+.legenda .amostra.linha-ataque { height: 0; border-top: 2px dashed #d7263d; border-radius: 0; vertical-align: middle; }
+.legenda .amostra.linha-apoio { height: 0; border-top: 2px dotted #6b6f76; border-radius: 0; vertical-align: middle; }
