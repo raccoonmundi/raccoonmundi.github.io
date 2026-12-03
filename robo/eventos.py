@@ -32,8 +32,8 @@ TERMOS = [
     # inglês
     "attack", "attacks", "attacked", "strike", "strikes", "struck", "airstrike", "airstrikes", "air strike", "air strikes",
     "missile", "missiles", "rocket", "rockets", "drone", "drones", "bombing", "bombings", "bombed", "bombard", "bombardment",
-    "shelling", "shelled", "explosion", "explosions", "blast", "blasts", "intercepted", "interception", "invasion", "raid", "raids",
-    "killed in", "gunmen", "ambush", "offensive", "bomb", "bombs", "bomber", "car bomb", "suicide bomber",
+    "shelling", "shelled", "explosion", "explosions", "blast", "blasts", "intercepted", "interception", "invasion",
+    "gunmen", "ambush", "offensive", "bomb", "bombs", "bomber", "car bomb", "suicide bomber",
     "bomba", "bombas", "carro-bomba", "coche bomba",
     # português
     "ataque", "ataques", "atacou", "atacam", "bombardeio", "bombardeios", "bombardeou", "míssil", "mísseis", "foguete", "foguetes",
@@ -69,7 +69,10 @@ def parece_acidente(titulo):
 RE_NAO_ATAQUE = re.compile(r"(?<!\w)(spacex|falcon ?9|falcon heavy|starlink|starship|satellites?|nasa|blue origin|rocket lab|ula|"
                            r"vandenberg|cape canaveral|kennedy space|space force launch|orbit\w*|space station|astronauts?|"
                            r"rocket launch|launch window|test launch|test-fire\w*|test fires?|missile test|icbm test|minuteman|"
-                           r"lançamento de foguete|satélites?|teste de míssil|lanzamiento de cohete|prueba de misil|astronautas?)(?!\w)", re.I)
+                           r"lançamento de foguete|satélites?|teste de míssil|lanzamiento de cohete|prueba de misil|astronautas?|"
+                           # ataque antigo lembrado, julgamento, crime comum e operação policial (mudança 91, parte 2)
+                           r"anniversary|aniversário|aniversario|memorial|remember\w*|recall\w*|years after|anos depois|años después|"
+                           r"trial|julgamento|juicio|sentenced|condenado|hit-and-run|car crash|atropel\w*|police operation|crackdown|motorists)(?!\w)", re.I)
 
 
 def descartar(titulo):
