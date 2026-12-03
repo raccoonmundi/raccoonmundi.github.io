@@ -344,6 +344,55 @@ def avisar_robo(resultado):
           "Chame o Claude para olhar. Este aviso se fecha sozinho quando o robô voltar a coletar.", "robo")
 
 
+# ------------------------------------------------------------------ 4. entrada ou saída de aliança (mudança 86)
+# Títulos das últimas 12 h com o nome de um bloco (aliancas.json, "nomes") logo depois de um verbo de entrada ou saída
+# ("joins NATO", "withdraws from the CSTO", "sai da OTAN"), ou com "membership/new member/adesão" e o nome do bloco.
+# Com 3+ veículos de 2+ países, abre um aviso para conferir e atualizar site/data/aliancas.json.
+VERBO_BLOCO = (r"(join(s|ed|ing)?|accession to|admit(s|ted)?( to)?|leav(e|es|ing)|withdraw\w*( from)?|exit\w*( from)?|quit\w*|"
+               r"suspend\w*( from)?|expel\w*( from)?|aderir( a| ao| à)?|adere( a| ao| à)?|entra(r|rá)? n[oa]|sai(r|rá|u)? d[oa]|deixa(r|rá)?|"
+               r"retira\w* d[oa]|ingresa\w* (en|a)|adhesión a|abandona\w*)")
+PALAVRA_MEMBRO = r"(membership|new members?|full members?|adesão|novos? membros?|adhesión|nuevos? miembros?)"
+EXERCICIO = re.compile(r"(?<!\w)(exercises?|drills?|call|calls|talks|summit|meeting|mission|forces|coalition|exercício|ejercicio)(?!\w)", re.I)
+
+
+def mudancas_de_alianca(noticias, aliancas):
+    limite = agora() - dt.timedelta(hours=12)
+    res = {}
+    for b in aliancas.get("blocos", []):
+        nomes = "(" + "|".join(re.escape(n) for n in b.get("nomes", [])) + ")"
+        rx = [re.compile(VERBO_BLOCO + r"\W+(\w+\W+){0,3}?" + nomes + r"(?!\w)(?P<resto>.{0,20})", re.I),
+              re.compile(nomes + r"(?!\w).{0,60}" + PALAVRA_MEMBRO, re.I),
+              re.compile(PALAVRA_MEMBRO + r".{0,60}(?<!\w)" + nomes, re.I)]
+
+        def casa(t):
+            m = rx[0].search(t)
+            if m and not EXERCICIO.search(m.group(0)) and not EXERCICIO.match((m.group("resto") or "").strip()):
+                return True  # "joins NATO exercise", "allies join call" não contam
+            return bool(rx[1].search(t) or rx[2].search(t))
+        its = [it for it in noticias.get("itens", []) if ler_iso(it["visto_em"]) >= limite
+               and any(casa(t) for t in (it.get("titulo_en"), it.get("titulo_original")) if t)]
+        veiculos, fontes = {i["veiculo"] for i in its}, {i["pais"] for i in its}
+        if len(veiculos) >= MIN_VEICULOS and len(fontes) >= MIN_PAISES_FONTE:
+            res[b["id"]] = {"itens": its, "veiculos": veiculos, "fontes": fontes, "nome": b.get("nome_pt", b["id"])}
+    return res
+
+
+def avisar_aliancas(achados, paises):
+    for k, a in sorted(achados.items()):
+        chave = f"alianca-{k}"
+        if achar(chave):
+            continue
+        fechado = achar(chave, "closed")
+        if fechado and fechado.get("closed_at") and horas_desde(fechado["closed_at"]) < 72:
+            continue
+        lista = "\n".join(linha_noticia(i, paises) for i in sorted(a["itens"], key=lambda x: x["visto_em"], reverse=True)[:12])
+        texto = (f"O robô viu **{len(a['itens'])} notícias de {len(a['veiculos'])} veículos ({len(a['fontes'])} países)** nas últimas 12 h "
+                 f"falando de entrada ou saída de país em **{seguro_md(a['nome'])}**.\n\n{lista}\n\n"
+                 "**Próximo passo:** chame o Claude no projeto Mapa Geopolítico para conferir e, se for o caso, atualizar "
+                 "site/data/aliancas.json. Este aviso não muda o mapa sozinho; feche a issue quando estiver resolvido.")
+        abrir(chave, f"🤝 Possível entrada ou saída de aliança: {a['nome']}", texto, "alianca")
+
+
 def main():
     global ENSAIO
     ap = argparse.ArgumentParser()
@@ -370,6 +419,12 @@ def main():
     mudos = paises_em_silencio(noticias)
     print(f"Sem notícias: {', '.join(k for k, _ in mudos) or 'nenhum'}")
     avisar_silencio(mudos, paises)
+    try:  # mudança 86
+        mud = mudancas_de_alianca(noticias, carregar("aliancas.json"))
+        print(f"Entrada ou saída de aliança: {', '.join(sorted(mud)) or 'nada'}")
+        avisar_aliancas(mud, paises)
+    except (OSError, ValueError) as e:
+        print(f"Alianças: não conferi ({e})")
 
 
 if __name__ == "__main__":

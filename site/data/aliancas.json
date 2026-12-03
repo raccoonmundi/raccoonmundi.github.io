@@ -1,5 +1,5 @@
 {
- "_comentario": "Lente Alianças e blocos (mudanças 84 e 85). Curada à mão; revisar quando um país entrar ou sair. membros = cor cheia; parciais = cor clara (explicado em parcial_*). A ordem da lista decide a cor do país que está em dois blocos: o primeiro pinta, o segundo vira contorno (alianças militares antes do BRICS).",
+ "_comentario": "Lente Alianças e blocos (mudanças 84 e 85). Curada à mão; revisar quando um país entrar ou sair. membros = cor cheia; parciais = cor clara (explicado em parcial_*). A ordem da lista decide a cor do país que está em dois blocos: o primeiro pinta, o segundo vira contorno (alianças militares antes do BRICS). nomes = como o bloco aparece nos títulos (Em foco · Alianças, painel do bloco e aviso do vigia de entrada ou saída; mudança 86).",
  "atualizado": "2026-12-02",
  "blocos": [
   {
@@ -46,7 +46,19 @@
     "US"
    ],
    "parciais": [],
-   "fonte": "nato.int"
+   "fonte": "nato.int",
+   "nomes": [
+    "NATO",
+    "OTAN",
+    "Nato",
+    "North Atlantic Treaty",
+    "Atlantic alliance",
+    "Article 5",
+    "Artigo 5",
+    "Artículo 5",
+    "Aliança Atlântica",
+    "Alianza Atlántica"
+   ]
   },
   {
    "id": "otsc",
@@ -70,7 +82,15 @@
    "parcial_pt": "Armênia: participação congelada desde fevereiro de 2024; perdeu o direito de voto em novembro de 2026.",
    "parcial_en": "Armenia: participation frozen since February 2024; lost its voting rights in November 2026.",
    "parcial_es": "Armenia: participación congelada desde febrero de 2024; perdió el derecho a voto en noviembre de 2026.",
-   "fonte": "Times of Central Asia, Armenpress (nov/2026)"
+   "fonte": "Times of Central Asia, Armenpress (nov/2026)",
+   "nomes": [
+    "CSTO",
+    "OTSC",
+    "ОДКБ",
+    "Collective Security Treaty",
+    "Tratado de Segurança Coletiva",
+    "Tratado de Seguridad Colectiva"
+   ]
   },
   {
    "id": "meca",
@@ -87,7 +107,22 @@
     "PK"
    ],
    "parciais": [],
-   "fonte": "Al Jazeera, AP (ago/2026)"
+   "fonte": "Al Jazeera, AP (ago/2026)",
+   "nomes": [
+    "Mecca pact",
+    "Mecca agreement",
+    "Mecca Joint Defence",
+    "Mecca Joint Defense",
+    "Mecca defence",
+    "Mecca defense",
+    "Makkah Joint Defence",
+    "Pacto de Meca",
+    "Acordo de Meca",
+    "pacto de La Meca",
+    "acuerdo de La Meca",
+    "Pacto de La Meca",
+    "Acuerdo de La Meca"
+   ]
   },
   {
    "id": "brics",
@@ -126,7 +161,14 @@
    "parcial_pt": "Mais claro: os 10 países parceiros e a Arábia Saudita, convidada em 2023, que aparece como membro em algumas fontes, mas não confirmou a entrada.",
    "parcial_en": "Lighter: the 10 partner countries and Saudi Arabia, invited in 2023, which some sources list as a member but which has not confirmed joining.",
    "parcial_es": "Más claro: los 10 países socios y Arabia Saudita, invitada en 2023, que algunas fuentes listan como miembro pero que no confirmó su ingreso.",
-   "fonte": "brics.br; noticiário de set/2026"
+   "fonte": "brics.br; noticiário de set/2026",
+   "nomes": [
+    "BRICS",
+    "Brics",
+    "New Development Bank",
+    "Novo Banco de Desenvolvimento",
+    "Nuevo Banco de Desarrollo"
+   ]
   }
  ]
 }

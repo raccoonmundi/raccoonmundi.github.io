@@ -13,7 +13,7 @@
       tipoConf: { guerra: 'War', conflito: 'Armed conflict', tensao: 'Tension' }, papeis: 'Countries and their role', noticiasConflito: 'News about the conflict',
       semNoticiasConflito: function (h) { return 'No news about this conflict in the last ' + h + ' h.'; }, verConflito: 'See the conflict', verOcupada: 'See the occupied area',
       regioes: 'Regions', paises: 'Countries', mundo: 'World', regiao: 'Region', pais: 'Country',
-      tema: 'In focus', emFoco: 'IN FOCUS', emFocoConflitos: 'IN FOCUS · CONFLICTS', agoraRotulo: 'NOW · being verified', legAtaqueLinha: 'Long-range attack', legPontos: 'Strategic passage:', sitPonto: { aberto: 'open', ameacado: 'threatened', restrito: 'restricted', fechado: 'closed' }, fontePontos: function (d) { return 'UKMTO, Lloyd\'s List and news reports · ' + d; }, legApoioLinha: 'Military support', legZonaCombate: 'Combat zone (approximate)', zonaAprox: 'Approximate area · click to open the conflict', ataquesPais: 'Attacks reported (last 12 h)', legEvento: 'Attack reported (last 12 h; pulses in the first 3 h)', legAlerta: 'Attacked now (being verified)', eventoMeta: function (n, q) { return n + ' outlets · ' + q; }, eventoDica: 'Click to open the country', alertaAviso: 'Attacked now: reported by news agencies in the last few hours. The map classification only changes after the review.', fonteEventos: 'Points: GDELT (news from around the world with a location), 3+ outlets from 2+ countries.', focoAriaConflitos: 'Most-covered stories about wars and armed conflicts', focoConflito: 'Conflict', ultimas: 'Latest from the local press',
+      tema: 'In focus', emFoco: 'IN FOCUS', emFocoConflitos: 'IN FOCUS · CONFLICTS', emFocoAliancas: 'IN FOCUS · ALLIANCES', focoAriaAliancas: 'Most-covered stories about alliances and blocs', noticiasBloco: 'News that cite the bloc', semNoticiasBloco: function (h) { return 'No news citing the bloc in the last ' + h + ' h.'; }, agoraRotulo: 'NOW · being verified', legAtaqueLinha: 'Long-range attack', legPontos: 'Strategic passage:', sitPonto: { aberto: 'open', ameacado: 'threatened', restrito: 'restricted', fechado: 'closed' }, fontePontos: function (d) { return 'UKMTO, Lloyd\'s List and news reports · ' + d; }, legApoioLinha: 'Military support', legZonaCombate: 'Combat zone (approximate)', zonaAprox: 'Approximate area · click to open the conflict', ataquesPais: 'Attacks reported (last 12 h)', legEvento: 'Attack reported (last 12 h; pulses in the first 3 h)', legAlerta: 'Attacked now (being verified)', eventoMeta: function (n, q) { return n + ' outlets · ' + q; }, eventoDica: 'Click to open the country', alertaAviso: 'Attacked now: reported by news agencies in the last few hours. The map classification only changes after the review.', fonteEventos: 'Points: GDELT (news from around the world with a location), 3+ outlets from 2+ countries.', focoAriaConflitos: 'Most-covered stories about wars and armed conflicts', focoConflito: 'Conflict', ultimas: 'Latest from the local press',
       focoAria: 'Most-covered world stories', focoTipo: 'Story in focus', posFoco: function (i, n) { return i + ' of ' + n; },
       veiculosCurto: function (v) { return v === 1 ? '1 outlet' : v + ' outlets'; },
       repercussao: function (v, p) { return (v === 1 ? '1 outlet' : v + ' outlets') + ' in ' + (p === 1 ? '1 country' : p + ' countries'); },
@@ -76,7 +76,7 @@
       tipoConf: { guerra: 'Guerra', conflito: 'Conflito armado', tensao: 'Tensão' }, papeis: 'Países e o papel de cada um', noticiasConflito: 'Notícias sobre o conflito',
       semNoticiasConflito: function (h) { return 'Sem notícias sobre este conflito nas últimas ' + h + ' h.'; }, verConflito: 'Ver o conflito', verOcupada: 'Ver a área ocupada',
       regioes: 'Regiões', paises: 'Países', mundo: 'Mundo', regiao: 'Região', pais: 'País',
-      tema: 'Em foco', emFoco: 'EM FOCO', emFocoConflitos: 'EM FOCO · CONFLITOS', agoraRotulo: 'AGORA · em apuração', legAtaqueLinha: 'Ataque à distância', legPontos: 'Passagem estratégica:', sitPonto: { aberto: 'aberto', ameacado: 'ameaçado', restrito: 'restrito', fechado: 'fechado' }, fontePontos: function (d) { return 'UKMTO, Lloyd\'s List e noticiário · ' + d; }, legApoioLinha: 'Apoio militar', legZonaCombate: 'Zona de combate (aproximada)', zonaAprox: 'Área aproximada · clique para abrir o conflito', ataquesPais: 'Ataques noticiados (últimas 12 h)', legEvento: 'Ataque noticiado (últimas 12 h; pulsa nas 3 primeiras)', legAlerta: 'Atacado agora (em apuração)', eventoMeta: function (n, q) { return n + ' veículos · ' + q; }, eventoDica: 'Clique para abrir o país', alertaAviso: 'Atacado agora: noticiado por agências nas últimas horas. A classificação do mapa só muda depois da revisão.', fonteEventos: 'Pontos: GDELT (notícias do mundo todo com local), 3+ veículos de 2+ países.', focoAriaConflitos: 'Notícias mais repercutidas sobre guerras e conflitos armados', focoConflito: 'Conflito', ultimas: 'O mais recente da imprensa local',
+      tema: 'Em foco', emFoco: 'EM FOCO', emFocoConflitos: 'EM FOCO · CONFLITOS', emFocoAliancas: 'EM FOCO · ALIANÇAS', focoAriaAliancas: 'Notícias mais repercutidas sobre alianças e blocos', noticiasBloco: 'Notícias que citam o bloco', semNoticiasBloco: function (h) { return 'Nenhuma notícia citando o bloco nas últimas ' + h + ' h.'; }, agoraRotulo: 'AGORA · em apuração', legAtaqueLinha: 'Ataque à distância', legPontos: 'Passagem estratégica:', sitPonto: { aberto: 'aberto', ameacado: 'ameaçado', restrito: 'restrito', fechado: 'fechado' }, fontePontos: function (d) { return 'UKMTO, Lloyd\'s List e noticiário · ' + d; }, legApoioLinha: 'Apoio militar', legZonaCombate: 'Zona de combate (aproximada)', zonaAprox: 'Área aproximada · clique para abrir o conflito', ataquesPais: 'Ataques noticiados (últimas 12 h)', legEvento: 'Ataque noticiado (últimas 12 h; pulsa nas 3 primeiras)', legAlerta: 'Atacado agora (em apuração)', eventoMeta: function (n, q) { return n + ' veículos · ' + q; }, eventoDica: 'Clique para abrir o país', alertaAviso: 'Atacado agora: noticiado por agências nas últimas horas. A classificação do mapa só muda depois da revisão.', fonteEventos: 'Pontos: GDELT (notícias do mundo todo com local), 3+ veículos de 2+ países.', focoAriaConflitos: 'Notícias mais repercutidas sobre guerras e conflitos armados', focoConflito: 'Conflito', ultimas: 'O mais recente da imprensa local',
       focoAria: 'Notícias do mundo mais repercutidas', focoTipo: 'Notícia em foco', posFoco: function (i, n) { return i + ' de ' + n; },
       veiculosCurto: function (v) { return v === 1 ? '1 veículo' : v + ' veículos'; },
       repercussao: function (v, p) { return (v === 1 ? '1 veículo' : v + ' veículos') + ' em ' + (p === 1 ? '1 país' : p + ' países'); },
@@ -139,7 +139,7 @@
       tipoConf: { guerra: 'Guerra', conflito: 'Conflicto armado', tensao: 'Tensión' }, papeis: 'Países y el papel de cada uno', noticiasConflito: 'Noticias sobre el conflicto',
       semNoticiasConflito: function (h) { return 'Sin noticias sobre este conflicto en las últimas ' + h + ' h.'; }, verConflito: 'Ver el conflicto', verOcupada: 'Ver el área ocupada',
       regioes: 'Regiones', paises: 'Países', mundo: 'Mundo', regiao: 'Región', pais: 'País',
-      tema: 'En foco', emFoco: 'EN FOCO', emFocoConflitos: 'EN FOCO · CONFLICTOS', agoraRotulo: 'AHORA · en verificación', legAtaqueLinha: 'Ataque a distancia', legPontos: 'Paso estratégico:', sitPonto: { aberto: 'abierto', ameacado: 'amenazado', restrito: 'restringido', fechado: 'cerrado' }, fontePontos: function (d) { return 'UKMTO, Lloyd\'s List y noticias · ' + d; }, legApoioLinha: 'Apoyo militar', legZonaCombate: 'Zona de combate (aproximada)', zonaAprox: 'Área aproximada · haz clic para abrir el conflicto', ataquesPais: 'Ataques reportados (últimas 12 h)', legEvento: 'Ataque reportado (últimas 12 h; late en las 3 primeras)', legAlerta: 'Atacado ahora (en verificación)', eventoMeta: function (n, q) { return n + ' medios · ' + q; }, eventoDica: 'Haz clic para abrir el país', alertaAviso: 'Atacado ahora: reportado por agencias en las últimas horas. La clasificación del mapa solo cambia después de la revisión.', fonteEventos: 'Puntos: GDELT (noticias de todo el mundo con lugar), 3+ medios de 2+ países.', focoAriaConflitos: 'Noticias más difundidas sobre guerras y conflictos armados', focoConflito: 'Conflicto', ultimas: 'Lo más reciente de la prensa local',
+      tema: 'En foco', emFoco: 'EN FOCO', emFocoConflitos: 'EN FOCO · CONFLICTOS', emFocoAliancas: 'EN FOCO · ALIANZAS', focoAriaAliancas: 'Noticias más difundidas sobre alianzas y bloques', noticiasBloco: 'Noticias que citan el bloque', semNoticiasBloco: function (h) { return 'Ninguna noticia que cite el bloque en las últimas ' + h + ' h.'; }, agoraRotulo: 'AHORA · en verificación', legAtaqueLinha: 'Ataque a distancia', legPontos: 'Paso estratégico:', sitPonto: { aberto: 'abierto', ameacado: 'amenazado', restrito: 'restringido', fechado: 'cerrado' }, fontePontos: function (d) { return 'UKMTO, Lloyd\'s List y noticias · ' + d; }, legApoioLinha: 'Apoyo militar', legZonaCombate: 'Zona de combate (aproximada)', zonaAprox: 'Área aproximada · haz clic para abrir el conflicto', ataquesPais: 'Ataques reportados (últimas 12 h)', legEvento: 'Ataque reportado (últimas 12 h; late en las 3 primeras)', legAlerta: 'Atacado ahora (en verificación)', eventoMeta: function (n, q) { return n + ' medios · ' + q; }, eventoDica: 'Haz clic para abrir el país', alertaAviso: 'Atacado ahora: reportado por agencias en las últimas horas. La clasificación del mapa solo cambia después de la revisión.', fonteEventos: 'Puntos: GDELT (noticias de todo el mundo con lugar), 3+ medios de 2+ países.', focoAriaConflitos: 'Noticias más difundidas sobre guerras y conflictos armados', focoConflito: 'Conflicto', ultimas: 'Lo más reciente de la prensa local',
       focoAria: 'Noticias del mundo más difundidas', focoTipo: 'Noticia en foco', posFoco: function (i, n) { return i + ' de ' + n; },
       veiculosCurto: function (v) { return v === 1 ? '1 medio' : v + ' medios'; },
       repercussao: function (v, p) { return (v === 1 ? '1 medio' : v + ' medios') + ' en ' + (p === 1 ? '1 país' : p + ' países'); },
@@ -542,7 +542,61 @@
     cacheFoco = { chave: chave, lista: lista };
     return lista;
   }
-  function historiasFoco() { return estado.cor === 'conflitos' ? historiasConflito() : historiasMundo(); }
+  function historiasFoco() { return estado.cor === 'conflitos' ? historiasConflito() : estado.cor === 'aliancas' ? historiasAlianca() : historiasMundo(); }
+  /* Mudança 86: Em foco · Alianças, no mesmo molde do de conflitos. Uma matéria é do bloco quando o título cita o nome dele
+     (NATO, BRICS, "Mecca pact"... lista "nomes" em aliancas.json): força 2 se o assunto é a aliança (palavra de aliança no
+     título ou nenhuma palavra de guerra), 1 se é só citada numa notícia de guerra; ou cita um país do bloco junto com uma
+     palavra de aliança (força 1). A história é do bloco com 30% das matérias ou a manchete; no máximo 2 por bloco. */
+  var RE_ALIANCA = /(^|[^A-Za-zÀ-ÿ])(alliances?|allies|ally|allied|summit|membership|member states?|accession|join(s|ed|ing)?|leav(e|es|ing)|withdraw\w*|exit|suspend\w*|expan(d|ds|sion)|enlargement|defen[cs]e (pact|spending|budget|agreement|ministers?)|mutual defen[cs]e|collective defen[cs]e|joint (military )?(exercises?|drills)|bloc|aliança|aliados?|cúpula|adesão|alianza|aliados?|cumbre|adhesión)(?![A-Za-zÀ-ÿ])/i;
+  var buscaAlianca = null;
+  function blocoDaMateria(it) { // { id: força }
+    if (!buscaAlianca) buscaAlianca = (D.aliancas || []).map(function (b) {
+      return { b: b, res: (b.nomes || []).map(function (n) { return new RegExp('(^|[^A-Za-zÀ-ÿ])' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-zÀ-ÿ])'); }),
+               todos: b.membros.concat(b.parciais || []) };
+    });
+    var tit = it.titulo_en || it.titulo_original || '', txt = (it.titulo_en || '') + ' ' + (it.titulo_original || '');
+    var ali = RE_ALIANCA.test(tit), guerra = RE_GUERRA.test(tit), out = {}, cit = null;
+    buscaAlianca.forEach(function (x) {
+      if (x.res.some(function (r) { return r.test(txt); })) out[x.b.id] = ali || !guerra ? 2 : 1;
+      else if (ali) {
+        cit = cit || paisesCitados(tit);
+        if (cit.some(function (k) { return x.todos.indexOf(k) >= 0; }) && /(alliances?|allies|ally|membership|accession|defen[cs]e pact|mutual defen[cs]e|collective defen[cs]e|aliança|alianza)/i.test(tit)) out[x.b.id] = 1;
+      }
+    });
+    return out;
+  }
+  function blocoDaHistoria(h) {
+    if (h.bloco !== undefined) return h.bloco;
+    var soma = {}, qtd = {}, porItem = h.itens.map(blocoDaMateria), daManchete = porItem[h.itens.indexOf(h.manchete)] || {};
+    porItem.forEach(function (m) { Object.keys(m).forEach(function (id) { soma[id] = (soma[id] || 0) + m[id]; qtd[id] = (qtd[id] || 0) + 1; }); });
+    var minimo = Math.max(1, Math.ceil(h.itens.length * 0.3)), melhor = null;
+    Object.keys(soma).forEach(function (id) {
+      if (qtd[id] < minimo && !daManchete[id]) return;
+      if (!melhor || soma[id] > soma[melhor]) melhor = id;
+    });
+    h.bloco = melhor ? blocoPorId(melhor) : null;
+    h.forcaBloco = melhor ? soma[melhor] / h.itens.length : 0;
+    if (melhor) {
+      var nota = function (k) { return (porItem[k][melhor] || 0) * 4 + (h.itens[k].nivel === 1 ? 2 : 0) + (h.itens[k] === h.manchete ? 1 : 0); }, mk = 0;
+      h.itens.forEach(function (i, k) { if (nota(k) > nota(mk)) mk = k; });
+      h.mancheteBloco = h.itens[mk];
+    }
+    return h.bloco;
+  }
+  function historiasAlianca() {
+    var so = estado.sel && estado.sel.tipo === 'b' ? estado.sel.id : null, top = [], porBloco = {};
+    historias().filter(function (h) { var b = blocoDaHistoria(h); return b && h.forcaBloco >= 0.5 && (!so || b.id === so); }).sort(function (a, b) {
+      return (b.pontos + 2 * b.forcaBloco) - (a.pontos + 2 * a.forcaBloco) || (a.recente < b.recente ? 1 : -1);
+    }).forEach(function (h) {
+      if (top.length >= 5 || (!so && (porBloco[h.bloco.id] || 0) >= 2)) return;
+      top.push(h); porBloco[h.bloco.id] = (porBloco[h.bloco.id] || 0) + 1;
+    });
+    return top;
+  }
+  function itensDoBloco(b) {
+    return D.itens.filter(function (i) { return i.nivel !== 3 && noPeriodo(i) && blocoDaMateria(i)[b.id] === 2; })
+      .sort(function (a, c) { return c.visto_em < a.visto_em ? -1 : 1; });
+  }
   function historiasMundo() { // as 5 da esteira; sem repercussão suficiente, completa com as do Mundo mais recentes de outros países
     var top = [], vistos = {};
     historias().forEach(function (h) {
@@ -605,7 +659,7 @@
     }
     return h.conflito;
   }
-  function mancheteDe(h) { return estado.cor === 'conflitos' && h.mancheteConf ? h.mancheteConf : h.manchete; }
+  function mancheteDe(h) { return estado.cor === 'conflitos' && h.mancheteConf ? h.mancheteConf : estado.cor === 'aliancas' && h.mancheteBloco ? h.mancheteBloco : h.manchete; }
   function historiasConflito() {
     var top = [], porConf = {}, vistos = {};
     var cand = historias().filter(function (h) { return conflitoDaHistoria(h); }).sort(function (a, b) {
@@ -1726,6 +1780,10 @@
         add(el('div', { class: 'lista-paises' }, bb.parciais.filter(function (k) { return D.paises[k]; }).map(botaoPais)));
       }
       add(el('p', { class: 'dica-secao', text: t('fonteAliancas')(bb.fonte, dataCurta(D.aliancasEm)) }));
+      var itb = itensDoBloco(bb); // mudança 86: notícias que citam o bloco
+      add(el('div', { class: 'secao', text: t('noticiasBloco') }));
+      if (itb.length) lista(variar(itb, 15, 4)).forEach(add);
+      else add(el('p', { class: 'vazio', text: t('semNoticiasBloco')(estado.h) }));
     } else if (s.tipo === 'g') {
       var cf = D.confPorId[s.id], itg = itensDoConflito(cf);
       add(el('button', { type: 'button', class: 'voltar', text: t('voltar')(t('mundo')), on: { click: function () { selecionar(null, false); } } }));
@@ -1945,7 +2003,7 @@
   var chaveFoco = '';
   function renderTemas() {
     var n = document.getElementById('temas'), top = historiasFoco();
-    var emConf = estado.cor === 'conflitos';
+    var emConf = estado.cor === 'conflitos', emAli = estado.cor === 'aliancas';
     var als = alertas();
     var chave = estado.l + '|' + estado.cor + '|' + top.map(function (h) { return h.id + ':' + h.nVeiculos; }).join(',') + '|' + als.map(function (e) { return e.id; }).join(',');
     var marcar = function () {
@@ -1953,7 +2011,7 @@
     };
     if (chave === chaveFoco) { marcar(); return; }
     chaveFoco = chave; n.textContent = '';
-    n.setAttribute('aria-label', t(emConf ? 'focoAriaConflitos' : 'focoAria'));
+    n.setAttribute('aria-label', t(emConf ? 'focoAriaConflitos' : emAli ? 'focoAriaAliancas' : 'focoAria'));
     n.hidden = !top.length && !als.length;
     if (als.length) { // mudança 81: ataque noticiado agora por agências; clica e abre o país
       var e0 = als[0];
@@ -1961,14 +2019,14 @@
         on: { click: function () { if (D.paises[e0.pais]) selecionar({ tipo: 'p', id: e0.pais }, true); } } },
         [el('span', { class: 'agora-rotulo', text: t('agoraRotulo') }), el('span', { class: 'txt', text: lugarEvento(e0) + ' · ' + tituloExib(e0.manchete) })]));
     }
-    n.appendChild(el('span', { class: 'rotulo', text: t(emConf ? 'emFocoConflitos' : 'emFoco') }));
+    n.appendChild(el('span', { class: 'rotulo', text: t(emConf ? 'emFocoConflitos' : emAli ? 'emFocoAliancas' : 'emFoco') }));
     var metade = function (copia) {
       return el('div', copia ? { class: 'metade', 'aria-hidden': 'true' } : { class: 'metade' }, top.map(function (h, i) {
         var cab = mancheteDe(h);
         var b = el('button', { type: 'button', class: 'manchete', 'data-id': h.id, title: tituloExib(cab),
           on: { click: function () { selecionar({ tipo: 'n', id: h.id }, true); } } },
           [el('span', { class: 'pos', text: String(i + 1) }), el('span', { class: 'txt', text: tituloExib(cab) }),
-           el('span', { class: 'meta', text: emConf && h.conflito ? nomeConflito(h.conflito) + ' · ' + t('veiculosCurto')(h.nVeiculos) : t('veiculosCurto')(h.nVeiculos) })]);
+           el('span', { class: 'meta', text: emConf && h.conflito ? nomeConflito(h.conflito) + ' · ' + t('veiculosCurto')(h.nVeiculos) : emAli && h.bloco ? L(h.bloco, 'nome') + ' · ' + t('veiculosCurto')(h.nVeiculos) : t('veiculosCurto')(h.nVeiculos) })]);
         if (copia) b.tabIndex = -1;
         return b;
       }));
