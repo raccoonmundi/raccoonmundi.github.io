@@ -132,21 +132,26 @@ class Eventos:
         except (OSError, ValueError, KeyError):
             pass
         self.novos = 0
+        self.funil = {"registros": 0, "temas": 0, "ataque": 0, "lugar": 0}  # para o log: onde as matérias ficam
 
     def ver(self, c, dominio, url, quando, pais_fonte, lc):
         """Um registro do GKG (c = colunas). Barato para o que não interessa: sai pelos temas primeiro."""
+        self.funil["registros"] += 1
         temas = c[7]
         if not any(t in temas for t in TEMAS_FILTRO):
             return
+        self.funil["temas"] += 1
         m = RE_TITULO.search(c[26])
         if not m:
             return
         titulo = re.sub(r"\s+", " ", m.group(1)).strip()
         if len(titulo) < 15 or not RE_ATAQUE.search(titulo) or RE_FIGURADO.search(titulo):
             return
+        self.funil["ataque"] += 1
         loc = escolher_local(c[9], titulo)
         if not loc:
             return
+        self.funil["lugar"] += 1
         nome, fips, lat, lon = loc
         iso = self.fips.get(fips)
         if not iso:

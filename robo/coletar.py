@@ -1186,8 +1186,8 @@ def main():
                 if p:
                     e["manchete"].update({k: p.get(k) for k in ("titulo_en", "titulo_pt", "titulo_es")})
         ev.salvar(evs)
-        log(f"Eventos: {ev.novos} matérias de ataque com lugar nesta rodada; {len(evs)} pontos no mapa, "
-            f"{sum(1 for e in evs if e['alerta'])} com alerta")
+        log(f"Eventos: {ev.novos} matérias de ataque com lugar nesta rodada ({ev.funil}); {len(evs)} pontos no mapa, "
+            f"{sum(1 for e in evs if e['alerta'])} com alerta; {len(ev.reg)} lugares nas últimas 24 h")
     except Exception as e:  # noqa: BLE001
         log(f"Eventos: falhou ({type(e).__name__}: {e}); o mapa segue sem os pontos desta rodada")
     if not n_arquivos:
