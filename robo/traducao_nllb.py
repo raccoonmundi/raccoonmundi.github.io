@@ -28,7 +28,11 @@ NLLB = {"en": "eng_Latn", "pt": "por_Latn", "es": "spa_Latn", "ru": "rus_Cyrl", 
         "ms": "zsm_Latn", "tl": "tgl_Latn", "am": "amh_Ethi", "so": "som_Latn", "ka": "kat_Geor", "hy": "hye_Armn",
         "az": "azj_Latn", "kk": "kaz_Cyrl", "uz": "uzn_Latn", "sr": "srp_Cyrl", "hr": "hrv_Latn", "bg": "bul_Cyrl",
         "sk": "slk_Latn", "sl": "slv_Latn", "lt": "lit_Latn", "lv": "lvs_Latn", "et": "est_Latn", "ne": "npi_Deva",
-        "si": "sin_Sinh", "my": "mya_Mymr", "km": "khm_Khmr", "ps": "pbt_Arab", "ku": "ckb_Arab", "be": "bel_Cyrl"}
+        "si": "sin_Sinh", "my": "mya_Mymr", "km": "khm_Khmr", "ps": "pbt_Arab", "ku": "ckb_Arab", "be": "bel_Cyrl",
+        # mudança 87: idiomas que o GDELT traz e estavam sem código (o título ficava no original, ex.: albanês da DW)
+        "nb": "nob_Latn", "sq": "als_Latn", "ca": "cat_Latn", "mn": "khk_Cyrl", "mk": "mkd_Cyrl", "bs": "bos_Latn",
+        "gl": "glg_Latn", "eu": "eus_Latn", "af": "afr_Latn", "lo": "lao_Laoo", "tk": "tuk_Latn", "ky": "kir_Cyrl",
+        "tg": "tgk_Cyrl", "is": "isl_Latn", "mt": "mlt_Latn", "ga": "gle_Latn", "cy": "cym_Latn"}
 
 RE_PARTES = re.compile(r"(\s+[|—–-]\s+|\s*:\s+)")
 PT_DIRETO = {"es", "fr", "it", "ro", "ca", "gl", "pt", "en"}  # de onde o português sai direto (e não pelo inglês)
