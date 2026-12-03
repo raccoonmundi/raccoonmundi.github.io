@@ -214,17 +214,24 @@ class Eventos:
             return True
         return len(refs) >= 4 and len(set(refs.values())) >= 3
 
-    def _confirmado(self, rs, e):
+    def _confirmado(self, rs, e, alerta=False):
         """Confirmado (mudanças 92 e 94), nas últimas 24 h:
         - as três agências (AP, Reuters e AFP) noticiaram o lugar; ou
         - uma das três noticiou e 2+ veículos locais ou vizinhos (do país atacado ou de país a até 1.500 km) também,
           mesmo que antes da agência: a imprensa da região costuma sair primeiro.
-        Os veículos que vierem depois só somam. Devolve "agencias", "agencia_e_locais" ou None."""
+        - (mudança 95) sem agência: o alerta já está ativo e 3+ veículos locais ou vizinhos de 2+ países noticiaram
+          (o GDELT quase não traz a AP, a Reuters e a AFP pelo endereço delas).
+        Os veículos que vierem depois só somam. Devolve "agencias", "agencia_e_locais", "locais" ou None."""
         agencias = {_referencia(r["v"])[0] for r in rs} & set(AGENCIAS)
         if agencias == set(AGENCIAS):
             return "agencias"
-        locais = {r["v"] for r in rs if r["p"] and _referencia(r["v"])[0] not in AGENCIAS and self._perto(r["p"], e)}
-        return "agencia_e_locais" if agencias and len(locais) >= 2 else None
+        perto = [r for r in rs if r["p"] and _referencia(r["v"])[0] not in AGENCIAS and self._perto(r["p"], e)]
+        locais = {r["v"] for r in perto}
+        if agencias and len(locais) >= 2:
+            return "agencia_e_locais"
+        if alerta and len(locais) >= 3 and len({r["p"] for r in perto}) >= 2:
+            return "locais"
+        return None
 
     def _perto(self, pais, e):
         if pais == e["pais"]:
@@ -262,10 +269,12 @@ class Eventos:
                 "n": len(veiculos), "fontes": len(paises_f), "primeiro": _iso(primeiro), "ultimo": _iso(ultimo),
                 "recente": primeiro >= agora - dt.timedelta(hours=PULSO_H),
                 "alerta": self._alerta(rs, agora),
-                "confirmado": bool(self._confirmado(e["r"], e)), "confirmado_por": self._confirmado(e["r"], e),
+                "confirmado_por": self._confirmado(e["r"], e, self._alerta(rs, agora)),
                 "manchete": {"titulo_original": m["ti"], "lc": m["lc"] or "en", "url": m["u"], "veiculo": m["v"]},
                 "outras": outras,
             })
+        for e in out:
+            e["confirmado"] = bool(e["confirmado_por"])
         out.sort(key=lambda e: (e["alerta"], e["n"]), reverse=True)
         return out[:MAX_PONTOS]
 
