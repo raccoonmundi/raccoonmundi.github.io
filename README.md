@@ -67,11 +67,21 @@ separam os dois fluxos: chave `AAAAMMDDhhmmss` para o inglês e `AAAAMMDDhhmmsst
 
 ## Fases do projeto (definidas pelo mantenedor em 02/12/2026)
 
-- **Fase 0 · Protótipo:** feita em 25/11/2026, com 11 países de teste. Falta a validação das notícias e das traduções.
-- **Fase 1 · MVP:** as 17 regiões, uma subfase por região (tabela abaixo).
-- **Fase 2 · Editorial:** resumos por região, o mapa como fonte da pesquisa do Raccoon Mundi e a aba "Monumentos" no painel do país, com um texto sobre cada monumento.
+- **Fase 0 · Protótipo:** feita em 25/11/2026, com 11 países de teste; validação das notícias e das traduções concluída em 03/12/2026.
+- **Fase 1 · MVP:** as 17 regiões, uma subfase por região (tabela abaixo), mais as camadas de conflito (no ar desde 02/12/2026, mudanças 81 a 86).
+- **Fase 2 · Editorial:** resumos por região, o mapa como fonte da pesquisa do Raccoon Mundi e os monumentos: seção Monumentos do Mundo (as 7 maravilhas antigas, com uma marcação discreta das 6 que não existem mais, e as 7 modernas) e a aba "Monumentos" no painel do país, com um texto sobre cada monumento.
+- **Lançamento:** depois da Fase 2.
 - **Fase 3 · Economia:** o estado da economia de cada país diante do mundo, o PIB e como isso afeta a vida da população. As fontes são pesquisadas e validadas só quando a fase começar.
 - **Fase 4 · Expansão:** por país, em subfases como a Fase 1: jornais locais por RSS, regiões dentro dos países (o piloto dos estados do Brasil já existe) e vitrine no Datawrapper.
+- **Em paralelo:** segurança (resolvida antes do lançamento).
+
+### Critérios para passar de fase (aprovados pelo mantenedor em 03/12/2026)
+
+- **Cada subfase 1.x fecha** quando: todos os países da região têm notícia nas últimas 24 h (menos territórios sem imprensa); 7 dias desde a estreia sem aviso de país zerado nem de robô falhando; a rodada normal continua com folga (até ~10 dos 15 min); o mantenedor validou uma amostra de ~20 títulos traduzidos da região, sem erro grave. **A região seguinte só abre depois desses 7 dias.**
+- **Fase 1 → Fase 2:** a última região também cumpre os 7 dias; com tudo certo, passa para a Fase 2. Além disso: 17 regiões abertas e o robô no modo completo; 7 dias seguidos rodando sozinho, sem rodada acima de 15 min; camadas de conflito no ar (feito); histórico sendo guardado (feito); funciona no celular e no computador; qualquer país abre o painel; EN/PT/ES; link próprio para região, país e conflito; mídia estatal marcada; créditos no rodapé.
+- **Fase 2 → lançamento:** resumos por região há 2 semanas sem correção grave; seção Monumentos do Mundo e textos dos monumentos de todos os países, nos três idiomas, aprovados pelo mantenedor; segurança toda resolvida; página "Sobre o mapa" (método, fontes, critério de mídia estatal e de fronteiras).
+- **Fase 3 → Fase 4:** fontes de economia validadas pelo mantenedor; dados para todos os países que a fonte cobre, com data e fonte visíveis, nos três idiomas; uma atualização automática completa sem intervenção.
+- **Cada subfase 4.x:** os mesmos critérios das subfases 1.x, mais a validação das fontes locais do país. A Fase 4 não tem fim definido.
 
 ## Fase 1 por regiões (mudanças 60, 66 e 67)
 
