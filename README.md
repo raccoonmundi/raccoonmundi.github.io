@@ -129,6 +129,10 @@ Curadas em `ferramentas/gerar_conflitos.py` (listas `LINHAS` e `ZONAS`), que ger
 
 Sete passagens marítimas na lente Conflitos (`PONTOS` em `ferramentas/gerar_conflitos.py`, saem em `conflitos.json` → `pontos`): Ormuz, Bab el-Mandeb, Suez, Malaca, Taiwan, Panamá e Bósforo. Cor pela situação: verde aberto, amarelo ameaçado, laranja restrito, vermelho fechado; a dica traz a nota e a data. Em 02/12/2026: Ormuz restrito (o Irã diz que está fechado; tráfego bem abaixo do normal, sem parar), Bab el-Mandeb ameaçado (bloqueio houthi a navios ligados à Arábia Saudita), os outros abertos. Revisar na revisão semanal (UKMTO/JMIC, Lloyd's List).
 
+## Lente Alianças e blocos (mudança 84)
+
+Terceira lente, ao lado de Mundo e Conflitos. Na legenda escolhe-se o bloco (endereço `#c=aliancas&b=<bloco>`): OTAN (32 membros), OTSC (aliança militar liderada pela Rússia; Armênia em cor clara, participação congelada desde 2024), BRICS (10 membros; em cor clara os 10 parceiros e a Arábia Saudita, que não confirmou a entrada) e Pacto de Meca (Arábia Saudita, Turquia e Paquistão, 7/8/2026). O painel de cada país lista os blocos de que ele faz parte. Dados em `site/data/aliancas.json` (editado à mão; revisar quando um país entrar ou sair). No celular estreito, os botões das lentes descem uma linha.
+
 ## Coleta do GDELT por https (mudança 78)
 
 `data.gdeltproject.org` é um bucket do Google Cloud Storage e só responde por http; o robô lê o mesmo bucket por https em `storage.googleapis.com/data.gdeltproject.org/gdeltv2/`. Se o https falhar, a rodada segue por http e o log mostra "GDELT por https falhou (…)"; a linha "GDELT por https" ou "GDELT por http" de cada rodada diz qual foi usado. Cada zip tem limite de 200 MB baixado e 1 GB descompactado (lido em partes, mesmo que o zip minta o tamanho).

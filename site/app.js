@@ -43,7 +43,7 @@
       creditos: 'Map: Raccoon Mundi, with data from ', creditosE: ' and ',
       relogioDia: 'Day and night now', relogioHora: function (h) { return h + ' Brasília time'; },
       legTitulo: 'Geopolitical stories, last 24 h', menos: 'fewer', mais: 'more',
-      corPor: 'Color by', corPaises: 'World', corConflitos: 'Conflicts', corNoticias: 'News',
+      corPor: 'Color by', corPaises: 'World', corConflitos: 'Conflicts', corAliancas: 'Alliances', legAliancas: 'Alliances and blocs', legMembro: 'Member', legParcial: 'Partner or suspended', parcialCurto: 'partner or suspended', blocosPais: 'Alliances and blocs: ', fonteAliancas: function (f, d) { return 'Source: ' + f + ' · updated ' + d; }, corNoticias: 'News',
       sit: { guerra: 'At war on its territory', conflito: 'Armed conflict on its territory', fora: 'At war abroad', atingido: 'Hit as a third party', tensao: 'Tension, no fighting', nenhum: 'No conflict' },
       legConflitos: 'Conflict status', situacaoPais: 'Conflict status', desde: 'since', mortos26: function (n) { return n.toLocaleString('en-US') + ' killed in 2026 (to 31 Oct)'; },
       fonteConf: function (d) { return 'Raccoon Mundi classification based on UCDP, ACLED and Crisis Group, reviewed weekly. Updated ' + d + '.'; },
@@ -106,7 +106,7 @@
       creditos: 'Mapa: Raccoon Mundi, com dados do ', creditosE: ' e do ',
       relogioDia: 'Dia e noite agora', relogioHora: function (h) { return h + ' em Brasília'; },
       legTitulo: 'Notícias geopolíticas, últimas 24 h', menos: 'menos', mais: 'mais',
-      corPor: 'Cor por', corPaises: 'Mundo', corConflitos: 'Conflitos', corNoticias: 'Notícias',
+      corPor: 'Cor por', corPaises: 'Mundo', corConflitos: 'Conflitos', corAliancas: 'Alianças', legAliancas: 'Alianças e blocos', legMembro: 'Membro', legParcial: 'Parceiro ou suspenso', parcialCurto: 'parceiro ou suspenso', blocosPais: 'Alianças e blocos: ', fonteAliancas: function (f, d) { return 'Fonte: ' + f + ' · atualizado em ' + d; }, corNoticias: 'Notícias',
       sit: { guerra: 'Em guerra no território', conflito: 'Conflito armado no território', fora: 'Em guerra fora do território', atingido: 'Terceiro atingido', tensao: 'Tensão, sem combate', nenhum: 'Sem conflito' },
       legConflitos: 'Situação de conflito', situacaoPais: 'Situação de conflito', desde: 'desde', mortos26: function (n) { return n.toLocaleString('pt-BR') + ' mortos em 2026 (até 31/10)'; },
       fonteConf: function (d) { return 'Classificação do Raccoon Mundi com base em UCDP, ACLED e Crisis Group, revista toda semana. Atualizada em ' + d + '.'; },
@@ -169,7 +169,7 @@
       creditos: 'Mapa: Raccoon Mundi, con datos de ', creditosE: ' y del ',
       relogioDia: 'Día y noche ahora', relogioHora: function (h) { return h + ' en Brasilia'; },
       legTitulo: 'Noticias geopolíticas, últimas 24 h', menos: 'menos', mais: 'más',
-      corPor: 'Color por', corPaises: 'Mundo', corConflitos: 'Conflictos', corNoticias: 'Noticias',
+      corPor: 'Color por', corPaises: 'Mundo', corConflitos: 'Conflictos', corAliancas: 'Alianzas', legAliancas: 'Alianzas y bloques', legMembro: 'Miembro', legParcial: 'Socio o suspendido', parcialCurto: 'socio o suspendido', blocosPais: 'Alianzas y bloques: ', fonteAliancas: function (f, d) { return 'Fuente: ' + f + ' · actualizado el ' + d; }, corNoticias: 'Noticias',
       sit: { guerra: 'En guerra en su territorio', conflito: 'Conflicto armado en su territorio', fora: 'En guerra fuera de su territorio', atingido: 'Tercero afectado', tensao: 'Tensión, sin combate', nenhum: 'Sin conflicto' },
       legConflitos: 'Situación de conflicto', situacaoPais: 'Situación de conflicto', desde: 'desde', mortos26: function (n) { return n.toLocaleString('es-ES') + ' muertos en 2026 (hasta el 31/10)'; },
       fonteConf: function (d) { return 'Clasificación de Raccoon Mundi basada en UCDP, ACLED y Crisis Group, revisada cada semana. Actualizada el ' + d + '.'; },
@@ -260,7 +260,7 @@
   var VISTAS_PAIS = { 'US': [[40, -98], 3], 'RU': [[62, 95], 2.5], 'NZ': [[-41, 173], 4.5], 'FJ': [[-17.8, 178], 6], 'FR': [[46.6, 2.4], 5] };
   var LIMIAR_PAISES = 4;
 
-  var estado = { l: 'en', h: 24, modo: 'regioes', sel: null, cor: 'paises' };
+  var estado = { l: 'en', h: 24, modo: 'regioes', sel: null, cor: 'paises', bloco: 'otan' };
   var LIMITES_TOM = [-4, -3, -2, -1];
   var D = { paises: {}, macros: [], macroPorId: {}, temas: [], temaPorId: {}, areas: [], areaPorId: {}, estados: {}, estadoPorId: {}, itens: [], porPais: {},
             volume: {}, coletados: null, gerado: null, teste: false };
@@ -383,6 +383,7 @@
   function situacaoDe(k) { var x = D.conf && D.conf.paises && D.conf.paises[k]; return x ? x.situacao : 'nenhum'; }
   function corDoValor(k, r) {
     if (estado.cor === 'conflitos') { var sc = situacaoDe(k); return P.conf[sc === 'fora' ? 'nenhum' : sc] || P.conf.nenhum; } // quem luta fora ganha só o contorno
+    if (estado.cor === 'aliancas') { var bl = blocoPorId(estado.bloco), pt = papelNoBloco(k, bl); return pt === 'membro' ? bl.cor : pt === 'parcial' ? clarear(bl.cor, 0.55) : P.semRegiao; }
     if (estado.cor === 'paises') return D.corPais && D.corPais[k] !== undefined ? P.paises[D.corPais[k] % P.paises.length] : P.semRegiao;
     if (estado.cor === 'tom') return estado.modo === 'regioes' ? corTom(tomRegiao(r)) : corTom(coletado(k) ? D.tom[k] : null);
     return estado.modo === 'regioes' ? cor(volRegiao(r), LIMITES_REGIAO) : cor(coletado(k) ? (volPais(k) || 0) : null, LIMITES_PAIS);
@@ -641,6 +642,17 @@
   function lugarEvento(e) { return (e.lugar || '').split(',')[0] + ', ' + (D.paises[e.pais] ? nomePais(e.pais) : e.nome_pais || e.pais); }
   function eventosDe(k) { return (D.eventos || []).filter(function (e) { return e.pais === k; }); }
   function alertas() { return (D.eventos || []).filter(function (e) { return e.alerta; }).sort(function (a, b) { return b.ultimo < a.ultimo ? -1 : 1; }); }
+  /* Mudança 84: lente Alianças e blocos (data/aliancas.json) */
+  function blocoPorId(id) { return (D.aliancas || []).filter(function (b) { return b.id === id; })[0] || null; }
+  function papelNoBloco(k, b) { return !b ? null : b.membros.indexOf(k) >= 0 ? 'membro' : (b.parciais || []).indexOf(k) >= 0 ? 'parcial' : null; }
+  function clarear(hex, f) {
+    var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    var m = function (c) { return Math.round(c + (255 - c) * f); };
+    return 'rgb(' + m(r) + ',' + m(g) + ',' + m(b) + ')';
+  }
+  function blocosDoPais(k) {
+    return (D.aliancas || []).map(function (b) { var pt = papelNoBloco(k, b); return pt ? L(b, 'nome') + (pt === 'parcial' ? ' (' + t('parcialCurto') + ')' : '') : null; }).filter(Boolean);
+  }
   function textoPontoEstr(p) { // mudança 83
     return el('div', {}, [el('strong', { text: L(p, 'nome') + ' · ' + t('sitPonto')[p.situacao] }), el('br'), L(p, 'nota'), el('br'),
       el('span', { class: 'dica', text: t('fontePontos')(dataCurta(D.conf.pontos_atualizado)) })]);
@@ -659,7 +671,8 @@
   function lerRota() {
     var q = new URLSearchParams(location.hash.replace(/^#/, ''));
     if (IDIOMAS_SITE.indexOf(q.get('l')) >= 0) estado.l = q.get('l');
-    estado.cor = q.get('c') === 'conflitos' ? 'conflitos' : 'paises'; // ao abrir: cada país com a sua cor (links antigos com c=volume/tom abrem em Países)
+    estado.cor = ['conflitos', 'aliancas'].indexOf(q.get('c')) >= 0 ? q.get('c') : 'paises';
+    if (q.get('b') && blocoPorId(q.get('b'))) estado.bloco = q.get('b'); // mudança 84: bloco da lente Alianças // ao abrir: cada país com a sua cor (links antigos com c=volume/tom abrem em Países)
     if (q.get('g')) estado.cor = 'conflitos'; // conflito aberto: sempre na lente de conflitos
     if (['12', '24', '48'].indexOf(q.get('h')) >= 0) estado.h = +q.get('h');
     // Mudança 78: só chaves próprias (#p=constructor achava o Object.prototype e quebrava a página)
@@ -679,6 +692,7 @@
     if (estado.l !== 'en') q.set('l', estado.l);
     if (estado.h !== 24) q.set('h', String(estado.h));
     if (estado.cor !== 'paises') q.set('c', estado.cor);
+    if (estado.cor === 'aliancas' && estado.bloco !== 'otan') q.set('b', estado.bloco);
     var h = q.toString();
     history.replaceState(null, '', h ? '#' + h : location.pathname + location.search);
   }
@@ -1127,6 +1141,8 @@
       add(el('button', { type: 'button', class: 'voltar', text: t('voltar')(nomeRegiao(p.r)), on: { click: function () { selecionar({ tipo: 'r', id: p.r }, true); } } }));
       add(el('div', { class: 'tipo', text: t('pais') + ' · ' + nomeRegiao(p.r) }));
       add(el('h2', { text: nomePais(s.id) }));
+      var blp = blocosDoPais(s.id);
+      if (blp.length) add(el('p', { class: 'blocos-pais', text: t('blocosPais') + blp.join(' · ') })); // mudança 84
       var evp = eventosDe(s.id);
       if (evp.some(function (e) { return e.alerta; })) add(el('div', { class: 'aviso alerta-agora' }, [el('div', { class: 'titulo-aviso', text: t('agoraRotulo') }), el('p', { text: t('alertaAviso') })]));
       if (evp.length) { // mudança 81: ataques noticiados com lugar, das últimas 12 h
@@ -1356,7 +1372,7 @@
   /* Lentes (Cor por): no alto do mapa, à direita; no celular, uma lista compacta */
   // Fase de testes (01/12/2026): só Países e Conflitos. As lentes Notícias ('volume') e Tom saíram do menu;
   // o código delas fica, para voltar se precisar: ['volume', 'corNoticias'], ['tom', 'corTom'].
-  var LENTES = [['paises', 'corPaises'], ['conflitos', 'corConflitos']]; // mudança 56: a lente "paises" aparece como "Mundo", para não repetir o "Países" de "Regiões | Países"
+  var LENTES = [['paises', 'corPaises'], ['conflitos', 'corConflitos'], ['aliancas', 'corAliancas']]; // mudança 84: + Alianças // mudança 56: a lente "paises" aparece como "Mundo", para não repetir o "Países" de "Regiões | Países"
   function renderLentes() {
     // Mudança 55: só os dois botões (Países e Conflitos), sem o rótulo "Cor por", também no celular
     var bs = document.getElementById('lentes-botoes');
@@ -1369,7 +1385,22 @@
   }
   function renderLegenda() {
     var g = document.getElementById('legenda'); g.textContent = ''; g.removeAttribute('aria-hidden');
-    var porTom = estado.cor === 'tom', soPaises = estado.cor === 'paises' || estado.cor === 'conflitos';
+    var porTom = estado.cor === 'tom', soPaises = estado.cor === 'paises' || estado.cor === 'conflitos' || estado.cor === 'aliancas';
+    if (estado.cor === 'aliancas' && (D.aliancas || []).length) { // mudança 84: escolhe o bloco e explica a cor
+      var bl = blocoPorId(estado.bloco) || D.aliancas[0];
+      g.appendChild(el('div', { text: t('legAliancas') }));
+      g.appendChild(el('div', { class: 'blocos-botoes', role: 'group', 'aria-label': t('legAliancas') }, D.aliancas.map(function (b) {
+        return el('button', { type: 'button', 'aria-pressed': b.id === bl.id ? 'true' : 'false', text: L(b, 'nome'),
+          on: { click: function () { estado.bloco = b.id; gravarRota(); renderLegenda(); renderPainel(); restyle(); } } });
+      })));
+      g.appendChild(el('div', { class: 'dica', text: L(bl, 'desc') }));
+      g.appendChild(el('div', { class: 'linha' }, [el('span', { class: 'amostra', style: 'background:' + bl.cor }), t('legMembro')]));
+      if ((bl.parciais || []).length) {
+        g.appendChild(el('div', { class: 'linha' }, [el('span', { class: 'amostra', style: 'background:' + clarear(bl.cor, 0.55) }), t('legParcial')]));
+        g.appendChild(el('div', { class: 'dica', text: L(bl, 'parcial') }));
+      }
+      g.appendChild(el('div', { class: 'dica', text: t('fonteAliancas')(bl.fonte, dataCurta(D.aliancasEm)) }));
+    }
     if (estado.cor === 'conflitos') {
       g.appendChild(el('div', { text: t('legConflitos') }));
       ['guerra', 'conflito', 'fora', 'atingido', 'tensao', 'nenhum'].forEach(function (sc) {
@@ -1628,8 +1659,11 @@
     carregar('data/conflitos.json').catch(function () { return null; }),
     carregar('data/eventos.json').catch(function () { return null; }),
     carregar('geo/linhas_conflito.geojson').catch(function () { return null; }),
-    carregar('geo/zonas_extra.geojson').catch(function () { return null; })
+    carregar('geo/zonas_extra.geojson').catch(function () { return null; }),
+    carregar('data/aliancas.json').catch(function () { return null; })
   ]).then(function (r) {
+    D.aliancas = (r[16] && r[16].blocos) || []; D.aliancasEm = r[16] && r[16].atualizado; // mudança 84
+    if (!blocoPorId(estado.bloco) && D.aliancas.length) estado.bloco = D.aliancas[0].id;
     G.linhas = r[14] && r[14].features ? r[14] : null; // mudança 82: linhas de ataque e de apoio
     D.eventos = (r[13] && r[13].eventos) || []; D.eventosEm = r[13] && r[13].gerado_em;
     D.corPais = r[11] || {};

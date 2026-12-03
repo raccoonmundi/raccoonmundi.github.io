@@ -443,3 +443,11 @@ button { font: inherit; color: inherit; }
 .legenda .pontos-leg { flex-wrap: wrap; gap: 4px 8px; }
 .legenda .item-ponto { display: inline-flex; align-items: center; gap: 4px; }
 .legenda .amostra.ponto-estr { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+/* Mudança 84: lente Alianças e blocos */
+.legenda .blocos-botoes { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 6px; }
+.legenda .blocos-botoes button { font: inherit; font-size: 11.5px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--linha, rgba(0,0,0,.18));
+  background: transparent; color: inherit; cursor: pointer; pointer-events: auto; }
+.legenda .blocos-botoes button[aria-pressed="true"] { background: var(--tinta); color: var(--sobre-tinta); border-color: var(--tinta); }
+.painel .blocos-pais { font-size: 12.5px; color: var(--tinta-2); margin: -4px 0 10px; }
+/* Mudança 84: com três lentes, no celular estreito elas descem uma linha (não encavalam com Regiões | Países) */
+@media (max-width: 560px) { .lentes { top: 56px; } }
