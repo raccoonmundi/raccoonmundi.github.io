@@ -63,6 +63,19 @@ RE_ACIDENTE = re.compile(r"(?<!\w)(accident\w*|industrial|factory|plant|chemical
 def parece_acidente(titulo):
     return not RE_FORTE.search(titulo) and bool(RE_ACIDENTE.search(titulo))
 
+
+# Mudança 91: lançamento espacial e teste de míssil não são ataque ("SpaceX rocket launch from Vandenberg",
+# "unarmed ICBM test launch"). Vale mesmo com termo forte.
+RE_NAO_ATAQUE = re.compile(r"(?<!\w)(spacex|falcon ?9|falcon heavy|starlink|starship|satellites?|nasa|blue origin|rocket lab|ula|"
+                           r"vandenberg|cape canaveral|kennedy space|space force launch|orbit\w*|space station|astronauts?|"
+                           r"rocket launch|launch window|test launch|test-fire\w*|test fires?|missile test|icbm test|minuteman|"
+                           r"lançamento de foguete|satélites?|teste de míssil|lanzamiento de cohete|prueba de misil|astronautas?)(?!\w)", re.I)
+
+
+def descartar(titulo):
+    """Título de ataque em sentido figurado, de acidente ou de lançamento espacial ou teste: não vira evento."""
+    return bool(RE_FIGURADO.search(titulo) or RE_NAO_ATAQUE.search(titulo)) or parece_acidente(titulo)
+
 AGENCIAS = {"apnews.com": "US", "reuters.com": "GB", "afp.com": "FR"}
 REFERENCIA = {
     **AGENCIAS,
@@ -132,6 +145,7 @@ class Eventos:
         self.caminho_estado, self.caminho_site = caminho_estado, caminho_site
         self.fips, self.nomes = fips_para_iso, nomes_pais
         self.reg = {}  # chave -> {"lugar", "pais", "lat", "lon", "r": [registros]}
+        self.descartados = []  # registros guardados que um filtro novo tirou (vão para o log)
         try:
             with open(caminho_estado, encoding="utf-8") as f:
                 ant = json.load(f)
@@ -139,7 +153,8 @@ class Eventos:
             if ant.get("v") != VERSAO_ESTADO:
                 ant = {}  # estado de uma versão antiga (ex.: coordenadas lidas da coluna errada): começa de novo
             for e in ant.get("eventos", []):
-                rs = [r for r in e["r"] if _ler(r["t"]) >= limite and not parece_acidente(r["ti"])]
+                rs = [r for r in e["r"] if _ler(r["t"]) >= limite and not descartar(r["ti"])]
+                self.descartados += [(e["lugar"], r["ti"]) for r in e["r"] if _ler(r["t"]) >= limite and descartar(r["ti"])]
                 if rs:
                     self.reg[e["k"]] = {**{k: e[k] for k in ("lugar", "pais", "lat", "lon")}, "r": rs}
         except (OSError, ValueError, KeyError):
@@ -158,7 +173,7 @@ class Eventos:
         if not m:
             return
         titulo = re.sub(r"\s+", " ", m.group(1)).strip()
-        if len(titulo) < 15 or not RE_ATAQUE.search(titulo) or RE_FIGURADO.search(titulo) or parece_acidente(titulo):
+        if len(titulo) < 15 or not RE_ATAQUE.search(titulo) or descartar(titulo):
             return
         if not RE_FORTE.search(titulo) and not any(t in temas for t in ("ARMEDCONFLICT", "TERROR", "TAX_WEAPONS")):
             return  # só "explosão" no título: precisa de tema de conflito

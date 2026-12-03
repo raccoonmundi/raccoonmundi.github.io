@@ -1188,6 +1188,10 @@ def main():
         ev.salvar(evs)
         log(f"Eventos: {ev.novos} matérias de ataque com lugar nesta rodada ({ev.funil}); {len(evs)} pontos no mapa, "
             f"{sum(1 for e in evs if e['alerta'])} com alerta; {len(ev.reg)} lugares nas últimas 24 h")
+        for e in evs:  # mudança 91: para conferir os pontos pelo log (manchetes públicas)
+            log(f"  ponto: {e['lugar'].split(',')[0]} ({e['pais']}) · {e['n']} veículos{' · ALERTA' if e['alerta'] else ''} · {e['manchete']['titulo_original'][:90]}")
+        for lugar, ti in ev.descartados[:10]:
+            log(f"  tirado pelo filtro: {lugar.split(',')[0]} · {ti[:90]}")
     except Exception as e:  # noqa: BLE001
         log(f"Eventos: falhou ({type(e).__name__}: {e}); o mapa segue sem os pontos desta rodada")
     if not n_arquivos:
