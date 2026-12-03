@@ -73,7 +73,10 @@
     var r = regiaoDoPais[k], grupo = paisesDoGrupo(estado.sel);
     if (!r) return { cor: P.semRegiao, op: 1 };
     var c = corDoValor(k, r);
-    return { cor: c, op: grupo && grupo.indexOf(k) < 0 ? 0.35 : 1, fora: estado.cor === 'conflitos' && situacaoDe(k) === 'fora' ? 1 : 0 };
+    var linha = estado.cor === 'aliancas' ? (corAlianca(k) || {}).linha : null; // mudança 85: segunda aliança vira contorno
+    var so = estado.cor === 'aliancas' && estado.sel && estado.sel.tipo === 'b';
+    return { cor: c, op: grupo && grupo.indexOf(k) < 0 && !so ? 0.35 : 1, fora: (estado.cor === 'conflitos' && situacaoDe(k) === 'fora') || linha ? 1 : 0,
+             corLinha: linha || null };
   }
   function estiloDisputa() { return { color: P.disputa, weight: 1.1 }; }
   function estiloGuerra(f) { return { color: P.guerra, weight: f && f.properties.tipo === 'ocupado' ? 1.4 : 0.8 }; }
@@ -193,7 +196,7 @@
           paint: { 'line-color': P.bordaRegiao, 'line-width': 0.4, 'line-opacity': 0.9 } },
         // lente Conflitos: contorno vermelho em quem luta fora do próprio território
         { id: 'paises-fora', type: 'line', source: 'paises', layout: { 'line-join': 'round' },
-          paint: { 'line-color': P.conf.foraLinha, 'line-width': 2.2, 'line-opacity': ['coalesce', ['feature-state', 'fora'], 0] } },
+          paint: { 'line-color': ['coalesce', ['feature-state', 'corLinha'], P.conf.foraLinha], 'line-width': 2.2, 'line-opacity': ['coalesce', ['feature-state', 'fora'], 0] } },
         { id: 'macros-linha', type: 'line', source: 'macros', layout: { 'line-join': 'round' },
           paint: { 'line-color': P.bordaMacro, 'line-width': 1.6 } },
         { id: 'estados', type: 'fill', source: 'estados', layout: { visibility: 'none' }, paint: { 'fill-color': '#000', 'fill-opacity': 0 } },
@@ -289,7 +292,7 @@
     p('paises', 'fill-color', ['coalesce', ['feature-state', 'cor'], P.semRegiao]);
     p('rotulos', 'text-color', css('--rotulo')); p('rotulos', 'text-halo-color', css('--halo'));
     p('noite', 'fill-opacity', temaAtual() === 'escuro' ? 0.42 : 0.3);
-    p('paises-fora', 'line-color', P.conf.foraLinha);
+    p('paises-fora', 'line-color', ['coalesce', ['feature-state', 'corLinha'], P.conf.foraLinha]);
   }
 
   function restyle() {
@@ -625,7 +628,7 @@
     if (tipo === 'r') {
       if (VISTAS[id]) voarPara(VISTAS[id][0], VISTAS[id][1] - (pequeno() ? 0.5 : 0));
       else voarParaArea(caixa(partesPerto(G.macros.features.filter(function (f) { return f.properties.r === id; }), ROTULOS_REGIAO[id])), 5);
-    } else if (tipo === 't' || tipo === 'n' || tipo === 'g') {
+    } else if (tipo === 't' || tipo === 'n' || tipo === 'g' || tipo === 'b') {
       var pts = focoDoGrupo({ tipo: tipo, id: id }).map(function (k) { var p = D.paises[k]; return p && p.lx !== undefined ? ponto([p.ly, p.lx], {}) : null; }).filter(Boolean);
       if (pts.length) voarParaArea(amplia(caixa(pts), 0.35), 4);
     } else if (tipo === 'e') {
