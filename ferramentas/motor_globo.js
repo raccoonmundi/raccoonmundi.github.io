@@ -475,7 +475,10 @@
     var h = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dg / 2) * Math.sin(dg / 2);
     return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
   }
-  function kmPorUnidade(m, z) { return 40075.016686 * Math.cos(m.lat * Math.PI / 180) / (512 * Math.pow(2, z)) * escalaMonumento(z) * (m.escala || 1); }
+  /* Mudança 93: abaixo do zoom 2 a maquete fica do mesmo tamanho em km e encolhe junto com o globo (antes ficava do mesmo
+     tamanho na tela e, no zoom mínimo, as 7 maravilhas saíam do globo, gigantes). */
+  var Z_MAQUETE_FIXA = 2;
+  function kmPorUnidade(m, z) { z = Math.max(z, Z_MAQUETE_FIXA); return 40075.016686 * Math.cos(m.lat * Math.PI / 180) / (512 * Math.pow(2, z)) * escalaMonumento(z) * (m.escala || 1); }
   function escurecer(hex, k) {
     var n = parseInt(hex.slice(1), 16);
     return '#' + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(function (v) { return ('0' + Math.round(v * k).toString(16)).slice(-2); }).join('');
