@@ -21,6 +21,7 @@ import os
 import re
 
 JANELA_H, PULSO_H, ALERTA_H, GUARDA_H = 12, 3, 6, 24
+VERSAO_ESTADO = 2     # 2: lat/lon lidos certo da coluna V1Locations (a versão 1 lia o lugar errado)
 MIN_VEICULOS, MIN_PAISES = 3, 2
 MAX_REG = 40          # registros guardados por evento
 MAX_PONTOS = 60       # pontos no site (os com mais veículos)
@@ -88,7 +89,8 @@ def escolher_local(campo_locais, titulo):
     melhor = None
     for loc in campo_locais.split(";"):
         p = loc.split("#")
-        if len(p) < 7 or p[0] not in ("2", "3", "4", "5"):
+        # V1Locations (coluna 9 do GKG): tipo#nome#país#ADM1#lat#lon#id; V2Enhanced (coluna 10) tem ADM2 antes de lat/lon
+        if len(p) < 6 or p[0] not in ("2", "3", "4", "5"):
             continue  # 1 = país inteiro: o ponto cairia no meio do país
         nome = p[1].split(",")[0].strip()
         if len(nome) < 3:
@@ -97,8 +99,10 @@ def escolher_local(campo_locais, titulo):
         if not mm:
             continue
         try:
-            lat, lon = float(p[5]), float(p[6])
+            lat, lon = (float(p[5]), float(p[6])) if len(p) >= 9 else (float(p[4]), float(p[5]))
         except ValueError:
+            continue
+        if not (-90 <= lat <= 90 and -180 <= lon <= 180):
             continue
         cidade = p[0] in ("3", "4")
         depois = mm.start() >= pos_ataque
@@ -119,6 +123,8 @@ class Eventos:
             with open(caminho_estado, encoding="utf-8") as f:
                 ant = json.load(f)
             limite = _agora() - dt.timedelta(hours=GUARDA_H)
+            if ant.get("v") != VERSAO_ESTADO:
+                ant = {}  # estado de uma versão antiga (ex.: coordenadas lidas da coluna errada): começa de novo
             for e in ant.get("eventos", []):
                 rs = [r for r in e["r"] if _ler(r["t"]) >= limite]
                 if rs:
@@ -205,7 +211,7 @@ class Eventos:
         estado = [{"k": k, **{c: e[c] for c in ("lugar", "pais", "lat", "lon")}, "r": e["r"]} for k, e in self.reg.items() if e["r"]]
         os.makedirs(os.path.dirname(self.caminho_estado), exist_ok=True)
         with open(self.caminho_estado, "w", encoding="utf-8") as f:
-            json.dump({"gerado_em": _iso(agora), "eventos": estado}, f, ensure_ascii=False, separators=(",", ":"))
+            json.dump({"v": VERSAO_ESTADO, "gerado_em": _iso(agora), "eventos": estado}, f, ensure_ascii=False, separators=(",", ":"))
         saida = {"gerado_em": _iso(agora), "janela_h": JANELA_H, "pulso_h": PULSO_H, "alerta_h": ALERTA_H,
                  "regra": f"{MIN_VEICULOS}+ veículos de {MIN_PAISES}+ países", "eventos": eventos}
         with open(self.caminho_site, "w", encoding="utf-8") as f:
