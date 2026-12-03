@@ -54,12 +54,12 @@ jobs:
       group: atualizar-mapa
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: main  # parte sempre dos dados mais recentes, mesmo numa execução que ficou na fila
           persist-credentials: false  # nenhum token no disco enquanto roda código de terceiros
 
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.12"
           cache: pip
@@ -68,14 +68,14 @@ jobs:
       # Tabela de veículos do GDELT (~160 mil domínios), baixada só quando falta. Até a mudança 77 vinha junto
       # com os modelos do Argos, que saiu.
       - name: Restaurar a tabela de veículos do GDELT
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: ~/.cache/mapa-raccoon-mundi
           key: tabela-veiculos-${{ runner.os }}-v1
 
       # Entre as rodadas, o histórico do robô fica no cache (o repositório só recebe os dados 1x por dia)
       - name: Restaurar o estado da última coleta
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: .estado-robo
           key: estado-robo-${{ github.run_id }}
@@ -95,7 +95,7 @@ jobs:
       # convertido para CTranslate2 int8 e guardado no cache. Se faltar, os títulos ficam no idioma original até ele voltar.
       - name: Restaurar o tradutor NLLB
         id: nllb
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: modelos/nllb-1.3b
           key: nllb-1.3b-ct2-int8-v1
@@ -112,7 +112,7 @@ jobs:
       - name: Guardar o tradutor NLLB no cache
         if: steps.nllb.outputs.cache-hit != 'true' && hashFiles('modelos/nllb-1.3b/model.bin') != ''
         continue-on-error: true
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: modelos/nllb-1.3b
           key: nllb-1.3b-ct2-int8-v1
@@ -131,7 +131,7 @@ jobs:
         run: python robo/historico.py juntar
 
       - name: Guardar a tabela de veículos do GDELT
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         continue-on-error: true  # depois da primeira vez a chave já existe; é esperado
         with:
           path: ~/.cache/mapa-raccoon-mundi
@@ -149,7 +149,7 @@ jobs:
 
       - name: Banco (última carga confirmada)
         id: banco_ok
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: .banco-ok
           key: banco-ok-${{ steps.hoje.outputs.data }}
@@ -170,14 +170,14 @@ jobs:
 
       - name: Banco (separar os dias para o job banco)
         if: steps.banco.outputs.carregar == 'sim'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: historico-para-banco
           path: carga-banco
           retention-days: 1
 
       - name: Salvar o estado no cache
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         continue-on-error: true
         with:
           path: .estado-robo
@@ -192,7 +192,7 @@ jobs:
           cp site/geo/zonas_guerra.geojson dados-coleta/site/geo/ 2>/dev/null || true
           python robo/historico.py recentes dados-coleta/historico
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: dados-coleta
           path: dados-coleta
@@ -211,12 +211,12 @@ jobs:
       group: gravar-dados
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: main
           persist-credentials: false
 
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: dados-coleta
           path: dados-coleta
@@ -285,7 +285,7 @@ jobs:
           sed -i "s/?v=dev/?v=$v/g" site/index.html
           grep -o '?v=[^"'"'"']*' site/index.html
 
-      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa  # v3.0.1
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0
         with:
           path: site
 
@@ -303,7 +303,7 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - id: deploy
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e  # v4.0.5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5.0.1
   # Mudança 69 (segurança, item 3): carga do histórico no banco num job à parte, no ambiente "banco" (só o main).
   # Entra no Azure sem senha (OIDC: o token do GitHub é trocado por um do aplicativo raccoonmundi-robo) e abre o
   # firewall do servidor só para o IP deste runner durante a carga. Não instala nada do robô de coleta.
@@ -320,7 +320,7 @@ jobs:
       group: banco
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: |
@@ -333,14 +333,14 @@ jobs:
             site/data/macrorregioes.json
           sparse-checkout-cone-mode: false
 
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.12"
 
       - name: Driver do banco (ODBC 18 da Microsoft e pyodbc com hash)
         run: bash robo/instalar_odbc.sh && pip install --require-hashes --no-deps -r robo/requirements-banco.txt
 
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: historico-para-banco
           path: carga-banco
@@ -361,7 +361,7 @@ jobs:
           HOJE: ${{ needs.coletar.outputs.banco_hoje }}
         run: mkdir -p .banco-ok && echo "$HOJE" > .banco-ok/data.txt
 
-      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         continue-on-error: true
         with:
           path: .banco-ok
@@ -379,7 +379,7 @@ jobs:
       actions: write  # disparar a próxima rodada
       issues: write   # aviso de robô falhando
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: |
