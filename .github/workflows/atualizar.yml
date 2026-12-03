@@ -188,6 +188,7 @@ jobs:
         run: |
           mkdir -p dados-coleta/site/data dados-coleta/site/geo dados-coleta/historico
           cp site/data/noticias.json dados-coleta/site/data/
+          cp site/data/eventos.json dados-coleta/site/data/ 2>/dev/null || true
           cp site/geo/zonas_guerra.geojson dados-coleta/site/geo/ 2>/dev/null || true
           python robo/historico.py recentes dados-coleta/historico
 
@@ -224,13 +225,14 @@ jobs:
         run: |
           python3 - <<'PY'
           import json
-          for nome in ("dados-coleta/site/data/noticias.json", "dados-coleta/site/geo/zonas_guerra.geojson"):
+          for nome in ("dados-coleta/site/data/noticias.json", "dados-coleta/site/data/eventos.json", "dados-coleta/site/geo/zonas_guerra.geojson"):
               try:
                   json.load(open(nome, encoding="utf-8"))  # só aceita JSON válido
               except FileNotFoundError:
                   pass
           PY
           cp dados-coleta/site/data/noticias.json site/data/noticias.json
+          [ -f dados-coleta/site/data/eventos.json ] && cp dados-coleta/site/data/eventos.json site/data/eventos.json
           [ -f dados-coleta/site/geo/zonas_guerra.geojson ] && cp dados-coleta/site/geo/zonas_guerra.geojson site/geo/zonas_guerra.geojson
           find dados-coleta/historico -name '*.json.gz' | while read -r f; do
             alvo="historico/${f#dados-coleta/historico/}"
@@ -263,7 +265,7 @@ jobs:
           fi
           git config user.name "robo-raccoon-mundi"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/data/noticias.json site/geo/zonas_guerra.geojson 2>/dev/null || git add site/data/noticias.json
+          git add site/data/noticias.json site/data/eventos.json site/geo/zonas_guerra.geojson 2>/dev/null || git add site/data/noticias.json
           git add historico 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "Sem mudanças nos dados."

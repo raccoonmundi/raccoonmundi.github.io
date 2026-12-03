@@ -1,0 +1,212 @@
+"""Pontos de eventos e alerta "atacado agora" (mudança 81).
+
+Lê todos os registros do GDELT da rodada (imprensa do mundo todo, não só a dos países coletados) e separa as matérias
+cujo título fala de ataque (míssil, bombardeio, drone, explosão...) e cita um lugar com coordenadas. Matérias sobre o
+mesmo lugar (grade de meio grau) viram um evento. O site mostra:
+
+- ponto vermelho: evento com 3+ veículos de 2+ países nas últimas 12 h; pulsa se a primeira notícia tem menos de 3 h;
+- alerta "atacado agora" (anel vermelho e "AGORA · em apuração" no Em foco), nas últimas 6 h, quando:
+  - AP, Reuters ou AFP noticiam e outro veículo de referência de outro país também; ou
+  - 4+ veículos de referência de 3+ países noticiam (o GDELT nem sempre traz as agências).
+  O alerta vale também para ataques dentro de guerras que já estão no mapa (decisão do mantenedor em 02/12/2026).
+  Ele não muda a classificação do país: isso continua na revisão semanal e nos avisos do vigia.
+
+O lugar escolhido é o que o título cita (cidade antes de estado ou província; país sozinho não vale, porque o ponto
+cairia no meio do país), de preferência o que vem depois do termo de ataque ("ataque russo a Kharkiv").
+"""
+import datetime as dt
+import hashlib
+import json
+import os
+import re
+
+JANELA_H, PULSO_H, ALERTA_H, GUARDA_H = 12, 3, 6, 24
+MIN_VEICULOS, MIN_PAISES = 3, 2
+MAX_REG = 40          # registros guardados por evento
+MAX_PONTOS = 60       # pontos no site (os com mais veículos)
+GRADE = 2             # 1/GRADE de grau: 0,5°
+
+TEMAS_FILTRO = ("ARMEDCONFLICT", "TAX_WEAPONS", "KILL", "TERROR", "MILITARY", "WOUND", "SECURITY_SERVICES")
+TERMOS = [
+    # inglês
+    "attack", "attacks", "attacked", "strike", "strikes", "struck", "airstrike", "airstrikes", "air strike", "air strikes",
+    "missile", "missiles", "rocket", "rockets", "drone", "drones", "bombing", "bombings", "bombed", "bombard", "bombardment",
+    "shelling", "shelled", "explosion", "explosions", "blast", "blasts", "intercepted", "interception", "invasion", "raid", "raids",
+    "killed in", "gunmen", "ambush", "offensive",
+    # português
+    "ataque", "ataques", "atacou", "atacam", "bombardeio", "bombardeios", "bombardeou", "míssil", "mísseis", "foguete", "foguetes",
+    "explosão", "explosões", "interceptou", "interceptado", "invasão", "ofensiva", "emboscada",
+    # espanhol
+    "ataques", "atacó", "bombardeo", "bombardeos", "bombardeó", "misil", "misiles", "cohete", "cohetes", "explosión",
+    "explosiones", "interceptó", "invasión", "emboscada",
+    # francês
+    "attaque", "frappe", "frappes", "bombardement", "missiles", "roquette", "roquettes", "drones", "explosion",
+]
+RE_ATAQUE = re.compile(r"(?<!\w)(" + "|".join(re.escape(t) for t in sorted(set(TERMOS), key=len, reverse=True)) + r")(?!\w)", re.I)
+# títulos que falam de ataque em sentido figurado (esporte, mercado, política)
+RE_FIGURADO = re.compile(r"(?<!\w)(heart attack|panic attack|cyberattack|cyber attack|cyber-attack|ataque cardíaco|ataque de pânico|"
+                         r"ciberataque|hackers?|strike price|labor strike|labour strike|general strike|hunger strike|greve|huelga|"
+                         r"goal|gol|striker|penalty|match|partido|partida|league|liga|stocks?|shares?|ações|acciones|market|mercado)(?!\w)", re.I)
+RE_TITULO = re.compile(r"<PAGE_TITLE>(.*?)</PAGE_TITLE>", re.S)
+
+AGENCIAS = {"apnews.com": "US", "reuters.com": "GB", "afp.com": "FR"}
+REFERENCIA = {
+    **AGENCIAS,
+    "bbc.com": "GB", "bbc.co.uk": "GB", "theguardian.com": "GB", "ft.com": "GB", "independent.co.uk": "GB",
+    "nytimes.com": "US", "washingtonpost.com": "US", "cnn.com": "US", "bloomberg.com": "US", "wsj.com": "US", "npr.org": "US",
+    "aljazeera.com": "QA", "dw.com": "DE", "spiegel.de": "DE", "france24.com": "FR", "lemonde.fr": "FR", "rfi.fr": "FR",
+    "euronews.com": "FR", "elpais.com": "ES", "corriere.it": "IT", "nhk.or.jp": "JP", "abc.net.au": "AU", "cbc.ca": "CA",
+    "timesofisrael.com": "IL", "haaretz.com": "IL", "arabnews.com": "SA", "thenationalnews.com": "AE", "scmp.com": "HK",
+    "thehindu.com": "IN", "kyivindependent.com": "UA", "aa.com.tr": "TR", "folha.uol.com.br": "BR", "g1.globo.com": "BR",
+}
+
+
+def _agora():
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def _ler(s):
+    return dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+
+def _iso(d):
+    return d.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _referencia(dominio):
+    for d, p in REFERENCIA.items():
+        if dominio == d or dominio.endswith("." + d):
+            return d, p
+    return None, None
+
+
+def escolher_local(campo_locais, titulo):
+    """Lugar citado no título (cidade > estado/província); o que vem depois do termo de ataque ganha."""
+    tl = titulo.lower()
+    m = RE_ATAQUE.search(titulo)
+    pos_ataque = m.start() if m else 0
+    melhor = None
+    for loc in campo_locais.split(";"):
+        p = loc.split("#")
+        if len(p) < 7 or p[0] not in ("2", "3", "4", "5"):
+            continue  # 1 = país inteiro: o ponto cairia no meio do país
+        nome = p[1].split(",")[0].strip()
+        if len(nome) < 3:
+            continue
+        mm = re.search(r"(?<!\w)" + re.escape(nome.lower()) + r"(?!\w)", tl)
+        if not mm:
+            continue
+        try:
+            lat, lon = float(p[5]), float(p[6])
+        except ValueError:
+            continue
+        cidade = p[0] in ("3", "4")
+        depois = mm.start() >= pos_ataque
+        nota = (2 if depois else 0) + (1 if cidade else 0) - abs(mm.start() - pos_ataque) / 1000
+        if melhor is None or nota > melhor[0]:
+            melhor = (nota, p[1], p[2], lat, lon)
+    return melhor[1:] if melhor else None
+
+
+class Eventos:
+    def __init__(self, caminho_estado, caminho_site, fips_para_iso, nomes_pais):
+        """caminho_estado: registros das últimas 24 h (fica em .estado-robo, no cache; não vai para o site).
+        caminho_site: site/data/eventos.json, só com os pontos que aparecem."""
+        self.caminho_estado, self.caminho_site = caminho_estado, caminho_site
+        self.fips, self.nomes = fips_para_iso, nomes_pais
+        self.reg = {}  # chave -> {"lugar", "pais", "lat", "lon", "r": [registros]}
+        try:
+            with open(caminho_estado, encoding="utf-8") as f:
+                ant = json.load(f)
+            limite = _agora() - dt.timedelta(hours=GUARDA_H)
+            for e in ant.get("eventos", []):
+                rs = [r for r in e["r"] if _ler(r["t"]) >= limite]
+                if rs:
+                    self.reg[e["k"]] = {**{k: e[k] for k in ("lugar", "pais", "lat", "lon")}, "r": rs}
+        except (OSError, ValueError, KeyError):
+            pass
+        self.novos = 0
+
+    def ver(self, c, dominio, url, quando, pais_fonte, lc):
+        """Um registro do GKG (c = colunas). Barato para o que não interessa: sai pelos temas primeiro."""
+        temas = c[7]
+        if not any(t in temas for t in TEMAS_FILTRO):
+            return
+        m = RE_TITULO.search(c[26])
+        if not m:
+            return
+        titulo = re.sub(r"\s+", " ", m.group(1)).strip()
+        if len(titulo) < 15 or not RE_ATAQUE.search(titulo) or RE_FIGURADO.search(titulo):
+            return
+        loc = escolher_local(c[9], titulo)
+        if not loc:
+            return
+        nome, fips, lat, lon = loc
+        iso = self.fips.get(fips)
+        if not iso:
+            return
+        chave = f"{round(lat * GRADE) / GRADE:.1f},{round(lon * GRADE) / GRADE:.1f}"
+        e = self.reg.setdefault(chave, {"lugar": nome, "pais": iso, "lat": round(lat, 3), "lon": round(lon, 3), "r": []})
+        if any(r["u"] == url for r in e["r"]):
+            return
+        ref, _ = _referencia(dominio)
+        e["r"].append({"v": dominio, "p": pais_fonte or "", "t": quando, "ti": titulo[:300], "u": url, "lc": lc or "", "ref": 1 if ref else 0})
+        if len(e["r"]) > MAX_REG:  # guarda as de referência e as mais novas
+            e["r"].sort(key=lambda r: (r["ref"], r["t"]), reverse=True)
+            del e["r"][MAX_REG:]
+        self.novos += 1
+
+    def _alerta(self, rs, agora):
+        recentes = [r for r in rs if _ler(r["t"]) >= agora - dt.timedelta(hours=ALERTA_H)]
+        refs = {}
+        for r in recentes:
+            d, p = _referencia(r["v"])
+            if d:
+                refs[d] = p
+        agencias = [d for d in refs if d in AGENCIAS]
+        if any(refs[d] != refs[a] for a in agencias for d in refs if d != a):
+            return True
+        return len(refs) >= 4 and len(set(refs.values())) >= 3
+
+    def resultado(self, agora=None):
+        agora = agora or _agora()
+        out = []
+        for k, e in self.reg.items():
+            rs = [r for r in e["r"] if _ler(r["t"]) >= agora - dt.timedelta(hours=JANELA_H)]
+            veiculos = {r["v"] for r in rs}
+            paises_f = {r["p"] for r in rs if r["p"]}
+            if len(veiculos) < MIN_VEICULOS or len(paises_f) < MIN_PAISES:
+                continue
+            primeiro = min(_ler(r["t"]) for r in e["r"])
+            ultimo = max(_ler(r["t"]) for r in rs)
+            # manchete: de referência e em inglês, se houver; senão a mais nova
+            rs.sort(key=lambda r: (r["ref"], r["lc"] in ("en", ""), r["t"]), reverse=True)
+            m = rs[0]
+            id_ = hashlib.sha1(k.encode()).hexdigest()[:10]
+            outras, vistos = [], {m["v"]}
+            for r in rs[1:]:
+                if r["v"] not in vistos and len(outras) < 3:
+                    vistos.add(r["v"])
+                    outras.append({"t": r["ti"], "u": r["u"], "v": r["v"]})
+            out.append({
+                "id": id_, "lat": e["lat"], "lon": e["lon"], "lugar": e["lugar"], "pais": e["pais"],
+                "nome_pais": self.nomes.get(e["pais"], e["pais"]),
+                "n": len(veiculos), "fontes": len(paises_f), "primeiro": _iso(primeiro), "ultimo": _iso(ultimo),
+                "recente": primeiro >= agora - dt.timedelta(hours=PULSO_H),
+                "alerta": self._alerta(rs, agora),
+                "manchete": {"titulo_original": m["ti"], "lc": m["lc"] or "en", "url": m["u"], "veiculo": m["v"]},
+                "outras": outras,
+            })
+        out.sort(key=lambda e: (e["alerta"], e["n"]), reverse=True)
+        return out[:MAX_PONTOS]
+
+    def salvar(self, eventos, agora=None):
+        agora = agora or _agora()
+        estado = [{"k": k, **{c: e[c] for c in ("lugar", "pais", "lat", "lon")}, "r": e["r"]} for k, e in self.reg.items() if e["r"]]
+        os.makedirs(os.path.dirname(self.caminho_estado), exist_ok=True)
+        with open(self.caminho_estado, "w", encoding="utf-8") as f:
+            json.dump({"gerado_em": _iso(agora), "eventos": estado}, f, ensure_ascii=False, separators=(",", ":"))
+        saida = {"gerado_em": _iso(agora), "janela_h": JANELA_H, "pulso_h": PULSO_H, "alerta_h": ALERTA_H,
+                 "regra": f"{MIN_VEICULOS}+ veículos de {MIN_PAISES}+ países", "eventos": eventos}
+        with open(self.caminho_site, "w", encoding="utf-8") as f:
+            json.dump(saida, f, ensure_ascii=False, separators=(",", ":"))

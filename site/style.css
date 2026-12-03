@@ -420,3 +420,19 @@ button { font: inherit; color: inherit; }
   }
 }
 @media (max-width: 370px) { .idioma-celular select { height: 34px; padding: 0 18px 0 7px; } }
+
+/* Mudança 81: pontos de eventos e alerta "atacado agora" */
+.temas .agora { flex: 0 1 auto; max-width: 46%; display: flex; align-items: center; gap: 6px; border: 0; border-radius: 6px;
+  background: #d7263d; color: #fff; padding: 4px 9px; font: inherit; font-size: 12.5px; cursor: pointer; min-width: 0; }
+.temas .agora .agora-rotulo { font-size: 10.5px; font-weight: 800; letter-spacing: .1em; white-space: nowrap; }
+.temas .agora .txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.temas .agora:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+@media (max-width: 819px) { .temas .agora { max-width: 62%; } }
+.legenda .amostra.ponto-evento { width: 10px; height: 10px; border-radius: 50%; background: #d7263d; border: 1px solid #fff; }
+.legenda .amostra.anel-alerta { width: 12px; height: 12px; border-radius: 50%; background: transparent; border: 2px solid #d7263d; }
+.painel .aviso.alerta-agora { border-left-color: #d7263d !important; background: rgba(215, 38, 61, .08) !important; }
+.painel .aviso.alerta-agora .titulo-aviso { font-weight: 800; color: #b81f33; letter-spacing: .06em; font-size: 12px; }
+.painel .eventos-lista { list-style: none; margin: 0 0 12px; padding: 0; }
+.painel .eventos-lista li { padding: 6px 0 6px 12px; border-left: 3px solid rgba(215, 38, 61, .45); margin-bottom: 6px; font-size: 13.5px; }
+.painel .eventos-lista li.alerta { border-left-color: #d7263d; }
+.painel .eventos-lista .meta { color: var(--tinta-3); font-size: 12px; }

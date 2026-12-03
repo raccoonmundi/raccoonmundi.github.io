@@ -42,6 +42,8 @@ import time
 import unicodedata
 import zipfile
 
+import eventos as mod_eventos
+
 import requests
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -862,6 +864,9 @@ def main():
     bloqueio = cfg["bloqueio"] + cfg.get("agregadores", [])
     estatal, exilio = cfg["midia_estatal"], cfg.get("midia_exilio", [])
     pais_de = PaisDoVeiculo(paises, log, cfg.get("veiculo_pais"))
+    # Mudança 81: pontos de eventos e alerta "atacado agora" (robo/eventos.py), com a imprensa do mundo todo
+    ev = mod_eventos.Eventos(os.path.join(RAIZ, ".estado-robo", "eventos-estado.json"), os.path.join(DADOS, "eventos.json"),
+                             pais_de.fips_para_iso, {k: v.get("nome_en") or k for k, v in paises.items() if isinstance(v, dict)})
     fontes = FontesConhecidas(json.load(open(os.path.join(RAIZ, "robo", "fontes.json"), encoding="utf-8")))
     estrito = bool(cfg.get("somente_fontes_conhecidas"))
     if estrito and alvo - fontes.paises:
@@ -940,6 +945,14 @@ def main():
                 host = host_da_url(url) or dominio
                 if casa(bloqueio, dominio, host):
                     continue
+                try:
+                    lc_ev = "en"
+                    if traduzido:
+                        mm_ev = re.search(r"srclc:(\w+)", c[25])
+                        lc_ev = IDIOMAS.get(mm_ev.group(1) if mm_ev else "?", ("", None))[1] or ""
+                    ev.ver(c, dominio, url, quando, pais_de(dominio), lc_ev)
+                except Exception as e:  # noqa: BLE001  (o ponto de evento nunca derruba a coleta)
+                    MOTIVO_FALHA.setdefault(("eventos", False), type(e).__name__)
                 fonte = fontes(host)
                 iso = fonte[0] if (estrito and fonte) else pais_de(dominio)
                 if iso not in alvo:
@@ -1160,6 +1173,23 @@ def main():
     if n_arquivos or anteriores:  # sem arquivo novo, regrava o histórico com as correções atuais
         with open(os.path.join(DADOS, "noticias.json"), "w", encoding="utf-8") as f:
             json.dump(saida, f, ensure_ascii=False, separators=(",", ":"))
+    try:  # mudança 81: pontos de eventos (manchete traduzida como as notícias, com o mesmo cache)
+        evs = ev.resultado()
+        if not args.sem_traducao and evs:
+            pseudo = [{"id": "ev-" + e["id"], "pais": e["pais"], "titulo_original": e["manchete"]["titulo_original"],
+                       "lc": e["manchete"]["lc"], "idioma": "", "titulo_en": None, "titulo_pt": None, "titulo_es": None}
+                      for e in evs[:30]]
+            traduzir(pseudo, {}, log)
+            por_id = {p["id"][3:]: p for p in pseudo}
+            for e in evs:
+                p = por_id.get(e["id"])
+                if p:
+                    e["manchete"].update({k: p.get(k) for k in ("titulo_en", "titulo_pt", "titulo_es")})
+        ev.salvar(evs)
+        log(f"Eventos: {ev.novos} matérias de ataque com lugar nesta rodada; {len(evs)} pontos no mapa, "
+            f"{sum(1 for e in evs if e['alerta'])} com alerta")
+    except Exception as e:  # noqa: BLE001
+        log(f"Eventos: falhou ({type(e).__name__}: {e}); o mapa segue sem os pontos desta rodada")
     if not n_arquivos:
         md = "**Nenhum arquivo novo do GDELT nesta execução: só o histórico foi reprocessado.**\n\n" + md
         print("::warning::Nenhum arquivo do GDELT foi lido; dados anteriores mantidos.")

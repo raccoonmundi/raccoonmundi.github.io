@@ -12,7 +12,7 @@
       tipoConf: { guerra: 'War', conflito: 'Armed conflict', tensao: 'Tension' }, papeis: 'Countries and their role', noticiasConflito: 'News about the conflict',
       semNoticiasConflito: function (h) { return 'No news about this conflict in the last ' + h + ' h.'; }, verConflito: 'See the conflict', verOcupada: 'See the occupied area',
       regioes: 'Regions', paises: 'Countries', mundo: 'World', regiao: 'Region', pais: 'Country',
-      tema: 'In focus', emFoco: 'IN FOCUS', emFocoConflitos: 'IN FOCUS · CONFLICTS', focoAriaConflitos: 'Most-covered stories about wars and armed conflicts', focoConflito: 'Conflict', ultimas: 'Latest from the local press',
+      tema: 'In focus', emFoco: 'IN FOCUS', emFocoConflitos: 'IN FOCUS · CONFLICTS', agoraRotulo: 'NOW · being verified', ataquesPais: 'Attacks reported (last 12 h)', legEvento: 'Attack reported (last 12 h; pulses in the first 3 h)', legAlerta: 'Attacked now (being verified)', eventoMeta: function (n, q) { return n + ' outlets · ' + q; }, eventoDica: 'Click to open the country', alertaAviso: 'Attacked now: reported by news agencies in the last few hours. The map classification only changes after the review.', fonteEventos: 'Points: GDELT (news from around the world with a location), 3+ outlets from 2+ countries.', focoAriaConflitos: 'Most-covered stories about wars and armed conflicts', focoConflito: 'Conflict', ultimas: 'Latest from the local press',
       focoAria: 'Most-covered world stories', focoTipo: 'Story in focus', posFoco: function (i, n) { return i + ' of ' + n; },
       veiculosCurto: function (v) { return v === 1 ? '1 outlet' : v + ' outlets'; },
       repercussao: function (v, p) { return (v === 1 ? '1 outlet' : v + ' outlets') + ' in ' + (p === 1 ? '1 country' : p + ' countries'); },
@@ -75,7 +75,7 @@
       tipoConf: { guerra: 'Guerra', conflito: 'Conflito armado', tensao: 'Tensão' }, papeis: 'Países e o papel de cada um', noticiasConflito: 'Notícias sobre o conflito',
       semNoticiasConflito: function (h) { return 'Sem notícias sobre este conflito nas últimas ' + h + ' h.'; }, verConflito: 'Ver o conflito', verOcupada: 'Ver a área ocupada',
       regioes: 'Regiões', paises: 'Países', mundo: 'Mundo', regiao: 'Região', pais: 'País',
-      tema: 'Em foco', emFoco: 'EM FOCO', emFocoConflitos: 'EM FOCO · CONFLITOS', focoAriaConflitos: 'Notícias mais repercutidas sobre guerras e conflitos armados', focoConflito: 'Conflito', ultimas: 'O mais recente da imprensa local',
+      tema: 'Em foco', emFoco: 'EM FOCO', emFocoConflitos: 'EM FOCO · CONFLITOS', agoraRotulo: 'AGORA · em apuração', ataquesPais: 'Ataques noticiados (últimas 12 h)', legEvento: 'Ataque noticiado (últimas 12 h; pulsa nas 3 primeiras)', legAlerta: 'Atacado agora (em apuração)', eventoMeta: function (n, q) { return n + ' veículos · ' + q; }, eventoDica: 'Clique para abrir o país', alertaAviso: 'Atacado agora: noticiado por agências nas últimas horas. A classificação do mapa só muda depois da revisão.', fonteEventos: 'Pontos: GDELT (notícias do mundo todo com local), 3+ veículos de 2+ países.', focoAriaConflitos: 'Notícias mais repercutidas sobre guerras e conflitos armados', focoConflito: 'Conflito', ultimas: 'O mais recente da imprensa local',
       focoAria: 'Notícias do mundo mais repercutidas', focoTipo: 'Notícia em foco', posFoco: function (i, n) { return i + ' de ' + n; },
       veiculosCurto: function (v) { return v === 1 ? '1 veículo' : v + ' veículos'; },
       repercussao: function (v, p) { return (v === 1 ? '1 veículo' : v + ' veículos') + ' em ' + (p === 1 ? '1 país' : p + ' países'); },
@@ -138,7 +138,7 @@
       tipoConf: { guerra: 'Guerra', conflito: 'Conflicto armado', tensao: 'Tensión' }, papeis: 'Países y el papel de cada uno', noticiasConflito: 'Noticias sobre el conflicto',
       semNoticiasConflito: function (h) { return 'Sin noticias sobre este conflicto en las últimas ' + h + ' h.'; }, verConflito: 'Ver el conflicto', verOcupada: 'Ver el área ocupada',
       regioes: 'Regiones', paises: 'Países', mundo: 'Mundo', regiao: 'Región', pais: 'País',
-      tema: 'En foco', emFoco: 'EN FOCO', emFocoConflitos: 'EN FOCO · CONFLICTOS', focoAriaConflitos: 'Noticias más difundidas sobre guerras y conflictos armados', focoConflito: 'Conflicto', ultimas: 'Lo más reciente de la prensa local',
+      tema: 'En foco', emFoco: 'EN FOCO', emFocoConflitos: 'EN FOCO · CONFLICTOS', agoraRotulo: 'AHORA · en verificación', ataquesPais: 'Ataques reportados (últimas 12 h)', legEvento: 'Ataque reportado (últimas 12 h; late en las 3 primeras)', legAlerta: 'Atacado ahora (en verificación)', eventoMeta: function (n, q) { return n + ' medios · ' + q; }, eventoDica: 'Haz clic para abrir el país', alertaAviso: 'Atacado ahora: reportado por agencias en las últimas horas. La clasificación del mapa solo cambia después de la revisión.', fonteEventos: 'Puntos: GDELT (noticias de todo el mundo con lugar), 3+ medios de 2+ países.', focoAriaConflitos: 'Noticias más difundidas sobre guerras y conflictos armados', focoConflito: 'Conflicto', ultimas: 'Lo más reciente de la prensa local',
       focoAria: 'Noticias del mundo más difundidas', focoTipo: 'Noticia en foco', posFoco: function (i, n) { return i + ' de ' + n; },
       veiculosCurto: function (v) { return v === 1 ? '1 medio' : v + ' medios'; },
       repercussao: function (v, p) { return (v === 1 ? '1 medio' : v + ' medios') + ' en ' + (p === 1 ? '1 país' : p + ' países'); },
@@ -637,6 +637,14 @@
     }
     return paisesDoGrupo(s) || [];
   }
+  /* Mudança 81: pontos de eventos e alerta "atacado agora" (data/eventos.json, gerado por robo/eventos.py) */
+  function lugarEvento(e) { return (e.lugar || '').split(',')[0] + ', ' + (D.paises[e.pais] ? nomePais(e.pais) : e.nome_pais || e.pais); }
+  function eventosDe(k) { return (D.eventos || []).filter(function (e) { return e.pais === k; }); }
+  function alertas() { return (D.eventos || []).filter(function (e) { return e.alerta; }).sort(function (a, b) { return b.ultimo < a.ultimo ? -1 : 1; }); }
+  function textoEvento(e) {
+    return el('div', {}, [el('strong', { text: lugarEvento(e) }), el('br'), tituloExib(e.manchete), el('br'),
+      el('span', { class: 'dica', text: t('eventoMeta')(e.n, relativo(e.ultimo)) + (D.paises[e.pais] ? ' · ' + t('eventoDica') : '') })]);
+  }
   function tituloExib(it) { // título no idioma da página; sem tradução para ele, o inglês (e por fim o original)
     var l = estado.l;
     if (l === 'en') return it.titulo_en || it.titulo_original;
@@ -1115,6 +1123,15 @@
       add(el('button', { type: 'button', class: 'voltar', text: t('voltar')(nomeRegiao(p.r)), on: { click: function () { selecionar({ tipo: 'r', id: p.r }, true); } } }));
       add(el('div', { class: 'tipo', text: t('pais') + ' · ' + nomeRegiao(p.r) }));
       add(el('h2', { text: nomePais(s.id) }));
+      var evp = eventosDe(s.id);
+      if (evp.some(function (e) { return e.alerta; })) add(el('div', { class: 'aviso alerta-agora' }, [el('div', { class: 'titulo-aviso', text: t('agoraRotulo') }), el('p', { text: t('alertaAviso') })]));
+      if (evp.length) { // mudança 81: ataques noticiados com lugar, das últimas 12 h
+        add(el('div', { class: 'secao', text: t('ataquesPais') }));
+        add(el('ul', { class: 'eventos-lista' }, evp.map(function (e) {
+          return el('li', { class: e.alerta ? 'alerta' : '' }, [urlSegura(e.manchete.url) ? el('a', { href: e.manchete.url, target: '_blank', rel: 'noopener noreferrer', text: tituloExib(e.manchete) }) : el('span', { text: tituloExib(e.manchete) }), el('br'),
+            el('span', { class: 'meta', text: lugarEvento(e) + ' · ' + t('eventoMeta')(e.n, relativo(e.ultimo)) })]);
+        })));
+      }
       var conf = D.conf && D.conf.paises && D.conf.paises[s.id];
       if (conf) { // situação de conflito: classificação curada, com o motivo e a fonte
         add(el('div', { class: 'aviso situacao sit-' + conf.situacao }, [el('div', { class: 'titulo-aviso', text: t('situacaoPais') + ': ' + t('sit')[conf.situacao] })]
@@ -1356,7 +1373,13 @@
         var dica = sc === 'fora' ? ' (' + t('foraDica') + ')' : sc === 'atingido' ? ' (' + t('terceiroDica') + ')' : '';
         g.appendChild(el('div', { class: 'linha' }, [el('span', { class: 'amostra', style: amostra }), t('sit')[sc] + dica]));
       });
+      if ((D.eventos || []).length) { // mudança 81
+        g.appendChild(el('div', { class: 'linha' }, [el('span', { class: 'amostra ponto-evento' }), t('legEvento')]));
+        g.appendChild(el('div', { class: 'linha' }, [el('span', { class: 'amostra anel-alerta' }), t('legAlerta')]));
+        g.appendChild(el('div', { class: 'dica', text: t('fonteEventos') }));
+      }
     }
+    if (estado.cor !== 'conflitos' && alertas().length) g.appendChild(el('div', { class: 'linha' }, [el('span', { class: 'amostra anel-alerta' }), t('legAlerta')]));
     if (!soPaises) { // com cada país na sua cor, não há escala de notícias
       g.appendChild(el('div', { text: t(porTom ? 'legTituloTom' : 'legTitulo') }));
       g.appendChild(el('div', { class: 'escala' }, (porTom ? P.tons : P.cores).map(function (c) { return el('span', { style: 'background:' + c }); })));
@@ -1378,14 +1401,21 @@
   function renderTemas() {
     var n = document.getElementById('temas'), top = historiasFoco();
     var emConf = estado.cor === 'conflitos';
-    var chave = estado.l + '|' + estado.cor + '|' + top.map(function (h) { return h.id + ':' + h.nVeiculos; }).join(',');
+    var als = alertas();
+    var chave = estado.l + '|' + estado.cor + '|' + top.map(function (h) { return h.id + ':' + h.nVeiculos; }).join(',') + '|' + als.map(function (e) { return e.id; }).join(',');
     var marcar = function () {
       n.querySelectorAll('.manchete').forEach(function (b) { b.setAttribute('aria-pressed', estado.sel && estado.sel.tipo === 'n' && historiaPorId(estado.sel.id) && historiaPorId(estado.sel.id).id === b.dataset.id ? 'true' : 'false'); });
     };
     if (chave === chaveFoco) { marcar(); return; }
     chaveFoco = chave; n.textContent = '';
     n.setAttribute('aria-label', t(emConf ? 'focoAriaConflitos' : 'focoAria'));
-    n.hidden = !top.length;
+    n.hidden = !top.length && !als.length;
+    if (als.length) { // mudança 81: ataque noticiado agora por agências; clica e abre o país
+      var e0 = als[0];
+      n.appendChild(el('button', { type: 'button', class: 'agora', title: tituloExib(e0.manchete),
+        on: { click: function () { if (D.paises[e0.pais]) selecionar({ tipo: 'p', id: e0.pais }, true); } } },
+        [el('span', { class: 'agora-rotulo', text: t('agoraRotulo') }), el('span', { class: 'txt', text: lugarEvento(e0) + ' · ' + tituloExib(e0.manchete) })]));
+    }
     n.appendChild(el('span', { class: 'rotulo', text: t(emConf ? 'emFocoConflitos' : 'emFoco') }));
     var metade = function (copia) {
       return el('div', copia ? { class: 'metade', 'aria-hidden': 'true' } : { class: 'metade' }, top.map(function (h, i) {
@@ -1561,6 +1591,12 @@
       renderTemas(); renderLegenda(); renderRodape(); restyle();
       if (!lendo) renderPainel();
     }).catch(function () { /* sem rede: tenta de novo na próxima */ });
+    carregar('data/eventos.json').then(function (ev) {
+      if (!ev || !ev.gerado_em || ev.gerado_em === D.eventosEm) return;
+      D.eventos = ev.eventos || []; D.eventosEm = ev.gerado_em;
+      renderTemas(); renderLegenda();
+      if (typeof atualizarEventos === 'function') atualizarEventos();
+    }).catch(function () {});
   }
   setInterval(buscarNovidades, 5 * 60 * 1000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) buscarNovidades(); });
@@ -1574,8 +1610,10 @@
     carregar('data/estados.json').catch(function () { return {}; }),
     carregar('geo/estados/BR.geojson').catch(function () { return null; }),
     carregar('data/cores_paises.json').catch(function () { return {}; }),
-    carregar('data/conflitos.json').catch(function () { return null; })
+    carregar('data/conflitos.json').catch(function () { return null; }),
+    carregar('data/eventos.json').catch(function () { return null; })
   ]).then(function (r) {
+    D.eventos = (r[13] && r[13].eventos) || []; D.eventosEm = r[13] && r[13].gerado_em;
     D.corPais = r[11] || {};
     D.conf = r[12] || { paises: {}, conflitos: [] }; D.confPorId = {};
     (D.conf.conflitos || []).forEach(function (cf) { D.confPorId[cf.id] = cf; });

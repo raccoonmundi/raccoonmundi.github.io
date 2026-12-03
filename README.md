@@ -111,6 +111,13 @@ O resumo da coleta mostra, por país, os veículos que o GDELT viu e que estão 
 - **Política de segurança de conteúdo** (`<meta http-equiv="Content-Security-Policy">` no `index.html`): o navegador só aceita scripts, estilos, fontes, dados e o worker do mapa vindos do próprio site. Por isso não há código nem estilo dentro do HTML: o tema fica em `tema.js`, o carregador do MapLibre em `inicio.js` (passa a versão carimbada para o `globo.js`), os estilos do globo em `globo.css`, e estilos montados pelo JavaScript entram pelo `element.style` (nunca pelo atributo `style`). Ao mexer no site, testar com o console aberto: qualquer bloqueio aparece como "Refused to … Content Security Policy".
 - **Endereço (#) só com ids conhecidos** (mudança 78): cada parâmetro (`p`, `e`, `a`, `t`, `g`, `r`) é conferido com `hasOwnProperty`, então `#p=constructor` e parecidos abrem o mapa normal em vez de quebrar a página.
 
+## Pontos de eventos e alerta "atacado agora" (mudança 81)
+
+`robo/eventos.py` lê todos os registros do GDELT de cada rodada (imprensa do mundo todo, não só a dos países coletados) e separa as matérias cujo título fala de ataque (míssil, bombardeio, drone, explosão... em inglês, português, espanhol e francês) e cita um lugar com coordenadas (cidade antes de estado; o país sozinho não vale). Matérias do mesmo lugar (grade de meio grau) viram um evento.
+- **Ponto vermelho** (lente Conflitos): 3+ veículos de 2+ países nas últimas 12 h; pulsa se a primeira notícia tem menos de 3 h. Clicar abre o país, e o painel lista os ataques noticiados com o link da manchete.
+- **Alerta "atacado agora"** (anel vermelho nas duas lentes e "AGORA · em apuração" no Em foco), nas últimas 6 h: AP, Reuters ou AFP mais outro veículo de referência de outro país, ou 4+ veículos de referência de 3+ países. Vale também para ataques dentro de guerras que já estão no mapa (o vigia continua só para mudanças de classificação).
+- Os registros das últimas 24 h ficam em `.estado-robo/eventos-estado.json` (cache); o site recebe só os pontos (`site/data/eventos.json`, até 60), com a manchete traduzida pelo mesmo NLLB das notícias.
+
 ## Coleta do GDELT por https (mudança 78)
 
 `data.gdeltproject.org` é um bucket do Google Cloud Storage e só responde por http; o robô lê o mesmo bucket por https em `storage.googleapis.com/data.gdeltproject.org/gdeltv2/`. Se o https falhar, a rodada segue por http e o log mostra "GDELT por https falhou (…)"; a linha "GDELT por https" ou "GDELT por http" de cada rodada diz qual foi usado. Cada zip tem limite de 200 MB baixado e 1 GB descompactado (lido em partes, mesmo que o zip minta o tamanho).

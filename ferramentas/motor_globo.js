@@ -106,6 +106,44 @@
     });
   }
 
+  var COR_EVENTO = '#d7263d';
+  /* Mudança 81: pontos de eventos e alerta. Os pontos pulsam nas primeiras horas; o anel do alerta, enquanto ele vale.
+     Quem prefere menos movimento vê tudo parado. */
+  var MENOS_MOVIMENTO = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var animandoEventos = false;
+  function atualizarEventos() {
+    if (!MAPA_PRONTO) return;
+    var fs = (D.eventos || []).map(function (e) {
+      return { type: 'Feature', properties: { id: e.id, n: e.n, recente: !!e.recente, alerta: !!e.alerta, pais: e.pais }, geometry: { type: 'Point', coordinates: [e.lon, e.lat] } };
+    });
+    mapa.getSource('eventos').setData({ type: 'FeatureCollection', features: fs });
+    var conf = estado.cor === 'conflitos' ? 'visible' : 'none';
+    mapa.setLayoutProperty('eventos', 'visibility', conf);
+    mapa.setLayoutProperty('eventos-pulso', 'visibility', conf);
+    if (!animandoEventos && !MENOS_MOVIMENTO && fs.length) { animandoEventos = true; requestAnimationFrame(animarEventos); }
+  }
+  var ultimoQuadroEv = 0;
+  function animarEventos(ts) {
+    if (!mapa) return;
+    if (ts - ultimoQuadroEv > 70) {
+      ultimoQuadroEv = ts;
+      var f = (ts % 2200) / 2200;
+      mapa.setPaintProperty('eventos-pulso', 'circle-radius', 5 + 13 * f);
+      mapa.setPaintProperty('eventos-pulso', 'circle-opacity', 0.4 * (1 - f));
+      var g = (ts % 1600) / 1600;
+      mapa.setPaintProperty('alerta-anel', 'circle-radius', 11 + 12 * g);
+      mapa.setPaintProperty('alerta-anel', 'circle-stroke-opacity', 0.95 * (1 - g) + 0.05);
+    }
+    requestAnimationFrame(animarEventos);
+  }
+  function eventoEm(pt) {
+    if (!MAPA_PRONTO) return null;
+    var fs = mapa.queryRenderedFeatures([[pt.x - 6, pt.y - 6], [pt.x + 6, pt.y + 6]], { layers: ['eventos', 'alerta-anel'] });
+    if (!fs.length) return null;
+    var id = fs[0].properties.id;
+    return (D.eventos || []).filter(function (e) { return e.id === id; })[0] || null;
+  }
+
   function estiloDoMapa() {
     return {
       version: 8,
@@ -123,6 +161,7 @@
         noite: { type: 'geojson', data: VAZIO },
         selContorno: { type: 'geojson', data: VAZIO },
         monumentos: { type: 'geojson', data: VAZIO },
+        eventos: { type: 'geojson', data: VAZIO },
         rotulos: { type: 'geojson', data: VAZIO }
       },
       layers: [
@@ -175,6 +214,15 @@
         { id: 'hover-estado', type: 'line', source: 'estados', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': P.destaque, 'line-width': 2.2 } },
         { id: 'hover-area-d', type: 'line', source: 'disputa', filter: ['==', ['get', 'a'], ''], paint: { 'line-color': P.disputa, 'line-width': 2.4 } },
         { id: 'hover-area-g', type: 'line', source: 'guerra', filter: ['==', ['get', 'a'], ''], paint: { 'line-color': P.guerra, 'line-width': 2.4 } },
+        // mudança 81: pontos de eventos (só na lente Conflitos) e anel do alerta "atacado agora" (nas duas lentes)
+        { id: 'eventos-pulso', type: 'circle', source: 'eventos', filter: ['==', ['get', 'recente'], true], layout: { visibility: 'none' },
+          paint: { 'circle-color': COR_EVENTO, 'circle-opacity': 0.25, 'circle-radius': 9, 'circle-pitch-alignment': 'map' } },
+        { id: 'eventos', type: 'circle', source: 'eventos', layout: { visibility: 'none' },
+          paint: { 'circle-color': COR_EVENTO, 'circle-radius': ['interpolate', ['linear'], ['get', 'n'], 3, 3.6, 25, 7.5],
+                   'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1, 'circle-pitch-alignment': 'map' } },
+        { id: 'alerta-anel', type: 'circle', source: 'eventos', filter: ['==', ['get', 'alerta'], true],
+          paint: { 'circle-color': 'rgba(0,0,0,0)', 'circle-radius': 15, 'circle-stroke-color': COR_EVENTO, 'circle-stroke-width': 2.6,
+                   'circle-stroke-opacity': 0.9, 'circle-pitch-alignment': 'map' } },
         { id: 'rotulos', type: 'symbol', source: 'rotulos', filter: ['>=', ['zoom'], ['get', 'mz']],
           layout: {
             'text-field': ['step', ['zoom'], ['case', ['==', ['get', 'tipo'], 'estado'], ['get', 'uf'], ['get', 'nome']], 4, ['get', 'nome']],
@@ -225,6 +273,7 @@
     atualizarRotulos();
     atualizarNoite();
     atualizarMonumentos();
+    atualizarEventos();
   }
 
   function featuresDaArea(id) {
@@ -643,6 +692,8 @@
     mapa.on('move', agendarMonumentos); // zoom e arrasto: entram os monumentos que chegam à vista
     mapa.on('mousemove', function (e) {
       if (!sobreOGlobo(e.point)) { mapa.getCanvas().style.cursor = ''; marcarHover(null); esconderDica(); return; }
+      var evm = eventoEm(e.point);
+      if (evm) { mapa.getCanvas().style.cursor = 'pointer'; marcarHover(null); mostrarDica(e.point, textoEvento(evm)); return; }
       var mon = monumentoEm(e.point);
       if (mon) { mapa.getCanvas().style.cursor = 'pointer'; marcarHover(null); mostrarDica(e.point, textoMonumento(mon)); return; }
       var x = alvo(e.point);
@@ -656,6 +707,8 @@
     mapa.on('click', function (e) {
       esconderDica();
       if (!sobreOGlobo(e.point)) return; // clique no espaço não seleciona nada
+      var evc = eventoEm(e.point); // ponto de evento: abre o país (o painel lista os ataques noticiados)
+      if (evc && D.paises[evc.pais]) { selecionar({ tipo: 'p', id: evc.pais }, false); return; }
       var mon = monumentoEm(e.point); // monumento: abre o estado (ou o país) onde ele fica
       if (mon) { selecionar(mon.estado && D.estadoPorId[mon.estado] ? { tipo: 'e', id: mon.estado } : { tipo: 'p', id: mon.pais }, false); return; }
       var x = alvo(e.point); if (!x) return;
